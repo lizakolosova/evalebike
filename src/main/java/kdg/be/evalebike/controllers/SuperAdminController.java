@@ -1,4 +1,4 @@
-package kdg.be.evalebike.Controllers;
+package kdg.be.evalebike.controllers;
 
 public class SuperAdminController {
 }

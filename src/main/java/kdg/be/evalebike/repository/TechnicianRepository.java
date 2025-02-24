@@ -1,4 +1,4 @@
-package kdg.be.evalebike.Repository;
+package kdg.be.evalebike.repository;
 
 public interface TechnicianRepository {
 }

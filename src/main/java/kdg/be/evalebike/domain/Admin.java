@@ -1,4 +1,4 @@
-package kdg.be.evalebike.Domain;
+package kdg.be.evalebike.domain;
 
 import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;

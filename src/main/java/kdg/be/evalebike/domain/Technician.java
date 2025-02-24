@@ -1,5 +1,4 @@
-package kdg.be.evalebike.Domain;
-
+package kdg.be.evalebike.domain;
 
 import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;
@@ -15,11 +14,12 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-public class Customer   {
+public class Technician {
     private Integer id;
     private String surname;
     private String username;
     private String password;
     private Integer phoneNumber;
     private LocalDate createdDate;
+
 }

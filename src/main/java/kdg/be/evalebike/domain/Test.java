@@ -1,4 +1,4 @@
-package kdg.be.evalebike.Domain;
+package kdg.be.evalebike.domain;
 
 
 import jakarta.persistence.Entity;
@@ -12,9 +12,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-public class Bike {
+public class Test {
     private Long id;
-    private String bikeBrand;
-    private String bikeDescription;
+    private String testType;
 
 }
