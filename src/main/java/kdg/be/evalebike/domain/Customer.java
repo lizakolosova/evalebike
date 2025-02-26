@@ -2,6 +2,7 @@ package kdg.be.evalebike.domain;
 
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,7 +17,10 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Entity
 public class Customer   {
+
+    @Id
     private Integer id;
+    //etc etc
     private String surname;
     private String username;
     private String password;
