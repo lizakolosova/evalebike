@@ -20,7 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name="Admin")
+@Table(name="admin")
 public class Admin {
 
 
@@ -33,7 +33,7 @@ public class Admin {
     @Column(name = "username")
     private String username;
     @Column(name = "password")
-    protected String password;
+    private String password;
     @Column(name = "phone")
     private String phoneNumber;
     @Column(name = "createdDate")
@@ -46,8 +46,7 @@ public class Admin {
         this.phoneNumber=phoneNumber;
         this.createdDate = LocalDate.now();
         PasswordHandler handler = PasswordHandler.instance;
-        byte[] salt = handler.generateSalt();
-        this.password=Base64.getEncoder().encodeToString(salt) + "$"+ handler.hashPassword(pass, salt);
+        this.password=handler.hashPassword(pass, handler.generateSalt());
         admins.add(this);
     }
 
@@ -69,6 +68,10 @@ public class Admin {
 
     public Long getId() {
         return id;
+    }
+
+    public String getPassword(){
+        return this.password;
     }
 
     @Override

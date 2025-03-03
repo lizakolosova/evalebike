@@ -10,4 +10,6 @@ public interface AdminServiceInt {
     void removeAdmin(long id);
     List<Admin> findAllAdmins();
 
+    boolean authenticate(String username, String password);
+
 }

@@ -16,7 +16,7 @@ public class PasswordHandler {
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, ITERATIONS, K_L);
             SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
             byte[] hash = skf.generateSecret(spec).getEncoded();
-            return Base64.getEncoder().encodeToString(hash);
+            return Base64.getEncoder().encodeToString(salt) + "$"+ Base64.getEncoder().encodeToString(hash);
         }catch (Exception e){
             System.err.println("Err encrypting password");
         }
@@ -36,10 +36,8 @@ public class PasswordHandler {
         String storedSalt = parts[0];
         byte[] salt = Base64.getDecoder().decode(storedSalt);
 
-        String storedHash = parts[1];
-
         String hashedPass = hashPassword(password, salt);
-        return hashedPass.equals(storedHash);
+        return hashedPass.equals(encryptedPass);
     }
 
 }

@@ -7,9 +7,9 @@ import java.util.List;
 
 public interface AdminInt extends JpaRepository<Admin, Long> {
 
-    List<Admin> findByName(String name);
+    List<Admin> findByUsername(String username);
     List<Admin> findBySurname(String surname);
-    List<Admin> findByNumber(String number);
+    List<Admin> findByPhoneNumber(String phoneNumber);
 
 
 }

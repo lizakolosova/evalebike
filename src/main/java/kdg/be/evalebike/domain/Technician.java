@@ -1,6 +1,7 @@
 package kdg.be.evalebike.domain;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Entity
 public class Technician {
+    @Id
     private Integer id;
     private String surname;
     private String username;
