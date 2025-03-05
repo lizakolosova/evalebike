@@ -1,7 +1,7 @@
-package kdg.be.evalebike.controllers;
+package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.domain.Admin;
-import kdg.be.evalebike.service.AdminServiceInt;
+import kdg.be.evalebike.service.AdminService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -17,9 +17,9 @@ public class AdminController {
 
     private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
 
-    private final AdminServiceInt adminService;
+    private final AdminService adminService;
 
-    public AdminController(AdminServiceInt adminService) {
+    public AdminController(AdminService adminService) {
         this.adminService = adminService;
     }
 
@@ -42,7 +42,7 @@ public class AdminController {
                                 @RequestParam("password") String pass,
                                 @RequestParam("phone") String phone) {
 
-        adminService.addAdmin(username, surname, pass, phone);
+//        adminService.addAdmin(username, surname, pass, phone);
         return "redirect:/admins";
     }
 
@@ -67,7 +67,7 @@ public class AdminController {
     }
 
     @GetMapping("/delete")
-    public String deleteAdmin(@RequestParam("id") Long id) {
+    public String deleteAdmin(@RequestParam("id") int id) {
         adminService.removeAdmin(id);
         logger.info("Admin deleted with ID: {}", id);
         return "redirect:/admins";
