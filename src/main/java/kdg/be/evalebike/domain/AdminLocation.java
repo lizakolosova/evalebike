@@ -20,4 +20,6 @@ public class AdminLocation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
+
+
 }

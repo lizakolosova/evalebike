@@ -36,15 +36,15 @@ public class AdminController {
         return "register";
     }
 
-    @PostMapping("/register")
-    public String registerAdmin(@RequestParam("username") String username,
-                                @RequestParam("surname") String surname,
-                                @RequestParam("password") String pass,
-                                @RequestParam("phone") String phone) {
-
+//    @PostMapping("/register")
+//    public String registerAdmin(@RequestParam("username") String username,
+//                                @RequestParam("surname") String surname,
+//                                @RequestParam("password") String pass,
+//                                @RequestParam("phone") String phone) {
+//
 //        adminService.addAdmin(username, surname, pass, phone);
-        return "redirect:/admins";
-    }
+//        return "redirect:/admins";
+//    } Let's do WebAPI here
 
     @GetMapping("/login")
     public String showLoginForm() {
@@ -56,9 +56,9 @@ public class AdminController {
                         @RequestParam("password") String password,
                         Model model) {
 
-        boolean isAuthd = adminService.authenticate(username, password);
+        boolean isAuthenticated = adminService.authenticate(username, password);
 
-        if (isAuthd) {
+        if (isAuthenticated) {
             return "redirect:/admins";
         } else {
             model.addAttribute("error", "Invalid username or password");

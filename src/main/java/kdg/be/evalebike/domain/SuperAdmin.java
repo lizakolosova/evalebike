@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.util.List;
 
 
@@ -36,9 +35,6 @@ public class SuperAdmin {
 
     @Column(name = "email")
     private String email;
-
-    @Column(name = "created_date")
-    private LocalDate createdDate;
 
     @OneToMany(mappedBy = "superAdmin",  fetch = FetchType.LAZY)
     private List<Admin> admins;
