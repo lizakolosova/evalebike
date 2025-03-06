@@ -1,7 +1,7 @@
-package kdg.be.evalebike.controllers;
+package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.domain.Admin;
-import kdg.be.evalebike.service.AdminServiceInt;
+import kdg.be.evalebike.service.AdminService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -17,9 +17,9 @@ public class AdminController {
 
     private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
 
-    private final AdminServiceInt adminService;
+    private final AdminService adminService;
 
-    public AdminController(AdminServiceInt adminService) {
+    public AdminController(AdminService adminService) {
         this.adminService = adminService;
     }
 
@@ -36,15 +36,15 @@ public class AdminController {
         return "register";
     }
 
-    @PostMapping("/register")
-    public String registerAdmin(@RequestParam("username") String username,
-                                @RequestParam("surname") String surname,
-                                @RequestParam("password") String pass,
-                                @RequestParam("phone") String phone) {
-
-        adminService.addAdmin(username, surname, pass, phone);
-        return "redirect:/admins";
-    }
+//    @PostMapping("/register")
+//    public String registerAdmin(@RequestParam("username") String username,
+//                                @RequestParam("surname") String surname,
+//                                @RequestParam("password") String pass,
+//                                @RequestParam("phone") String phone) {
+//
+//        adminService.addAdmin(username, surname, pass, phone);
+//        return "redirect:/admins";
+//    } Let's do WebAPI here
 
     @GetMapping("/login")
     public String showLoginForm() {
@@ -56,9 +56,9 @@ public class AdminController {
                         @RequestParam("password") String password,
                         Model model) {
 
-        boolean isAuthd = adminService.authenticate(username, password);
+        boolean isAuthenticated = adminService.authenticate(username, password);
 
-        if (isAuthd) {
+        if (isAuthenticated) {
             return "redirect:/admins";
         } else {
             model.addAttribute("error", "Invalid username or password");
@@ -67,7 +67,7 @@ public class AdminController {
     }
 
     @GetMapping("/delete")
-    public String deleteAdmin(@RequestParam("id") Long id) {
+    public String deleteAdmin(@RequestParam("id") int id) {
         adminService.removeAdmin(id);
         logger.info("Admin deleted with ID: {}", id);
         return "redirect:/admins";

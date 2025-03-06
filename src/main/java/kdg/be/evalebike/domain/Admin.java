@@ -6,12 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
-import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 
 
@@ -20,58 +16,55 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name="admin")
+@Table(name="admins")
 public class Admin {
-
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    @Column(name = "id")
+    private Integer id;
+
+    @Column(name = "name")
+    private String name;
 
     @Column(name = "surname")
     private String surname;
+
     @Column(name = "username")
     private String username;
+
     @Column(name = "password")
     private String password;
-    @Column(name = "phone")
+
+    @Column(name = "email")
+    private String email;
+
+    @Column(name = "phone_number")
     private String phoneNumber;
-    @Column(name = "createdDate")
+
+    @Column(name = "created_date")
     private LocalDate createdDate;
 
+    @OneToMany(mappedBy = "admin",  fetch = FetchType.LAZY)
+    private List<Technician> technicians;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "super_admin_id", referencedColumnName = "id")
+    private SuperAdmin superAdmin;
+
+    @OneToMany(mappedBy = "admin", fetch = FetchType.LAZY)
+    private List<AdminLocation> adminLocations;
+
     public static List<Admin> admins = new ArrayList<>();
-    public Admin(String username, String surname, String pass, String phoneNumber){
-        this.username=username;
+    public Admin(String name, String surname, String username, String email, String phoneNumber, String pass){
+        this.name=name;
         this.surname=surname;
+        this.username=username;
+        this.email=email;
         this.phoneNumber=phoneNumber;
         this.createdDate = LocalDate.now();
         PasswordHandler handler = PasswordHandler.instance;
         this.password=handler.hashPassword(pass, handler.generateSalt());
         admins.add(this);
-    }
-
-    public String getPhoneNumber(){
-        return this.phoneNumber;
-    }
-
-    public String getUsername(){
-        return this.username;
-    }
-
-    public String getSurname(){
-        return this.surname;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getPassword(){
-        return this.password;
     }
 
     @Override

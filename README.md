@@ -7,7 +7,7 @@
 - **Liza Kolosova**
 - **Tran Huong Tra**
 - **Ervin Lepić**
-- **Yannis Anis Ftiti**
+- **Yiannis Anis Ftiti**
 
 ---
 
