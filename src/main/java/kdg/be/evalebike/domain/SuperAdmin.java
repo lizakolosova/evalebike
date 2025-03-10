@@ -27,14 +27,11 @@ public class SuperAdmin {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "username")
-    private String username;
+    @Column(name = "email")
+    private String email;
 
     @Column(name = "password")
     private String password;
-
-    @Column(name = "email")
-    private String email;
 
     @OneToMany(mappedBy = "superAdmin",  fetch = FetchType.LAZY)
     private List<Admin> admins;
@@ -44,7 +41,6 @@ public class SuperAdmin {
         return "SuperAdmin{" +
                 "name='" + name + '\'' +
                 ", surname='" + surname + '\'' +
-                ", username='" + username + '\'' +
                 ", email='" + email + '\'' +
                 '}';
     }

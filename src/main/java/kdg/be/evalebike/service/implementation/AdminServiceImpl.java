@@ -40,9 +40,9 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public boolean authenticate(String username, String password) {
-        if(adminRepository.findByUsername(username).isEmpty())return false;
+        if(adminRepository.findByEmail(username).isEmpty())return false;
 
-        Admin admin = adminRepository.findByUsername(username).get(0);
+        Admin admin = adminRepository.findByEmail(username).get(0);
         if(admin!=null){
         System.out.println("aaadminn: " + admin + " / " + admin.getPassword());
         System.out.println("to check: " + username + " / " + password + " => " + PasswordHandler.instance.checkPassword(password,admin.getPassword()));

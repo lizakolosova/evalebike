@@ -28,8 +28,8 @@ public class Technician {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "username")
-    private String username;
+    @Column(name = "email")
+    private String email;
 
     @Column(name = "password")
     private String password;
@@ -37,8 +37,6 @@ public class Technician {
     @Column(name = "phone_number")
     private Integer phoneNumber;
 
-    @Column(name = "email")
-    private String email;
 
     @Column(name = "created_date")
     private LocalDate createdDate;

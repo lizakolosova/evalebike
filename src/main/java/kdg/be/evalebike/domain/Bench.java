@@ -29,7 +29,7 @@ public class Bench {
     private List<Bike> bikes;
 
     @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
-    private List<TestType> testTypes;
+    private List<BikeTestType> bikeTestTypes;
 
     @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
     private List<TechnicianBench> technicianBenches;
