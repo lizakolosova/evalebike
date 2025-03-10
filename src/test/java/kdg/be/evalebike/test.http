@@ -4,3 +4,15 @@
 ###
 DELETE http://localhost:8080/api/admins/1
 Accept: application/json
+
+###
+POST http://localhost:8080/api/admins/add-customers
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "John",
+    "surname": "Doe",
+    "email": "john.doe@example.com",
+    "phoneNumber": "1234567890"
+}
