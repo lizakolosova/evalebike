@@ -28,17 +28,14 @@ public class Customer   {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "username")
-    private String username;
+    @Column(name = "email")
+    private String email;
 
     @Column(name = "password")
     protected String password;
 
     @Column(name = "phone_number")//guys column names should be in lower case
     private String phoneNumber;
-
-    @Column(name = "email")
-    private String email;
 
     @Column(name = "created_date")
     private LocalDate createdDate;
@@ -50,9 +47,8 @@ public class Customer   {
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     private List<Bike> bikes;
 
-    public Customer(String name, String surname, String username, String pass, String email, String phoneNumber) {
+    public Customer(String name, String surname, String pass, String email, String phoneNumber) {
         this.name = name;
-        this.username = username;
         this.surname = surname;
         this.phoneNumber = phoneNumber;
         this.email = email;
@@ -63,6 +59,6 @@ public class Customer   {
 
     @Override
     public String toString() {
-        return "CUSTOMER (username=" + this.username + ", surname=" + this.surname + ", phone=" + this.phoneNumber + ")";
+        return "CUSTOMER (email=" + this.email + ", surname=" + this.surname + ", phone=" + this.phoneNumber + ")";
     }
 }

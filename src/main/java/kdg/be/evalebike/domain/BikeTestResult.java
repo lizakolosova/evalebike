@@ -12,7 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(name = "test_results")
-public class TestResult {
+public class BikeTestResult {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -25,5 +25,5 @@ public class TestResult {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_criteria_id", referencedColumnName = "id")
-    private TestCriteria testCriteria;
+    private BikeTestCriteria bikeTestCriteria;
 }

@@ -15,9 +15,9 @@ public class TestTypeCriteria {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_type_id", referencedColumnName = "id")
-    private TestType testType;
+    private BikeTestType bikeTestType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_criteria_id", referencedColumnName = "id")
-    private TestCriteria testCriteria;
+    private BikeTestCriteria bikeTestCriteria;
 }

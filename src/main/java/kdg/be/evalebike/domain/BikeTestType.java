@@ -1,6 +1,5 @@
 package kdg.be.evalebike.domain;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,31 +8,25 @@ import lombok.Setter;
 
 import java.util.List;
 
-@Setter
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "test_criterias")
-public class TestCriteria {
+@Table(name = "test_types")
+public class BikeTestType {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Integer id;
 
-    @Column(name = "criteria")
-    private String criteria;
-
-    @Column(name = "result_type")
-    private String resultType;
-
-    @Column(name = "units")
-    private String units;
+    @Column(name = "test_name")
+    private String testName;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "test_type_id", referencedColumnName = "id")
-    private TestType testType;
+    @JoinColumn(name = "bench_id", referencedColumnName = "id")
+    private Bench bench;
 
-    @OneToMany(mappedBy = "testCriteria", fetch = FetchType.LAZY) // Always put fetch lazy guys
+    @OneToMany(mappedBy ="bikeTestType", fetch = FetchType.LAZY)
     private List<TestTypeCriteria> testTypeCriteria;
 }

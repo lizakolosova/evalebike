@@ -29,14 +29,11 @@ public class Admin {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "username")
-    private String username;
+    @Column(name = "email")
+    private String email;
 
     @Column(name = "password")
     private String password;
-
-    @Column(name = "email")
-    private String email;
 
     @Column(name = "phone_number")
     private String phoneNumber;
@@ -58,7 +55,6 @@ public class Admin {
     public Admin(String name, String surname, String username, String email, String phoneNumber, String pass){
         this.name=name;
         this.surname=surname;
-        this.username=username;
         this.email=email;
         this.phoneNumber=phoneNumber;
         this.createdDate = LocalDate.now();
@@ -69,6 +65,6 @@ public class Admin {
 
     @Override
     public String toString() {
-        return "ADMIN (username=" + this.username + ", surname=" + this.surname + ", phone= " + this.phoneNumber+")";
+        return "ADMIN (email=" + this.email + ", surname=" + this.surname + ", phone= " + this.phoneNumber+")";
     }
 }
