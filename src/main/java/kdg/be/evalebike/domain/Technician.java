@@ -35,7 +35,7 @@ public class Technician {
     private String password;
 
     @Column(name = "phone_number")
-    private Integer phoneNumber;
+    private String phoneNumber;
 
 
     @Column(name = "created_date")
