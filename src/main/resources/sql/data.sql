@@ -1,7 +1,7 @@
--- TRUNCATE TABLE customers RESTART IDENTITY CASCADE;
--- TRUNCATE TABLE technicians RESTART IDENTITY CASCADE;
--- TRUNCATE TABLE admins RESTART IDENTITY CASCADE;
--- TRUNCATE TABLE super_admins RESTART IDENTITY CASCADE;
+TRUNCATE TABLE customers RESTART IDENTITY CASCADE;
+TRUNCATE TABLE technicians RESTART IDENTITY CASCADE;
+TRUNCATE TABLE admins RESTART IDENTITY CASCADE;
+TRUNCATE TABLE super_admins RESTART IDENTITY CASCADE;
 
 
 
@@ -23,18 +23,20 @@ VALUES
 -- reset the table and auto-increment ID
 -- TRUNCATE TABLE admins RESTART IDENTITY CASCADE;
 
+-- Insert technician (ensuring only one admin_id is used)
 INSERT INTO technicians (name, email, password, phone_number, admin_id, created_date, surname)
 SELECT 'Tech One', 'tech1@example.com', 'hashed_password', '9876543210', id, '2025-03-10', 'TechnicianSurname'
 FROM admins WHERE email = 'admin1@example.com' LIMIT 1;
 
-
--- Insert into customers (No id field)
+-- Insert into customers (assign multiple customers to the same technician)
 INSERT INTO customers (name, email, password, phone_number, technician_id, created_date, surname)
 VALUES
     ('Customer One', 'customer1@example.com', 'hashed_password', '5551234567',
-     (SELECT id FROM technicians WHERE email = 'tech1@example.com'), '2025-03-10', 'Cust'),
+     (SELECT id FROM technicians WHERE email = 'tech1@example.com' LIMIT 1), '2025-03-10', 'Cust'),
+
     ('Customer Two', 'customer2@example.com', 'hashed_password', '4449876543',
-     (SELECT id FROM technicians WHERE email = 'tech2@example.com'), '2025-03-10', 'Cust2');
+     (SELECT id FROM technicians WHERE email = 'tech1@example.com' LIMIT 1), '2025-03-10', 'Cust2');
+
 
 -- Insert into locations (No id field)
 INSERT INTO locations (address, city, shop_name, zipcode)
