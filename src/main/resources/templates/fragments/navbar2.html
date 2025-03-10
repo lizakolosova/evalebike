@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <!-- Bootstrap & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        .list-group-item.logout-item {
+            margin-top: auto;
+            color: #dc3545;
+            border-top: 1px solid rgba(0,0,0,.1);
+        }
+
+        .list-group-item.logout-item:hover {
+            background-color: #dc3545;
+            color: white;
+            cursor: pointer;
+        }
+
+        .offcanvas-body {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .list-group {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+
+    <title>eVALeBike</title>
+</head>
+<body>
+<!-- Navigation fragments -->
+<div th:fragment="navbar">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <!-- Sidebar Toggle Button -->
+            <button class="btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <a class="navbar-brand" th:href="@{/static}">
+                <i class="fas fa-bicycle"></i>
+                eVALeBike
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/static}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="sidebarMenuLabel">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+
+        <div class="offcanvas-body">
+            <div class="list-group list-group-flush">
+                <a th:href="@{/bt_dashboard}" class="list-group-item list-group-item-action">
+                    <i class="fas fa-tachometer-alt me-2"></i>Technician Dashboard
+                </a>
+                <div class="list-group">
+                    <a th:href="@{/bt_settings}" class="list-group-item list-group-item-action toggle">
+                        <i class="fas fa-cog me-2"></i>Settings
+                    </a>
+                </div>
+
+                <div class="list-group">
+                    <a th:href="@{/bt_runTest.html}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-chart-line me-2"></i>Run a Test
+                    </a>
+                    <div class="submenu">
+                        <a th:href="@{/bt_latestTest}" class="list-group-item list-group-item-action">
+                            <i class="fa-solid fa-list-ul me-2"></i>Latest Test
+                        </a>
+                        <a th:href="@{/bt_history}" class="list-group-item list-group-item-action">
+                            <i class="fa-solid fa-clock-rotate-left me-2"></i>History
+                        </a>
+                    </div>
+
+                    <div class="list-group">
+                        <hr>
+                        <a th:href="@{/logout}" class="list-group-item list-group-item-action text-danger">
+                            <i class="fas fa-user me-2"></i>Logout
+                        </a>
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>
