@@ -29,10 +29,16 @@ public class Bike {
     private String description;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", referencedColumnName = "id")
+    @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bench_id", referencedColumnName = "id")
     private Bench bench;
+
+
+    @Override
+    public String toString() {
+        return "BIKE: " + this.id + " , " + this.motorType + " , " + this.brand + " , " + this.description;
+    }
 }

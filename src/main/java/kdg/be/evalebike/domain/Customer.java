@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -44,7 +45,7 @@ public class Customer   {
     @JoinColumn(name = "technician_id", referencedColumnName = "id")
     private Technician technician;
 
-    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "customer", fetch = FetchType.EAGER)
     private List<Bike> bikes;
 
     public Customer(String name, String surname, String pass, String email, String phoneNumber) {
@@ -55,6 +56,12 @@ public class Customer   {
         this.createdDate = LocalDate.now();
         PasswordHandler handler = PasswordHandler.instance;
         this.password = handler.hashPassword(pass, handler.generateSalt());
+    }
+
+    public void addBike(Bike b){
+        if(this.bikes==null)this.bikes=new ArrayList<>();
+        b.setCustomer(this);
+        this.bikes.add(b);
     }
 
     @Override
