@@ -22,6 +22,6 @@ public class CustomerController {
     public String addCustomer(@ModelAttribute CustomerBikeDTO customerBikeDTO, Model model) {
         customerService.saveCustomerAndBike(customerBikeDTO);
         model.addAttribute("message", "Customer and bike details savedd");
-        return "redirect:/bt_runTest";
+        return "redirect:/bt_checkList";
     }
 }
