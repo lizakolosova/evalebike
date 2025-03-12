@@ -55,11 +55,16 @@ public class TechnicianController {
     @GetMapping("/bt_runTest")
     @Transactional
     public String runTestPage(Model m) {
+        return "bt_runTest";
+    }
+
+    @GetMapping("/bt_testPage")
+    @Transactional
+    public String showTestPage(Model m) {
         List<Customer> customers = customerService.getAllCustomers();
 
         if (!customers.isEmpty()) {
             Customer customer = customers.getLast();
-           // Bike latestBike = bikeService.getAllBikes().getLast();
             Bike latestBike = customer.getBikes().get(0);
             m.addAttribute("customers", customers);
             m.addAttribute("customer", customer);
@@ -67,7 +72,7 @@ public class TechnicianController {
             System.out.println("BIKEEEE: " + latestBike);
         }
 
-        return "bt_runTest";
+        return "bt_testPage";
     }
 
 

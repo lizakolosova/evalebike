@@ -64,6 +64,11 @@ public class Customer   {
         this.bikes.add(b);
     }
 
+    public Bike getLastBike(){
+        if(this.bikes == null || this.bikes.isEmpty())return null;
+        return this.bikes.getLast();
+    }
+
     @Override
     public String toString() {
         return "CUSTOMER (email=" + this.email + ", surname=" + this.surname + ", phone=" + this.phoneNumber + ")";
