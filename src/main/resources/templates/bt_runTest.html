@@ -74,9 +74,25 @@
 
         <!-- Done Button -->
         <div class="mt-4">
-            <!-- Use th:href to link to the correct page, pls god -->
-            <a class="btn btn-success" th:href="@{/technicians/testpage}">Done</a>
+            <button class="btn btn-success" onclick="sendDoneRequest()">Done</button>
         </div>
+
+        <script>
+            function sendDoneRequest() {
+                fetch('/api/send-done', {  // Call backend API
+                    method: 'POST'
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            window.location.href = '/technicians/loading';  // Redirect after success
+                        } else {
+                            alert('Failed to send request');
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+            }
+        </script>
+
     </div>
 </main>
 

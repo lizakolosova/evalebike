@@ -4,8 +4,8 @@ services:
     restart: always
     environment:
       POSTGRES_DB: 'eVaLeBike'
-      POSTGRES_USER: 'spring'
-      POSTGRES_PASSWORD: 'spring'
+      POSTGRES_USER: 'postgres'
+      POSTGRES_PASSWORD: 'lepicom'
     ports:
       - '6789:5432'
     volumes:

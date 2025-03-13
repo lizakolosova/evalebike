@@ -61,6 +61,11 @@ public class TechnicianController {
         return "bt_testPage"; // Returns the HTML page
     }
 
+    @GetMapping("/loading")
+    public String showLoadingPage(Model m) {
+        return "bt_loadingTest"; // Returns the HTML page
+    }
+
     /*@GetMapping("/testpage")
     @Transactional
     public String showTestPage(Model m) {
