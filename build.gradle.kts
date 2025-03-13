@@ -41,6 +41,18 @@ dependencies {
     // MapStruct
     implementation("org.mapstruct:mapstruct:1.6.3")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+
+    // 🔐 Spring Security for Authentication & Authorization
+    implementation("org.springframework.boot:spring-boot-starter-security")
+
+    // 🔐 Password Encoding (BCrypt)
+    implementation("org.springframework.security:spring-security-crypto")
+
+    // Spring Boot Actuator (Optional - for monitoring and security insights)
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+
+
+
 }
 
 tasks.withType<Test> {

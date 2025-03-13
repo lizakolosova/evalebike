@@ -1,4 +1,4 @@
-package kdg.be.evalebike.dto;
+package kdg.be.evalebike.dto.customer;
 
 import java.time.LocalDate;
 
@@ -8,9 +8,11 @@ public record CustomerResponseDTO(
         String surname,
         String email,
         String phoneNumber,
-        LocalDate createdDate
+        LocalDate createdDate,
+        Integer technicianId // ✅ Added to response DTO
 ) {
 }
+
 
 
 //Includes id to let the client know what was created.

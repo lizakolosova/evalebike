@@ -1,11 +1,16 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.TechnicianService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
+
+@Service
+@Transactional
 public class TechnicianServiceImpl implements TechnicianService {
     private final TechnicianRepository technicianRepository;
     private final Logger logger = LoggerFactory.getLogger(TechnicianServiceImpl.class);

@@ -3,9 +3,13 @@ package kdg.be.evalebike.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.dto.CustomerAddedDTO;
-import kdg.be.evalebike.dto.CustomerMapper;
-import kdg.be.evalebike.dto.CustomerResponseDTO;
+import kdg.be.evalebike.domain.Technician;
+import kdg.be.evalebike.dto.customer.CustomerAddedDTO;
+import kdg.be.evalebike.dto.customer.CustomerMapper;
+import kdg.be.evalebike.dto.customer.CustomerResponseDTO;
+import kdg.be.evalebike.dto.technician.TechnicianAddedDTO;
+import kdg.be.evalebike.dto.technician.TechnicianMapper;
+import kdg.be.evalebike.dto.technician.TechnicianResponseDTO;
 import kdg.be.evalebike.service.AdminService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
@@ -21,13 +25,17 @@ public class AdminApiController {
     private final AdminService adminService;
     private final CustomerService customerService;
     private final CustomerMapper customerMapper;
+    private final TechnicianService technicianService;
+    private final TechnicianMapper technicianMapper;
 
     private static final Logger logger = LoggerFactory.getLogger(AdminApiController.class);
 
-    public AdminApiController(AdminService adminService, CustomerService customerService, CustomerMapper customerMapper) {
+    public AdminApiController(AdminService adminService, CustomerService customerService, CustomerMapper customerMapper, TechnicianService technicianService, TechnicianMapper technicianMapper) {
         this.adminService = adminService;
         this.customerService = customerService;
         this.customerMapper = customerMapper;
+        this.technicianService = technicianService;
+        this.technicianMapper = technicianMapper;
     }
 
     @DeleteMapping("/{id}")
@@ -47,4 +55,15 @@ public class AdminApiController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
+
+    @PostMapping("/add-technicians")
+    public ResponseEntity<TechnicianResponseDTO> addTechnician(@Valid @RequestBody TechnicianAddedDTO technicianDTO) {
+        Technician technician = technicianMapper.toEntity(technicianDTO); // Convert DTO to Entity
+        Technician savedTechnician = technicianService.addTechnician(technician); // Save Technician
+        TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+    }
+
+
 }

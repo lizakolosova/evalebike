@@ -45,6 +45,10 @@ public class Technician {
     @JoinColumn(name = "admin_id", referencedColumnName = "id")
     private Admin admin;
 
+
+
+
+
     @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
     private List<Customer> customers;
 
