@@ -1,6 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
-import kdg.be.evalebike.controller.DTO.CustomerBikeDTO;
+import kdg.be.evalebike.service.DTO.CustomerBikeDTO;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.domain.PasswordHandler;

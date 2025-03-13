@@ -1,4 +1,4 @@
-package kdg.be.evalebike.controller.DTO;
+package kdg.be.evalebike.service.DTO;
 
 public record CustomerBikeDTO(
 

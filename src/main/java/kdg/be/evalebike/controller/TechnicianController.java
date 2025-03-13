@@ -13,11 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
 @Controller
+@RequestMapping("/technicians")
 public class TechnicianController {
 
     private static final Logger logger = LoggerFactory.getLogger(TechnicianController.class);
@@ -32,33 +34,28 @@ public class TechnicianController {
         this.bikeService=bikeService;
     }
 
-    @GetMapping("/bt_dashboard")
+    @GetMapping("/dashboard")
     public String homePage() {
         return "bt_mainPage";
     }
 
-    @GetMapping("/bt_user")
+    @GetMapping("/user")
     public String userPage() {
         return "bt_user";
     }
 
-    @GetMapping("/bt_addUserDetails")
-    public String addUsersPage() {
-        return "bt_addUserDetails";
-    }
-
-    @GetMapping("/bt_checkList")
+    @GetMapping("/checklist")
     public String checkListPage() {
         return "bt_checkList";
     }
 
-    @GetMapping("/bt_runTest")
+    @GetMapping("/runtest")
     @Transactional
     public String runTestPage(Model m) {
         return "bt_runTest";
     }
 
-    @GetMapping("/bt_testPage")
+    @GetMapping("/testpage")
     @Transactional
     public String showTestPage(Model m) {
         List<Customer> customers = customerService.getAllCustomers();
