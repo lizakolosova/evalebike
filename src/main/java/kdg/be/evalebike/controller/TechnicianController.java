@@ -8,6 +8,7 @@ import kdg.be.evalebike.service.implementation.CustomerServiceImpl;
 import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 
@@ -23,6 +25,10 @@ import java.util.List;
 public class TechnicianController {
 
     private static final Logger logger = LoggerFactory.getLogger(TechnicianController.class);
+
+    private final RestTemplate restTemplate = new RestTemplate();
+    private final String API_URL = "https://testbench.raoul.dev/api/test";
+    private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
 
    // private final TechnicianServiceImpl technicianServiceImp;
    // private final CustomerService customerService;
@@ -56,10 +62,41 @@ public class TechnicianController {
         return "bt_runTest";
     }
 
-    @GetMapping("/testpage")
-    public String showTestPage() {
-        return "bt_testPage"; // Returns the HTML page
+    @GetMapping("/testPage")
+    public String showTestPage(Model model) {
+        try {
+            // Step 1: Get the test ID from the /api/get-test-id endpoint
+            String testIdUrl = "http://localhost:8080/api/get-test-id"; // Replace with actual URL
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("X-Api-Key", X_KEY); // Set API key in header
+            HttpEntity<Void> request = new HttpEntity<>(headers);
+            ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                String testId = response.getBody(); // Extract the test ID
+
+                // Step 2: Fetch the CSV report from GMOD API using the test ID
+                String url = API_URL + "/" + testId + "/report";
+                ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
+
+                if (csvResponse.getStatusCode() == HttpStatus.OK) {
+                    String csvData = csvResponse.getBody();
+                    model.addAttribute("csvData", csvData); // Pass CSV data to the view
+                    return "bt_testPage"; // Render the HTML page
+                } else {
+                    model.addAttribute("error", "Failed to fetch the CSV report.");
+                    return "bt_testPage"; // Render the page with an error message
+                }
+            } else {
+                model.addAttribute("error", "Failed to get test ID.");
+                return "bt_testPage"; // Render the page with an error message
+            }
+        } catch (Exception e) {
+            model.addAttribute("error", "Error fetching the data: " + e.getMessage());
+            return "bt_testPage"; // Render the page with an error message
+        }
     }
+
 
     @GetMapping("/loading")
     public String showLoadingPage(Model m) {
