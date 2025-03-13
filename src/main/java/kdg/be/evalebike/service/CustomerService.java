@@ -5,10 +5,14 @@ import kdg.be.evalebike.service.DTO.CustomerBikeDTO;
 import kdg.be.evalebike.domain.Customer;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CustomerService {
 
     List<Customer> getAllCustomers();
+    Optional<Customer> getCustomerById(int id);
+    boolean deleteCustomerById(int id);
     void saveCustomerAndBike(CustomerBikeDTO customerBikeDTO) ;
+    boolean updateCustomerAndBike(int id, CustomerBikeDTO customerBikeDTO);
 
 }

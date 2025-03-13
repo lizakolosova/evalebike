@@ -10,22 +10,14 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/customer")
 public class CustomerController {
 
-    private final CustomerService customerService;
+    //private final CustomerService customerService;
 
-    public CustomerController(CustomerService customerService){
-        this.customerService=customerService;
-    }
-
+    public CustomerController(){}//(CustomerService customerService){
+      //  this.customerService=customerService;
+   // }
 
     @GetMapping("/addUser")
     public String addUsersPage() {
         return "bt_addUserDetails";
-    }
-
-    @PostMapping("/addCustomer")
-    public String addCustomer(@ModelAttribute CustomerBikeDTO customerBikeDTO, Model model) {
-        customerService.saveCustomerAndBike(customerBikeDTO);
-        model.addAttribute("message", "Customer and bike details savedd");
-        return "redirect:/technicians/checklist";
     }
 }

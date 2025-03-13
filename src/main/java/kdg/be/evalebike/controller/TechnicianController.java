@@ -24,15 +24,16 @@ public class TechnicianController {
 
     private static final Logger logger = LoggerFactory.getLogger(TechnicianController.class);
 
-    private final TechnicianServiceImpl technicianServiceImp;
-    private final CustomerService customerService;
-    private final BikeService bikeService;
+   // private final TechnicianServiceImpl technicianServiceImp;
+   // private final CustomerService customerService;
+//    private final BikeService bikeService;
 
-    public TechnicianController(TechnicianServiceImpl technicianServiceImp, CustomerService serCs, BikeService bikeService) {
+   /* public TechnicianController(TechnicianServiceImpl technicianServiceImp, CustomerService serCs, BikeService bikeService) {
         this.technicianServiceImp = technicianServiceImp;
         this.customerService=serCs;
         this.bikeService=bikeService;
-    }
+    }*/
+    public TechnicianController(){}
 
     @GetMapping("/dashboard")
     public String homePage() {
@@ -56,6 +57,11 @@ public class TechnicianController {
     }
 
     @GetMapping("/testpage")
+    public String showTestPage() {
+        return "bt_testPage"; // Returns the HTML page
+    }
+
+    /*@GetMapping("/testpage")
     @Transactional
     public String showTestPage(Model m) {
         List<Customer> customers = customerService.getAllCustomers();
