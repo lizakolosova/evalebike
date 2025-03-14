@@ -19,22 +19,22 @@ public class TechnicianController {
 
     @GetMapping("/bt_dashboard")
     public String homePage() {
-        return "bt_mainPage";
+        return "technician/bt_mainPage";
     }
 
     @GetMapping("/bt_user")
     public String userPage() {
-        return "bt_user";
+        return "technician/bt_user";
     }
 
     @GetMapping("/bt_addUserDetails")
     public String addUsersPage() {
-        return "bt_addUserDetails";
+        return "technician/bt_addUserDetails";
     }
 
     @GetMapping("/bt_checkList")
     public String checkListPage() {
-        return "bt_checkList";
+        return "technician/bt_checkList";
     }
 
     @GetMapping("/bt_runTest")
