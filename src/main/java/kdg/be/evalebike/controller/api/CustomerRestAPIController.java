@@ -78,7 +78,7 @@ public class CustomerRestAPIController {
         //again try-catch not needed here but the rest is good - for finding 1 record you need OK and not found
         // I would actually put patchMapping here also because with put you need to update all the columns but with patch you
         // can both update all of them and partially too
-        // For patch it will be the same as for
+        // For patch it will be almost the same as for post
 //         if (bindingResult.hasErrors()) {
 //         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid data");
 //         } else
