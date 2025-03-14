@@ -1,0 +1,31 @@
+#disable exception handling first in security config
+
+POST http://localhost:8080/api/superadmins/1/admins
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "password": "SecurePassword1!",
+  "phoneNumber": "+1234567890"
+}
+
+
+###
+
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "username": "admin@kdg.be",
+  "password": "test"
+}
+
+###
+
+GET http://localhost:8080/admins
+Content-Type: application/json
+
+###

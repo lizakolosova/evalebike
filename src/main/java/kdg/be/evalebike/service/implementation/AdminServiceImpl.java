@@ -2,31 +2,46 @@ package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.domain.PasswordHandler;
+import kdg.be.evalebike.domain.SuperAdmin;
 import kdg.be.evalebike.repository.AdminRepository;
+import kdg.be.evalebike.repository.SuperAdminRepository;
 import kdg.be.evalebike.service.AdminService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import kdg.be.evalebike.service.PasswordService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
+
+@Slf4j
 @Service
 public class AdminServiceImpl implements AdminService {
 
-    private static final Logger logger = LoggerFactory.getLogger(AdminServiceImpl.class);
-
     private final AdminRepository adminRepository;
+    private final PasswordService passwordService;
+    private final SuperAdminRepository superAdminRepository;
 
-    public AdminServiceImpl(AdminRepository adminRepository){
-        this.adminRepository=adminRepository;
+    public AdminServiceImpl(AdminRepository adminRepository, PasswordService passwordService, SuperAdminRepository superAdminRepository) {
+        this.adminRepository = adminRepository;
+        this.passwordService = passwordService;
+        this.superAdminRepository = superAdminRepository;
     }
 
-//    @Override
-//    public void addAdmin(String username, String surname, String pass, String phone) {
-//        Admin admin = new Admin(username,surname,pass,phone);
-//        repo.save(admin);
-//        logger.info("Admin added: {}", admin.getUsername());
-//    }
+    @Override
+    public Admin add(String name, String surname, String email, String phoneNumber, String password, int id) {
+        final Admin admin = new Admin();
+        SuperAdmin superAdmin = superAdminRepository.findById(id).orElseThrow();
+        admin.setName(name);
+        admin.setSurname(surname);
+        admin.setEmail(email);
+        admin.setPhoneNumber(phoneNumber);
+        admin.setPassword(passwordService.encode(password));
+        admin.setSuperAdmin(superAdmin);
+        admin.setCreatedDate(LocalDate.now());
+        log.info("Admin added: {}", admin.getEmail());
+        return adminRepository.save(admin);
+    }
 
     @Override
     public void removeAdmin(int id) {
@@ -36,19 +51,5 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public List<Admin> findAllAdmins() {
         return this.adminRepository.findAll();
-    }
-
-    @Override
-    public boolean authenticate(String username, String password) {
-        if(adminRepository.findByEmail(username).isEmpty())return false;
-
-        Admin admin = adminRepository.findByEmail(username).get(0);
-        if(admin!=null){
-        System.out.println("aaadminn: " + admin + " / " + admin.getPassword());
-        System.out.println("to check: " + username + " / " + password + " => " + PasswordHandler.instance.checkPassword(password,admin.getPassword()));
-        return PasswordHandler.instance.checkPassword(password, admin.getPassword());
-        }
-
-        return false;
     }
 }
