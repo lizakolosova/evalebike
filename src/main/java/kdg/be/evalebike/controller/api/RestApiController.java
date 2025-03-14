@@ -19,7 +19,7 @@ public class RestApiController {
     private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a"; // Replace with actual key
 
     private final AtomicReference<String> testId = new AtomicReference<>(); // Global variable for storing test ID
-
+    //I'm not sure about the mappings here too
     @PostMapping("/send-done")
     public ResponseEntity<String> sendDoneRequest() {
         HttpHeaders headers = new HttpHeaders();

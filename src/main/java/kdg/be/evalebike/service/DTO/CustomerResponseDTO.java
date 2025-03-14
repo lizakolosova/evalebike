@@ -23,7 +23,7 @@ public class CustomerResponseDTO {
 
     public static CustomerResponseDTO nullDTO(){
         return new CustomerResponseDTO(999999, "Not Found","NULL","NULL","NULL",new ArrayList<>());
-    }
+    } // bro please it's scary remove it and actually you can use record for dtos it's less code
 
     public int getId() {
         return id;

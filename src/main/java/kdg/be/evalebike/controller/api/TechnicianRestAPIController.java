@@ -20,7 +20,7 @@ public class TechnicianRestAPIController {
     public TechnicianRestAPIController(CustomerService customerService) {
         this.customerService = customerService;
     }
-
+    // We need to change the mapping here
     @GetMapping("/testpage")
     public ResponseEntity<?> getTestData() {
         List<Customer> customers = customerService.getAllCustomers();
@@ -30,7 +30,7 @@ public class TechnicianRestAPIController {
         }
 
         Customer customer = customers.getLast();
-        Bike latestBike = customer.getBikes().get(0);
+        Bike latestBike = customer.getBikes().getFirst();
 
         return ResponseEntity.ok(new CustomerBikeDTO(
                 customer.getName(),
