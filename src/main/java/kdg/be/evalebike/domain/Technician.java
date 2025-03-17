@@ -16,8 +16,9 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @DiscriminatorValue("TECHNICIAN") // Optional when using JOINED strategy
-@PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
-public class Technician extends User {
+@PrimaryKeyJoinColumn(name = "id")
+public class Technician extends UserAccount {
+
 
     @Column(name = "name")
     private String name;

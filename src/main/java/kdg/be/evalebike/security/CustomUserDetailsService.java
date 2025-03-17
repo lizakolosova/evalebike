@@ -56,7 +56,7 @@
 //        if (technician.isPresent()) {
 //            return createUserDetails(technician.get(), "TECHNICIAN");
 //        }
-//        throw new UsernameNotFoundException("User not found with username: " + username);
+//        throw new UsernameNotFoundException("UserAccount not found with username: " + username);
 //    }
 //
 //    private CustomUserDetails createUserDetails(Object user, String role) {

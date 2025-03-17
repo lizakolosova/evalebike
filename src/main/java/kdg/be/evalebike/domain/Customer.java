@@ -18,8 +18,9 @@ import java.util.List;
 @Entity
 @Table(name="customers") //guys tables should be plural
 @DiscriminatorValue("CUSTOMER") // Optional when using JOINED strategy
-@PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
-public class Customer extends User  {
+@PrimaryKeyJoinColumn(name = "id")
+public class Customer extends UserAccount  {
+
     @Column(name = "name")
     private String name;
 

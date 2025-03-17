@@ -17,7 +17,8 @@ import java.util.List;
 @Table(name="admins")
 @DiscriminatorValue("ADMIN") // Optional when using JOINED strategy
 @PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
-public class Admin extends User{
+public class Admin extends UserAccount {
+
 
     @Column(name = "name")
     private String name;
