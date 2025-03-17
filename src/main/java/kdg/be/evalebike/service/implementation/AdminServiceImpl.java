@@ -6,7 +6,7 @@ import kdg.be.evalebike.domain.SuperAdmin;
 import kdg.be.evalebike.repository.AdminRepository;
 import kdg.be.evalebike.repository.SuperAdminRepository;
 import kdg.be.evalebike.service.AdminService;
-import kdg.be.evalebike.service.PasswordService;
+//import kdg.be.evalebike.service.PasswordService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -19,12 +19,11 @@ import java.util.List;
 public class AdminServiceImpl implements AdminService {
 
     private final AdminRepository adminRepository;
-    private final PasswordService passwordService;
+//    private final PasswordService passwordService;
     private final SuperAdminRepository superAdminRepository;
 
-    public AdminServiceImpl(AdminRepository adminRepository, PasswordService passwordService, SuperAdminRepository superAdminRepository) {
+    public AdminServiceImpl(AdminRepository adminRepository, SuperAdminRepository superAdminRepository) {
         this.adminRepository = adminRepository;
-        this.passwordService = passwordService;
         this.superAdminRepository = superAdminRepository;
     }
 
@@ -35,7 +34,7 @@ public class AdminServiceImpl implements AdminService {
         admin.setSurname(surname);
         admin.setEmail(email);
         admin.setPhoneNumber(phoneNumber);
-        admin.setPassword(passwordService.encode(password));
+//        admin.setPassword(passwordService.encode(password));
         admin.setCreatedDate(LocalDate.now());
         log.info("Admin added: {}", admin.getEmail());
         return adminRepository.save(admin);
