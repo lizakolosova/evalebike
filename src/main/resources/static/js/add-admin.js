@@ -2,17 +2,7 @@ const form = document.querySelector('#add-admin-form');
 form.addEventListener('submit', async e => {
     e.preventDefault();
 
-    const button = document.querySelector('.btn-login');
-    const superAdminId = button?.getAttribute('data-admin-id');
-
-    if (!superAdminId) {
-        console.error('Super Admin ID is missing');
-        alert('Super Admin ID is missing. Please try again.');
-        return;
-    }
-
-    console.log('Super Admin ID:', superAdminId);
-    const response = await fetch(`/api/superadmins/${superAdminId}/admins`, {
+    const response = await fetch(`/api/admins`, {
         headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
@@ -23,8 +13,7 @@ form.addEventListener('submit', async e => {
             surname: document.querySelector('#surname').value,
             email: document.querySelector('#email').value,
             password: document.querySelector('#password').value,
-            phoneNumber: document.querySelector('#phoneNumber').value,
-            super_admin_id: superAdminId,
+            phoneNumber: document.querySelector('#phoneNumber').value
         }),
     });
 

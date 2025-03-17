@@ -1,4 +1,4 @@
-package kdg.be.evalebike.dto.customer;
+package kdg.be.evalebike.webapi.dto.customer;
 
 import java.time.LocalDate;
 

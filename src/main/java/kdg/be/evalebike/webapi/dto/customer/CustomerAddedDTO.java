@@ -1,4 +1,4 @@
-package kdg.be.evalebike.dto.customer;
+package kdg.be.evalebike.webapi.dto.customer;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

@@ -36,9 +36,6 @@ public class Admin extends User{
     @OneToMany(mappedBy = "admin",  fetch = FetchType.LAZY)
     private List<Technician> technicians;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "super_admin_id", referencedColumnName = "id")
-    private SuperAdmin superAdmin;
 
     @OneToMany(mappedBy = "admin", fetch = FetchType.LAZY)
     private List<AdminLocation> adminLocations;

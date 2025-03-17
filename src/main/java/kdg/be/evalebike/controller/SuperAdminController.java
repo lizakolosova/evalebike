@@ -14,11 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 public class SuperAdminController {
 
     @GetMapping("/add-admin")
-    public String addAdminPage(Model model, Authentication authentication) {
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        int superAdminId = userDetails.getId();
-        log.info("Super admin id is {}", superAdminId);
-        model.addAttribute("superAdminId", superAdminId);
+    public String addAdminPage() {
         return "admin/add-admin";
     }
 }

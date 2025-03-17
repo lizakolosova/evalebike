@@ -20,7 +20,4 @@ public class SuperAdmin extends User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Integer id;
-
-    @OneToMany(mappedBy = "superAdmin",  fetch = FetchType.LAZY)
-    private List<Admin> admins;
 }

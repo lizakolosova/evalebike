@@ -31,13 +31,11 @@ public class AdminServiceImpl implements AdminService {
     @Override
     public Admin add(String name, String surname, String email, String phoneNumber, String password, int id) {
         final Admin admin = new Admin();
-        SuperAdmin superAdmin = superAdminRepository.findById(id).orElseThrow();
         admin.setName(name);
         admin.setSurname(surname);
         admin.setEmail(email);
         admin.setPhoneNumber(phoneNumber);
         admin.setPassword(passwordService.encode(password));
-        admin.setSuperAdmin(superAdmin);
         admin.setCreatedDate(LocalDate.now());
         log.info("Admin added: {}", admin.getEmail());
         return adminRepository.save(admin);
