@@ -11,88 +11,85 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        .button-container {
-            display: flex;
-            justify-content: center;
-            width: 100%;
-        }
-        .button-square {
-            display: flex;
-            justify-content: space-around;
-            width: 34%; /* Adjusted width for a more square-like look */
-            height: 400px; /* Adjusted height for a more square-like look */
+        .form-container {
+            max-width: 600px;
             margin: 0 auto;
-            border: 2px solid #000;
-            padding: 10px;
-        }
-        .button-column {
-            display: flex;
-            flex-direction: column;
-            align-items: center; /* Centered the buttons in each column */
-            justify-content: center; /* Vertically centered the buttons */
-            gap: 60px; /* Increased the vertical gap between buttons */
-        }
-        .button-column button {
-            margin-bottom: 5px;
         }
     </style>
 
     <script>
-        function toggleButton(button) {
-            if (button.innerText.includes('✅')) {
-                button.innerText = button.innerText.replace(' ✅', '');
-            } else {
-                button.innerText += ' ✅';
-            }
+        function sendDoneRequest() {
+            const testType = document.getElementById('testType').value;
+            const batteryCapacity = document.getElementById('batteryCapacity').value;
+            const maxSupport = document.getElementById('maxSupport').value;
+            const enginePowerMax = document.getElementById('enginePowerMax').value;
+            const enginePowerNominal = document.getElementById('enginePowerNominal').value;
+            const engineTorque = document.getElementById('engineTorque').value;
+
+            const data = {
+                testType,
+                batteryCapacity,
+                maxSupport,
+                enginePowerMax,
+                enginePowerNominal,
+                engineTorque
+            };
+
+            fetch('/api/send-done', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.href = '/technicians/loading';
+                    } else {
+                        alert('Failed to send request');
+                    }
+                })
+                .catch(error => console.error('Error:', error));
         }
     </script>
 </head>
 <body>
 
 <main class="main-content">
-    <div class="container text-center mt-5">
-        <!-- Title -->
+    <div class="container text-center mt-5 form-container">
         <h1>Automated Test</h1>
-        <p>Test Activation</p>
+        <p>Test Configuration</p>
 
-        <!-- Button Square -->
-        <div class="button-square mt-4">
-            <!-- Left Buttons -->
-            <div class="button-column">
-                <button class="btn btn-primary" onclick="toggleButton(this)">Full Power Test</button>
-                <button class="btn btn-primary" onclick="toggleButton(this)">Brake Test</button>
-                <button class="btn btn-primary" onclick="toggleButton(this)">Battery Capacity Test</button>
-            </div>
-
-            <!-- Right Buttons -->
-            <div class="button-column">
-                <button class="btn btn-primary" onclick="toggleButton(this)">Lightning Test</button>
-                <button class="btn btn-primary" onclick="toggleButton(this)">Tire Quality Test</button>
-                <button class="btn btn-primary" onclick="toggleButton(this)">Vibration Test</button>
-            </div>
+        <div class="mb-3">
+            <label for="testType" class="form-label">Test Type</label>
+            <select class="form-select" id="testType">
+                <option value="stress">Stress</option>
+                <option value="efficiency">Efficiency</option>
+                <option value="manual">Manual</option>
+                <option value="fast">Fast</option>
+            </select>
         </div>
 
-        <!-- Done Button -->
-        <div class="mt-4">
-            <button class="btn btn-success" onclick="sendDoneRequest()">Done</button>
+        <div class="mb-3">
+            <label for="batteryCapacity" class="form-label">Battery Capacity</label>
+            <input type="number" class="form-control" id="batteryCapacity">
+        </div>
+        <div class="mb-3">
+            <label for="maxSupport" class="form-label">Max Support</label>
+            <input type="number" class="form-control" id="maxSupport">
+        </div>
+        <div class="mb-3">
+            <label for="enginePowerMax" class="form-label">Engine Power Max</label>
+            <input type="number" class="form-control" id="enginePowerMax">
+        </div>
+        <div class="mb-3">
+            <label for="enginePowerNominal" class="form-label">Engine Power Nominal</label>
+            <input type="number" class="form-control" id="enginePowerNominal">
+        </div>
+        <div class="mb-3">
+            <label for="engineTorque" class="form-label">Engine Torque</label>
+            <input type="number" class="form-control" id="engineTorque">
         </div>
 
-        <script>
-            function sendDoneRequest() {
-                fetch('/api/send-done', {  // Call backend API
-                    method: 'POST'
-                })
-                    .then(response => {
-                        if (response.ok) {
-                            window.location.href = '/technicians/loading';  // Redirect after success
-                        } else {
-                            alert('Failed to send request');
-                        }
-                    })
-                    .catch(error => console.error('Error:', error));
-            }
-        </script>
-
+        <button class="btn btn-success" onclick="sendDoneRequest()">Done</button>
     </div>
 </main>
 

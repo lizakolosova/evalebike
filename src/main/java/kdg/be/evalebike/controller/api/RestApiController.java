@@ -1,10 +1,8 @@
 package kdg.be.evalebike.controller.api;
 
+import kdg.be.evalebike.service.DTO.TestRequestDTO;
 import org.springframework.http.*;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Map;
@@ -20,39 +18,68 @@ public class RestApiController {
 
     private final AtomicReference<String> testId = new AtomicReference<>(); // Global variable for storing test ID
     //I'm not sure about the mappings here too
+    private final AtomicReference<TestRequestDTO> testData = new AtomicReference<>(); // Store test data
+
+    // POST method to handle the form submission
     @PostMapping("/send-done")
-    public ResponseEntity<String> sendDoneRequest() {
+    public ResponseEntity<String> sendDoneRequest(@RequestBody TestRequestDTO testRequest) {
+        // Store the test data atomically
+        testData.set(testRequest);
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("X-Api-Key", X_KEY);
 
-        // Data to be sent in the request body
         Map<String, Object> requestBody = Map.of(
-                "type", "STRESS",
-                "batteryCapacity", 500,
-                "maxSupport", 340,
-                "enginePowerMax", 600,
-                "enginePowerNominal", 250,
-                "engineTorque", 85
+                "type", testRequest.getTestType().toUpperCase(),
+                "batteryCapacity", testRequest.getBatteryCapacity(),
+                "maxSupport", testRequest.getMaxSupport(),
+                "enginePowerMax", testRequest.getEnginePowerMax(),
+                "enginePowerNominal", testRequest.getEnginePowerNominal(),
+                "engineTorque", testRequest.getEngineTorque()
         );
 
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
 
         try {
+            // Make the external API call to start the test
             ResponseEntity<Map> response = restTemplate.exchange(API_URL, HttpMethod.POST, request, Map.class);
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                // Extract ID from JSON response
                 String receivedId = (String) response.getBody().get("id");
-                testId.set(receivedId); // Store ID in global variable
-
+                testId.set(receivedId); // Store test ID
                 return ResponseEntity.ok("Request sent successfully. Test ID: " + receivedId);
             } else {
                 return ResponseEntity.status(response.getStatusCode()).body("Failed to send request.");
             }
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error connecting to GMOD: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error connecting to external API: " + e.getMessage());
         }
+    }
+
+    // GET method to retrieve and process the CSV data
+    @GetMapping("/test-report")
+    public ResponseEntity<String> getTestReport() {
+        // Fetch test data and test ID
+        TestRequestDTO testRequest = testData.get();
+        String id = testId.get();
+
+        if (testRequest == null || id == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Test data or Test ID not found.");
+        }
+
+        // Simulate fetching CSV data (You may need to fetch the actual CSV data here)
+        String csvData = "timestamp,batteryVoltage,batteryCurrent,batteryCapacity,batteryTemperatureCelsius,chargeStatus,assistanceLevel,torqueCrankNm,bikeWheelSpeedKmh,cadanceRpm,engineRpm,enginePowerWatt,wheelPowerWatt,rollTorque,loadcellN,rolHz,horizontalInclination,verticalInclination,loadPower,statusPlug\n2025-03-17T11:21:30.629,21.0,19,26.734013,52.0,0,4,1.2376194,22.106365,59,1061,200.0,100.0,50.0,62.5,3304.2073,50.51836,-8.889267,57,false";
+
+        // Combine the test data and CSV data
+        String response = String.format(
+                "Test Data:\nTest Type: %s\nBattery Capacity: %.2f\nMax Support: %.2f\nEngine Power Max: %.2f\nEngine Power Nominal: %.2f\nEngine Torque: %.2f\n\nCSV Data:\n%s",
+                testRequest.getTestType(), testRequest.getBatteryCapacity(), testRequest.getMaxSupport(),
+                testRequest.getEnginePowerMax(), testRequest.getEnginePowerNominal(), testRequest.getEngineTorque(),
+                csvData
+        );
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/get-test-id")
