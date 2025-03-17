@@ -12,6 +12,7 @@ public interface AdminService {
     Admin add(String name, String surname, String email, String phoneNumber, String password, int id);
 
     boolean authenticate(String username, String password);
+    Admin add(String name, String surname, String email, String phoneNumber, String password, int id);
 
 
 }
