@@ -13,7 +13,6 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <main class="main-content">
-    <!-- Login Form -->
     <div class="login-container">
         <div class="login-box">
             <div class="login-header">
@@ -21,7 +20,7 @@
                 <p>Access your eVALeBike Dashboard</p>
             </div>
 
-            <form action="/login" method="post">
+            <form th:action="@{/login}" method="POST">
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input type="text" class="form-control" id="username" name="username" required>
@@ -32,12 +31,12 @@
                     <input type="password" class="form-control" id="password" name="password" required>
                 </div>
 
-                <button type="submit" class="btn-login ">
+                <button type="submit" class="btn-login">
                     <i class="fas fa-sign-in-alt me-2"></i>Login
                 </button>
             </form>
 
-            <div th:if="${error}" class="alert alert-danger mt-3">
+            <div id="error-message" class="alert alert-danger mt-3" style="display: none;">
                 Invalid username or password.
             </div>
 

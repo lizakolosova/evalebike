@@ -21,6 +21,9 @@ public class Bench {
     @Column(name = "id")
     private Integer id;
 
+    @Column(name = "is_active")
+    private boolean isActive;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
