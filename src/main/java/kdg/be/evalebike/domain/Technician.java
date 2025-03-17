@@ -15,8 +15,9 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "technicians")
-public class Technician {
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "", discriminatorType = DiscriminatorType.STRING)
+public class Technician extends User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -28,15 +29,8 @@ public class Technician {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "email")
-    private String email;
-
-    @Column(name = "password")
-    private String password;
-
     @Column(name = "phone_number")
-    private Integer phoneNumber;
-
+    private String phoneNumber;
 
     @Column(name = "created_date")
     private LocalDate createdDate;

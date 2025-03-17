@@ -15,33 +15,9 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name="super_admins")
-public class SuperAdmin {
+public class SuperAdmin extends User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Integer id;
-
-    @Column(name = "name")
-    private String name;
-
-    @Column(name = "surname")
-    private String surname;
-
-    @Column(name = "email")
-    private String email;
-
-    @Column(name = "password")
-    private String password;
-
-    @OneToMany(mappedBy = "superAdmin",  fetch = FetchType.LAZY)
-    private List<Admin> admins;
-
-    @Override
-    public String toString() {
-        return "SuperAdmin{" +
-                "name='" + name + '\'' +
-                ", surname='" + surname + '\'' +
-                ", email='" + email + '\'' +
-                '}';
-    }
 }

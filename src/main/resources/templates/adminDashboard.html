@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        .card-header {
+            background-color: #198754; /* Green for Active Benches */
+            color: white;
+            font-weight: bold;
+            border-radius: 10px 10px 0 0;
+        }
+        .card-header.error {
+            background-color: #dc3545; /* Red for Errors */
+        }
+        .card-body {
+            padding: 2rem;
+            text-align: center;
+        }
+        .card-text {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        .card-text.success {
+            color: #198754; /* Green for Active Benches */
+        }
+        .card-text.error {
+            color: #dc3545; /* Red for Errors */
+        }
+        .activity-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .activity-item {
+            background-color: #f9f9f9;
+            margin: 5px 0;
+            padding: 10px;
+            border-left: 5px solid #ff4444;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .activity-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        .activity-item.update {
+            border-left-color: #007bff; /* Blue for Updates */
+        }
+    </style>
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <!-- Page Title -->
+    <h1 class="text-center mb-4">Admin Dashboard</h1>
+
+    <!-- Metrics Overview Section -->
+    <div class="row justify-content-center">
+        <!-- Active Benches Card -->
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    Active Benches
+                </div>
+                <div class="card-body">
+                    <p class="card-text success" th:text="${activeBenches} + ' / ' + ${totalBenches}">0 / 0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Errors Card -->
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header error">
+                    Errors
+                </div>
+                <div class="card-body">
+                    <p class="card-text error" th:text="${recentErrors}">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    Recent Activity
+                </div>
+                <div class="card-body">
+                    <ul class="activity-list">
+                        <li th:each="activity : ${recentActivities}"
+                            th:class="${activity.description.contains('error') ? 'activity-item' : 'activity-item update'}">
+                            <span th:text="${activity.description}">Test Bench 4 error</span>
+                            <small class="text-muted" th:text="${activity.timestamp}">2025-03-13 19:40:17</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS (optional, for interactive components) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
