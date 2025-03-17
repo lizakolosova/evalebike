@@ -2,58 +2,36 @@ package kdg.be.evalebike.webapi;
 
 
 import jakarta.validation.Valid;
-import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.Technician;
-import kdg.be.evalebike.webapi.dto.customer.CustomerAddedDTO;
-import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
-import kdg.be.evalebike.webapi.dto.customer.CustomerResponseDTO;
-import kdg.be.evalebike.webapi.dto.technician.TechnicianAddedDTO;
-import kdg.be.evalebike.webapi.dto.technician.TechnicianMapper;
-import kdg.be.evalebike.webapi.dto.technician.TechnicianResponseDTO;
+import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.webapi.dto.admin.AddAdminDto;
+import kdg.be.evalebike.webapi.dto.admin.AdminDto;
+import kdg.be.evalebike.webapi.dto.admin.AdminMapper;
 import kdg.be.evalebike.service.AdminService;
-import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.TechnicianService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/admins")
 public class AdminApiController {
     private final AdminService adminService;
-    private final CustomerService customerService;
-    private final CustomerMapper customerMapper;
-    private final TechnicianService technicianService;
-    private final TechnicianMapper technicianMapper;
+    private final AdminMapper adminMapper;
 
-    private static final Logger logger = LoggerFactory.getLogger(AdminApiController.class);
 
-    public AdminApiController(AdminService adminService, CustomerService customerService, CustomerMapper customerMapper, TechnicianService technicianService, TechnicianMapper technicianMapper) {
+    public AdminApiController(AdminService adminService, AdminMapper adminMapper) {
         this.adminService = adminService;
-        this.customerService = customerService;
-        this.customerMapper = customerMapper;
-        this.technicianService = technicianService;
-        this.technicianMapper = technicianMapper;
+        this.adminMapper = adminMapper;
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCustomer(@PathVariable("id") final int customerId) {
-        logger.info("Deleting customer with id {}", customerId);
-        customerService.remove(customerId);
-        return ResponseEntity.noContent().build();
+    @PostMapping()
+    public ResponseEntity<AdminDto> add(@RequestBody @Valid final AddAdminDto addAdminDto, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid admin data");
+        }
+        final Admin admin = adminService.add(addAdminDto.name(), addAdminDto.surname(), addAdminDto.email(), addAdminDto.phoneNumber(), addAdminDto.password());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(adminMapper.toAdminDto(admin));
     }
-
-    @PostMapping
-    public ResponseEntity<CustomerResponseDTO> addCustomer(@Valid @RequestBody CustomerAddedDTO customerDTO) {
-        logger.info("Adding customer {}", customerDTO);
-        Customer customer = customerMapper.toEntity(customerDTO);
-        Customer savedCustomer = customerService.save(customer);
-        CustomerResponseDTO responseDTO = customerMapper.toDto(savedCustomer);
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
-    }
-
-
-
 }
