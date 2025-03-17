@@ -21,8 +21,7 @@ public interface TechnicianMapper {
     @Mapping(target = "technicianBenches", ignore = true) // Ignore technicianBenches mapping
     Technician toEntity(TechnicianAddedDTO dto);
 
-
-    @Mapping(target = "adminId", source = "admin.id") // ✅ Now correctly maps Admin ID
+    @Mapping(target = "adminId", source = "admin.id") // ✅ Map Admin ID correctly
     TechnicianResponseDTO toDto(Technician technician);
 
     @Named("encodePassword")

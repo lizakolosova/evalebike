@@ -29,7 +29,7 @@ public class TechnicianApiController {
     @PostMapping()
     public ResponseEntity<TechnicianResponseDTO> technicianSignUp(@Valid @RequestBody TechnicianAddedDTO technicianDTO) {
         Technician technician = technicianMapper.toEntity(technicianDTO); // Convert DTO to Entity
-        Technician savedTechnician = technicianService.addTechnician(technician); // Save Technician
+        Technician savedTechnician = technicianService.technicianRegister(technician); // Save Technician
         TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }

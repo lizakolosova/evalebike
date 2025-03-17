@@ -39,3 +39,19 @@ Content-Type: application/json
     "createdDate": "2025-03-13",
     "adminId": 1
 }
+
+
+###
+POST http://localhost:8080/api/technician
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "+1234567890",
+  "password": "SecurePass123!",
+  "adminId": 1
+}
+
