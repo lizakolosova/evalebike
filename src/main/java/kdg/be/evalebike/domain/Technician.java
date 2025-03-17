@@ -15,13 +15,9 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorValue("TECHNICIAN") // Optional when using JOINED strategy
+@PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
 public class Technician extends User {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Integer id;
 
     @Column(name = "name")
     private String name;

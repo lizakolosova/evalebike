@@ -17,11 +17,9 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name="customers") //guys tables should be plural
+@DiscriminatorValue("CUSTOMER") // Optional when using JOINED strategy
+@PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
 public class Customer extends User  {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
-
     @Column(name = "name")
     private String name;
 

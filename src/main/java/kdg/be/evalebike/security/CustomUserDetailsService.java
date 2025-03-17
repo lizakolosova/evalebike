@@ -39,7 +39,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
         Optional<SuperAdmin> superAdmin = superAdminRepository.findByEmail(username);
         if (superAdmin.isPresent()) {
-            return createUserDetails(superAdmin.get(), "SUPER_ADMIN");
+            return createUserDetails(superAdmin.get(), "SUPERADMIN");
         }
 
         Optional<Admin> admin = adminRepository.findByEmail(username);

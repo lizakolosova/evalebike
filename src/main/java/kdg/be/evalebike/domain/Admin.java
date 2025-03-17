@@ -15,11 +15,9 @@ import java.util.List;
 @ToString
 @AllArgsConstructor
 @Table(name="admins")
+@DiscriminatorValue("ADMIN") // Optional when using JOINED strategy
+@PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
 public class Admin extends User{
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Integer id;
 
     @Column(name = "name")
     private String name;
