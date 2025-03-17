@@ -17,12 +17,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/admins")
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminApiController {
     private final AdminService adminService;
     private final CustomerService customerService;
@@ -47,23 +45,15 @@ public class AdminApiController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("")
+    @PostMapping
     public ResponseEntity<CustomerResponseDTO> addCustomer(@Valid @RequestBody CustomerAddedDTO customerDTO) {
         logger.info("Adding customer {}", customerDTO);
-
         Customer customer = customerMapper.toEntity(customerDTO);
         Customer savedCustomer = customerService.save(customer);
         CustomerResponseDTO responseDTO = customerMapper.toDto(savedCustomer);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
-    @PostMapping()
-    public ResponseEntity<TechnicianResponseDTO> addTechnician(@Valid @RequestBody TechnicianAddedDTO technicianDTO) {
-        Technician technician = technicianMapper.toEntity(technicianDTO); // Convert DTO to Entity
-        Technician savedTechnician = technicianService.addTechnician(technician); // Save Technician
-        TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
-    }
+
 
 }

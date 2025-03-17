@@ -11,8 +11,6 @@ import java.util.List;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
 @Entity
 @Table(name="super_admins")
 @DiscriminatorValue("SUPERADMIN") // Optional when using JOINED strategy

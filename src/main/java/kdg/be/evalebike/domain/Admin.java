@@ -38,6 +38,4 @@ public class Admin extends UserAccount {
 
     @OneToMany(mappedBy = "admin", fetch = FetchType.LAZY)
     private List<AdminLocation> adminLocations;
-
-    public static List<Admin> admins = new ArrayList<>();
 }
