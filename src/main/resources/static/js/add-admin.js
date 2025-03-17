@@ -2,32 +2,41 @@ const form = document.querySelector('#add-admin-form');
 form.addEventListener('submit', async e => {
     e.preventDefault();
 
-    const adminId = document.querySelector('#admin').value;
+    const button = document.querySelector('.btn-login');
+    const superAdminId = button?.getAttribute('data-admin-id');
 
-    const url = `/api/admins/${adminId}/`;
+    if (!superAdminId) {
+        console.error('Super Admin ID is missing');
+        alert('Super Admin ID is missing. Please try again.');
+        return;
+    }
 
-    const response = await fetch(url, {
+    console.log('Super Admin ID:', superAdminId);
+    const response = await fetch(`/api/superadmins/${superAdminId}/admins`, {
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json'
+            'Accept': 'application/json',
         },
         method: 'POST',
         body: JSON.stringify({
-            price: parseFloat(document.querySelector('#price').value),
-            showtime: document.querySelector('#showtime').value,
-            format: document.querySelector('#format').value,
-            image: document.querySelector('#image').value,
-            availability: document.querySelector('#availability').value.toUpperCase(),
-            movieId: document.querySelector('#movie').value,
-            cinemaId: adminId
-        })
+            name: document.querySelector('#name').value,
+            surname: document.querySelector('#surname').value,
+            email: document.querySelector('#email').value,
+            password: document.querySelector('#password').value,
+            phoneNumber: document.querySelector('#phoneNumber').value,
+            super_admin_id: superAdminId,
+        }),
     });
 
     if (response.status === 201) {
-        const ticket = await response.json();
-        alert(`The ticket got created with ID ${ticket.id}!`);
+        const data = await response.json();
+        console.log('Admin created successfully:', data);
+        alert('Admin created successfully!');
+        form.reset();
     } else {
-        alert('Something went wrong while creating the ticket');
+        const errorData = await response.json();
+        console.error('Failed to create admin:', errorData);
+        alert(`Failed to create admin: ${errorData.message || 'Unknown error'}`);
     }
 });
 

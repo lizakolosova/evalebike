@@ -1,40 +1,64 @@
-INSERT INTO super_admins ( email, name, password, surname)
-VALUES ('admin@kdg.be', 'Jonathan', 'test', 'Something');
+-- Insert into super_admins
+INSERT INTO super_admins (email, name, password, surname) VALUES
+( 'admin@kdg.be', 'Jonathan', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'Something'),
+        ( 'admin2@kdg.be', 'Alice', 'test123', 'Admin2');
 
+-- Insert into admins
+INSERT INTO admins (name, email, password, phone_number, super_admin_id, created_date, surname) VALUES
+                                                                                                        ('Admin One', 'admin1@example.com', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', '1234567890', 1, '2025-03-10', 'AdminSurname'),
+                                                                                                        ('Admin Two', 'admin2@example.com', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', '0987654321', 2, '2025-03-10', 'AdminSurname2');
 
--- Insert additional locations
+-- Insert into technicians
+INSERT INTO technicians ( name, email, password, phone_number, admin_id, created_date, surname) VALUES
+                                                                                                       ('Tech One', 'tech1@example.com', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', '9876543210',  1, '2025-03-10', 'TechnicianSurname'),
+                                                                                                       ('Tech Two', 'tech2@example.com', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', '8765432109', 2, '2025-03-10', 'TechnicianSurname2');
+
+-- Insert into customers
+INSERT INTO customers ( name, email, password, phone_number, technician_id, created_date, surname) VALUES
+                                                                                                          ( 'Customer One', 'customer1@example.com', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', '5551234567',  1, '2025-03-10', 'Cust'),
+                                                                                                          ( 'Customer Two', 'customer2@example.com', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', '4449876543', 2, '2025-03-10', 'Cust2');
+
+-- Insert into locations
 INSERT INTO locations (address, city, shop_name, zipcode) VALUES
-                                                              ('789 Elm St', 'Villagetown', 'Shop C', '67890'),
-                                                              ('321 Oak St', 'Hamletsville', 'Shop D', '09876');
+                                                                  ( '123 Main St', 'Cityville', 'Shop A', '12345'),
+                                                                  ( '456 Market St', 'Townsville', 'Shop B', '54321');
 
--- Insert additional benches
-INSERT INTO benches (is_active, location_id) VALUES
-                                                 (true, 1),  -- Active bench (location_id = 3)
-                                                 (false, 2), -- Inactive bench (location_id = 3)
-                                                 (true, 1),  -- Active bench (location_id = 4)
-                                                 (false, 1), -- Inactive bench (location_id = 4)
-                                                 (true, 2),  -- Active bench (location_id = 1)
-                                                 (false, 2); -- Inactive bench (location_id = 2)
+-- Insert into admin_locations
+INSERT INTO admin_locations ( admin_id, location_id) VALUES
+                                                            ( 1, 1),
+                                                            ( 2, 2);
 
--- Insert additional error logs
-INSERT INTO error_logs (description, error_date, bench_id) VALUES
-                                                               ('Sensor malfunction', '2025-03-10 11:00:00', 1),
-                                                               ('Power supply issue', '2025-03-11 16:45:00', 2),
-                                                               ('Communication error', '2025-03-12 08:30:00', 3),
-                                                               ('Calibration needed', '2025-03-14 13:20:00', 4),
-                                                               ('Software crash', '2025-03-15 17:00:00', 5);
+-- Insert into benches
+INSERT INTO benches (location_id) VALUES
+                                          ( 1),
+                                          ( 2);
 
+-- Insert into technician_benches
+INSERT INTO technician_benches ( bench_id, technician_id) VALUES
+                                                                 ( 1, 1),
+                                                                 (2, 2);
 
--- Insert additional activity logs
-INSERT INTO activity_log (description, timestamp) VALUES
-                                                      ('Test Bench 5 calibrated', '2025-03-14 10:15:00'),
-                                                      ('Test Bench 6 repaired', '2025-03-14 12:30:00'),
-                                                      ('Test Bench 7 updated', '2025-03-15 09:00:00'),
-                                                      ('Test Bench 8 error resolved', '2025-03-15 14:00:00'),
-                                                      ('Test Bench 3 maintenance', '2025-03-15 16:45:00');
+-- Insert into bikes
+INSERT INTO bikes ( brand, description, motor_type, bench_id, customer_id) VALUES
+                                                                                  ( 'Yamaha', 'Sport Bike', 'Motorcycle', 1, 1),
+                                                                                  ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 2);
 
--- Query to check the inserted data
-SELECT * FROM locations;
-SELECT * FROM benches;
-SELECT * FROM error_logs;
-SELECT * FROM activity_log;
+-- Insert into test_types
+INSERT INTO test_types ( test_name, bench_id) VALUES
+                                                     ( 'Brake Test', 1),
+                                                     ('Engine Test', 2);
+
+-- Insert into test_criterias
+INSERT INTO test_criterias ( criteria, result_type, units, test_type_id) VALUES
+                                                                                ( 'Brake Force', 'integer', 'N', 1),
+                                                                                ( 'Engine Power', 'integer', 'HP', 2);
+
+-- Insert into test_type_criterias
+INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES
+                                                                     (1, 1),
+                                                                     (2, 2);
+
+-- Insert into test_results
+INSERT INTO test_results (value, test_criteria_id) VALUES
+                                                           ( '1500', 1),
+                                                           ( '200', 2);

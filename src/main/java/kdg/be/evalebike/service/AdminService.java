@@ -6,10 +6,7 @@ import java.util.List;
 
 public interface AdminService {
 
-//    void addAdmin(String username, String surname, String pass, String phone);
+    Admin add(String name, String surname, String email, String phoneNumber, String password, int id);
     void removeAdmin(int id);
     List<Admin> findAllAdmins();
-
-    boolean authenticate(String username, String password);
-
 }
