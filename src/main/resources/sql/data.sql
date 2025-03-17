@@ -57,5 +57,4 @@ INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES
 
 -- Insert into test_results
 INSERT INTO test_results (value, test_criteria_id) VALUES
-                                                           ( '1500', 1),
-                                                           ( '200', 2);
+                                                       ( '1500', 1);
