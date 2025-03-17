@@ -6,8 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.List;
-
 
 @Getter
 @Setter
@@ -15,7 +13,7 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name="super_admins")
-public class SuperAdmin extends User {
+public class SuperAdmin extends UserAccount {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
