@@ -52,4 +52,9 @@ public class AdminServiceImpl implements AdminService {
     public List<Admin> findAllAdmins() {
         return this.adminRepository.findAll();
     }
+
+    @Override
+    public boolean authenticate(String username, String password) {
+        return false;
+    }
 }

@@ -28,15 +28,8 @@ public class Technician extends User {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "email")
-    private String email;
-
-    @Column(name = "password")
-    private String password;
-
     @Column(name = "phone_number")
     private String phoneNumber;
-
 
     @Column(name = "created_date")
     private LocalDate createdDate;
@@ -44,10 +37,6 @@ public class Technician extends User {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id", referencedColumnName = "id")
     private Admin admin;
-
-
-
-
 
     @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
     private List<Customer> customers;

@@ -21,27 +21,6 @@ public class SuperAdmin extends User {
     @Column(name = "id")
     private Integer id;
 
-    @Column(name = "name")
-    private String name;
-
-    @Column(name = "surname")
-    private String surname;
-
-    @Column(name = "email")
-    private String email;
-
-    @Column(name = "password")
-    private String password;
-
     @OneToMany(mappedBy = "superAdmin",  fetch = FetchType.LAZY)
     private List<Admin> admins;
-
-    @Override
-    public String toString() {
-        return "SuperAdmin{" +
-                "name='" + name + '\'' +
-                ", surname='" + surname + '\'' +
-                ", email='" + email + '\'' +
-                '}';
-    }
 }
