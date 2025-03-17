@@ -47,7 +47,7 @@ dependencies {
     implementation ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     // 🔐 Password Encoding (BCrypt)
     implementation("org.springframework.security:spring-security-crypto")
-
+    implementation ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     // Spring Boot Actuator (Optional - for monitoring and security insights)
     implementation("org.springframework.boot:spring-boot-starter-actuator")
 

@@ -17,7 +17,7 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name="customers") //guys tables should be plural
-public class Customer   {
+public class Customer extends User  {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -27,12 +27,6 @@ public class Customer   {
 
     @Column(name = "surname")
     private String surname;
-
-    @Column(name = "email")
-    private String email;
-
-    @Column(name = "password")
-    protected String password;
 
     @Column(name = "phone_number")//guys column names should be in lower case
     private String phoneNumber;
@@ -47,18 +41,4 @@ public class Customer   {
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     private List<Bike> bikes;
 
-    public Customer(String name, String surname, String pass, String email, String phoneNumber) {
-        this.name = name;
-        this.surname = surname;
-        this.phoneNumber = phoneNumber;
-        this.email = email;
-        this.createdDate = LocalDate.now();
-        PasswordHandler handler = PasswordHandler.instance;
-        this.password = handler.hashPassword(pass, handler.generateSalt());
-    }
-
-    @Override
-    public String toString() {
-        return "CUSTOMER (email=" + this.email + ", surname=" + this.surname + ", phone=" + this.phoneNumber + ")";
-    }
 }

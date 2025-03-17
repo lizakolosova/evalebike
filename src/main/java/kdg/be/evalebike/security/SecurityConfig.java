@@ -20,10 +20,10 @@ public class SecurityConfig {
         return security
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register").permitAll()
-                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
-                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/technicians/**").hasRole("TECHNICIAN")
-                        .requestMatchers("/superadmins/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasRole("CUSTOMER")
                         .requestMatchers(
                                 antMatcher("/js/**"),
