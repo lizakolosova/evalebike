@@ -41,7 +41,7 @@ dependencies {
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
 
     // 🔐 Spring Security for Authentication & Authorization
-    implementation("org.springframework.boot:spring-boot-starter-security")
+//    implementation("org.springframework.boot:spring-boot-starter-security")
 
     // 🔐 Password Encoding (BCrypt)
     implementation("org.springframework.security:spring-security-crypto")

@@ -1,8 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
-
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.CustomerRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.CustomerService;
@@ -28,7 +26,7 @@ public class CustomerServiceImpl implements CustomerService {
     public void remove(Integer customerId) {
         // Find customer or throw exception if not found
         final Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> NotFoundException.forCustomer(customerId));
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
 
         // Nullify the reference to the technician (Optional)
         customer.setTechnician(null);
