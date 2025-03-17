@@ -44,7 +44,7 @@ dependencies {
 
     // 🔐 Spring Security for Authentication & Authorization
     implementation("org.springframework.boot:spring-boot-starter-security")
-
+    implementation ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     // 🔐 Password Encoding (BCrypt)
     implementation("org.springframework.security:spring-security-crypto")
 
