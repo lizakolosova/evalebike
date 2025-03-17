@@ -1,6 +1,6 @@
 #disable exception handling first in security config
 
-POST http://localhost:8080/api/superadmins/1/admins
+POST http://localhost:8080/api/admins
 Accept: application/json
 Content-Type: application/json
 

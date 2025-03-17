@@ -11,7 +11,7 @@ public interface AdminService {
     List<Admin> findAllAdmins();
 
     boolean authenticate(String username, String password);
-    Admin add(String name, String surname, String email, String phoneNumber, String password, int id);
+    Admin add(String name, String surname, String email, String phoneNumber, String password);
 
 
 }

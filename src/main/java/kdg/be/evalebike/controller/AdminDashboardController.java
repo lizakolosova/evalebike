@@ -5,11 +5,14 @@ import kdg.be.evalebike.service.implementation.AdminDashboardServiceImpl;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
 @Controller
+@RequestMapping("/admins")
 public class AdminDashboardController {
 
     private final AdminDashboardServiceImpl adminDashboardServiceImpl;
@@ -18,13 +21,13 @@ public class AdminDashboardController {
         this.adminDashboardServiceImpl = adminDashboardServiceImpl;
     }
 
-    @GetMapping("/adminDashboard")
+    @GetMapping("/dashboard")
     public String adminDashboard(Model model) {
         model.addAttribute("activeBenches", adminDashboardServiceImpl.getActiveBenches());
         model.addAttribute("totalBenches", adminDashboardServiceImpl.getTotalBenches());
         model.addAttribute("recentErrors", adminDashboardServiceImpl.getRecentErrors());
         model.addAttribute("recentActivities", adminDashboardServiceImpl.getRecentActivityLogs());
-        return "adminDashboard";
+        return "admin-dashboard";
     }
 
     @GetMapping("/searchBench")

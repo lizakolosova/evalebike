@@ -5,41 +5,38 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
+@RequestMapping("/technicians")
 public class TechnicianController {
 
     private static final Logger logger = LoggerFactory.getLogger(TechnicianController.class);
 
-    private final TechnicianServiceImpl technicianServiceImp;
 
-    public TechnicianController(TechnicianServiceImpl technicianServiceImp) {
-        this.technicianServiceImp = technicianServiceImp;
-    }
-
-    @GetMapping("/bt_dashboard")
+    @GetMapping("/main-page")
     public String homePage() {
-        return "technician/bt_mainPage";
+        return "technician/main-page";
     }
 
-    @GetMapping("/bt_user")
+    @GetMapping("/user")
     public String userPage() {
-        return "technician/bt_user";
+        return "technician/user";
     }
 
-    @GetMapping("/bt_addUserDetails")
+    @GetMapping("/add-user")
     public String addUsersPage() {
-        return "technician/bt_addUserDetails";
+        return "technician/add-user-details";
     }
 
-    @GetMapping("/bt_checkList")
+    @GetMapping("/checklist")
     public String checkListPage() {
-        return "technician/bt_checkList";
+        return "technician/checklist";
     }
 
-    @GetMapping("/bt_runTest")
+    @GetMapping("/run-test")
     public String runTestPage() {
-        return "bt_runTest";
+        return "technician/run-test";
     }
 
 
