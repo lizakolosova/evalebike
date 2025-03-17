@@ -15,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Table(name="technicians")
 @DiscriminatorValue("TECHNICIAN") // Optional when using JOINED strategy
 @PrimaryKeyJoinColumn(name = "id")
 public class Technician extends UserAccount {

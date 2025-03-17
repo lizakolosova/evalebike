@@ -35,18 +35,11 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation ("org.springframework.boot:spring-boot-starter-validation")
     implementation ("jakarta.validation:jakarta.validation-api:3.0.2")
-
-    // MapStruct
     implementation("org.mapstruct:mapstruct:1.6.3")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
-
-    // 🔐 Spring Security for Authentication & Authorization
-//    implementation("org.springframework.boot:spring-boot-starter-security")
-
-    // 🔐 Password Encoding (BCrypt)
+    implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.security:spring-security-crypto")
     implementation ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
-    // Spring Boot Actuator (Optional - for monitoring and security insights)
     implementation("org.springframework.boot:spring-boot-starter-actuator")
 
 

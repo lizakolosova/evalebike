@@ -16,5 +16,4 @@ import java.util.List;
 @DiscriminatorValue("SUPERADMIN") // Optional when using JOINED strategy
 @PrimaryKeyJoinColumn(name = "id")
 public class SuperAdmin extends UserAccount {
-
 }

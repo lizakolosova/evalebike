@@ -16,8 +16,6 @@ import java.util.List;
 @RequestMapping("/admins")
 public class AdminController {
 
-    private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
-
     private final AdminService adminService;
 
     public AdminController(AdminService adminService) {
@@ -29,5 +27,9 @@ public class AdminController {
         List<Admin> admins = adminService.findAllAdmins();
         model.addAttribute("admins", admins);
         return "admin/admin-list";
+    }
+    @GetMapping("/add-admin")
+    public String addAdminPage() {
+        return "admin/add-admin";
     }
 }

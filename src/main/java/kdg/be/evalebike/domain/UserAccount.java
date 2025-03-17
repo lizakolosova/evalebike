@@ -10,7 +10,7 @@ import lombok.ToString;
 @Setter
 @ToString
 @Entity
-@Table(name = "users")
+@Table(name = "user_accounts")
 @Inheritance(strategy = InheritanceType.JOINED)
 public class UserAccount {
     @Id
