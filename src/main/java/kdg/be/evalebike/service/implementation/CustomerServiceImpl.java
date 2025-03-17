@@ -1,6 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
-import kdg.be.evalebike.Exception.NotFoundException;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.CustomerRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
