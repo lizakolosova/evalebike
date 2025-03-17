@@ -17,7 +17,7 @@ import java.util.List;
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "", discriminatorType = DiscriminatorType.STRING)
-public class Technician extends User {
+public class Technician extends UserAccount {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
