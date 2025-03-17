@@ -1,4 +1,4 @@
-package kdg.be.evalebike.webapi.dto;
+package kdg.be.evalebike.webapi.dto.admin;
 
 import kdg.be.evalebike.domain.Admin;
 import org.mapstruct.Mapper;

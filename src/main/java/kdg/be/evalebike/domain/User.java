@@ -10,7 +10,8 @@ import lombok.ToString;
 @Setter
 @ToString
 @Entity
-@Table
+@Table(name = "users")
+@Inheritance(strategy = InheritanceType.JOINED)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
