@@ -22,10 +22,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register").permitAll()
                         .requestMatchers("/api/technician").permitAll()
-                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
-                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/technicians/**").hasRole("TECHNICIAN")
-                        .requestMatchers("/superadmins/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasRole("CUSTOMER")
                         .requestMatchers(
                                 antMatcher("/js/**"),
@@ -48,7 +48,7 @@ public class SecurityConfig {
                             var authorities = authentication.getAuthorities();
                             String redirectUrl = "/";
 
-                            if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN"))) {
+                            if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
                                 redirectUrl = "/admins"; // here also idk
                             } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
                                 redirectUrl = "/admins/dashboard";

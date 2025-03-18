@@ -15,7 +15,7 @@ public class TechnicianController {
 
     @GetMapping("/main-page")
     public String homePage() {
-        return "main-page";
+        return "technician/main-page";
     }
 
     @GetMapping("/user")
