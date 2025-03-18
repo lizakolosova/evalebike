@@ -11,48 +11,22 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <style>
-        .list-group-item.logout-item {
-            margin-top: auto;
-            color: #dc3545;
-            border-top: 1px solid rgba(0,0,0,.1);
-        }
-
-        .list-group-item.logout-item:hover {
-            background-color: #dc3545;
-            color: white;
-            cursor: pointer;
-        }
-
-        .offcanvas-body {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-        }
-
-        .list-group {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        }
-    </style>
-
     <title>eVALeBike</title>
 </head>
 <body>
+
 <!-- Navigation fragments -->
 <div th:fragment="navbar">
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg">
+    <nav class="navbar navbar-expand-lg bg-light">
         <div class="container">
             <!-- Sidebar Toggle Button -->
             <button class="btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
                 <i class="fas fa-bars"></i>
             </button>
 
-            <a class="navbar-brand" th:href="@{/static}">
-                <i class="fas fa-bicycle"></i>
-                eVALeBike
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="fas fa-bicycle"></i> eVALeBike
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -62,7 +36,7 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" th:href="@{/static}"><i class="fas fa-home"></i> Home</a>
+                        <a class="nav-link" th:href="@{/home}"><i class="fas fa-home"></i> Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/about}"><i class="fas fa-info-circle"></i> About</a>
@@ -83,35 +57,63 @@
         </div>
         <div class="offcanvas-body">
             <div class="list-group list-group-flush">
-                <a th:href="@{/dashboard}" class="list-group-item list-group-item-action">
-                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
-                </a>
-                <div class="list-group">
-                    <a th:href="@{/settings}" class="list-group-item list-group-item-action toggle">
-                        <i class="fas fa-cog me-2"></i>Settings
+                <!-- ADMIN MENU -->
+                <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SUPERADMIN'')')}">
+                    <a th:href="@{/admins/dashboard}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-tachometer-alt me-2"></i> Admin Dashboard
                     </a>
-                </div>
+                    <!--                    <a th:href="@{/admins/}" class="list-group-item list-group-item-action">-->
+                    <!--                        <i class="fas fa-cog me-2"></i>-->
+                    <!--                    </a>-->
+                </th:block>
 
-                <div class="list-group">
-                    <a th:href="@{/analytics}" class="list-group-item list-group-item-action">
-                        <i class="fas fa-chart-line me-2"></i>Analytics
+                <!-- SUPER ADMIN MENU -->
+                <th:block th:if="${#authorization.expression('hasRole(''SUPERADMIN'')')}">
+                    <a th:href="@{/admins/searchBench}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-server me-2"></i> Benches
                     </a>
-                    <div class="submenu">
-                        <a th:href="@{/zone_entry_log}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-map-marked-alt me-2"></i>Zone Entry Logs
-                        </a>
-                        <a th:href="@{/alerts}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-exclamation-triangle me-2"></i>Alerts
-                        </a>
-                    </div>
-                </div>
+                    <a th:href="@{/admins}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-users me-2"></i> View Admins
+                    </a>
+                    <a th:href="@{/admins/add-admin}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-cog me-2"></i> Add admin
+                    </a>
+                </th:block>
 
-                <a href="#" class="list-group-item list-group-item-action logout-item" onclick="handleLogout()" id="logoutButton" style="display: none;">
-                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                <!-- TECHNICIAN MENU -->
+                <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'', ''ADMIN'', ''SUPERADMIN'')')}">
+                    <a th:href="@{/technicians/main-page}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-tools me-2"></i> Technician Dashboard
+                    </a>
+                    <a th:href="@{/technicians/user}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-flask me-2"></i> Run Tests
+                    </a>
+                    <!--                    <a th:href="@{/technician/reports}" class="list-group-item list-group-item-action">-->
+                    <!--                        <i class="fas fa-file-alt me-2"></i> Test Reports-->
+                    <!--                    </a>-->
+                </th:block>
+
+                <!-- CUSTOMER MENU -->
+                <th:block th:if="${#authorization.expression('hasAnyRole(''CUSTOMER'', ''TECHNICIAN'', ''ADMIN'', ''SUPERADMIN'')')}">
+                    <!--                    <a th:href="@{/customer/dashboard}" class="list-group-item list-group-item-action">-->
+                    <!--                        <i class="fas fa-user me-2"></i> My Dashboard-->
+                    <!--                    </a>-->
+                    <!--                    <a th:href="@{/customer/bikes}" class="list-group-item list-group-item-action">-->
+                    <!--                        <i class="fas fa-bicycle me-2"></i> My Bikes-->
+                    <!--                    </a>-->
+                    <!--                    <a th:href="@{/customer/support}" class="list-group-item list-group-item-action">-->
+                    <!--                        <i class="fas fa-headset me-2"></i> Support-->
+                    <!--                    </a>-->
+                </th:block>
+
+                <!-- LOGOUT BUTTON -->
+                <a th:href="@{/logout}" class="list-group-item list-group-item-action logout-item">
+                    <i class="fas fa-sign-out-alt me-2"></i> Logout
                 </a>
             </div>
         </div>
     </div>
 </div>
+
 </body>
 </html>
