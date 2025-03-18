@@ -1,7 +1,9 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.service.AdminService;
+import kdg.be.evalebike.service.CustomerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -17,9 +19,12 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final CustomerService customerService;
+    private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, CustomerService customerService) {
         this.adminService = adminService;
+        this.customerService = customerService;
     }
 
     @GetMapping()
@@ -31,5 +36,17 @@ public class AdminController {
     @GetMapping("/add-admin")
     public String addAdminPage() {
         return "admin/add-admin";
+    }
+
+    //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
+    @GetMapping("/filter-customers")
+    public String adminSearch(@RequestParam(required = false) String name,
+                              @RequestParam(required = false) String surname,
+                              @RequestParam(required = false) String email,
+                              @RequestParam(required = false) int technicianId,
+                              Model model) {
+        List<Customer> filteredCustomers = customerService.filterCustomers(name, surname, email, technicianId);
+        model.addAttribute("customers", filteredCustomers);
+        return "admin/admin-search";
     }
 }

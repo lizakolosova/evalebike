@@ -22,8 +22,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register").permitAll()
                         .requestMatchers("/api/technician").permitAll()
+//                        .requestMatchers("/api/admins/filter-customer").permitAll() //just for testing
+//                        .requestMatchers("/admins/filter-customers").permitAll() // just for testing
                         .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
-                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
+                       .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/technicians/**").hasRole("TECHNICIAN")
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasRole("CUSTOMER")

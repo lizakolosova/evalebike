@@ -6,7 +6,16 @@ INSERT INTO user_accounts (email, password) VALUES
                                                 ('tech1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
                                                 ('tech2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
                                                 ('customer1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui');
+                                                ('customer2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('cussftomer1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('customgsder2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('custoqwmer1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('sdfcustomer2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('tecsdah1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('tecweh2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('teqwch1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
+                                                ('tecfsdh2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui');
+
 
 -- Insert into super_admins (using user_id from user_accounts)
 INSERT INTO super_admins (id) VALUES
@@ -23,9 +32,18 @@ INSERT INTO technicians (id, name, phone_number, admin_id, created_date, surname
                                                                                            (5, 'Tech Two', '8765432109', 2, '2025-03-10', 'TechnicianSurname2');
 
 -- Insert into customers
+-- Insert into customers (some have the same technician_id, some have the same surname)
 INSERT INTO customers (id, name, phone_number, technician_id, created_date, surname) VALUES
-                                                                                              (6, 'Customer One', '5551234567', 4, '2025-03-10', 'Cust'),
-                                                                                              (7, 'Customer Two', '4449876543', 5, '2025-03-10', 'Cust2');
+                                                                                         (6, 'One', '5551234567', 4, '2025-03-10', 'Smith'),
+                                                                                         (7, 'Two', '4449876543', 5, '2025-03-10', 'Johnson'),
+                                                                                         (8, 'Three', '3335678901', 4, '2025-03-11', 'Smith'),
+                                                                                         (9, 'Four', '2226789012', 5, '2025-03-11', 'Brown'),
+                                                                                         (10, 'Five', '1117890123', 4, '2025-03-12', 'Davis'),
+                                                                                         (11, 'Customer Six', '6663456789', 5, '2025-03-12', 'Johnson'),
+                                                                                         (12, 'Customer Seven', '7774567890', 4, '2025-03-13', 'Wilson'),
+                                                                                         (13, 'Customer Eight', '8885678901', 4, '2025-03-13', 'Davis'),
+                                                                                         (14, 'Customer Nine', '9996789012', 5, '2025-03-14', 'Brown'),
+                                                                                         (15, 'Customer Ten', '1237890123', 4, '2025-03-14', 'Johnson');
 
 -- Insert into locations
 INSERT INTO locations (address, city, shop_name, zipcode) VALUES
