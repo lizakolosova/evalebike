@@ -30,36 +30,40 @@ public class TechnicianController {
     private final String API_URL = "https://testbench.raoul.dev/api/test";
     private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
 
-   // private final TechnicianServiceImpl technicianServiceImp;
-   // private final CustomerService customerService;
+    // private final TechnicianServiceImpl technicianServiceImp;
+    // private final CustomerService customerService;
 //    private final BikeService bikeService;
 
-   /* public TechnicianController(TechnicianServiceImpl technicianServiceImp, CustomerService serCs, BikeService bikeService) {
-        this.technicianServiceImp = technicianServiceImp;
-        this.customerService=serCs;
-        this.bikeService=bikeService;
-    }*/
+    /* public TechnicianController(TechnicianServiceImpl technicianServiceImp, CustomerService serCs, BikeService bikeService) {
+         this.technicianServiceImp = technicianServiceImp;
+         this.customerService=serCs;
+         this.bikeService=bikeService;
+     }*/
     public TechnicianController(){}
 
-    @GetMapping("/dashboard")
+    @GetMapping("/main-page")
     public String homePage() {
-        return "bt_mainPage";
+        return "technician/main-page";
     }
 
     @GetMapping("/user")
     public String userPage() {
-        return "bt_user";
+        return "technician/user";
+    }
+
+    @GetMapping("/add-user")
+    public String addUsersPage() {
+        return "technician/add-user-details";
     }
 
     @GetMapping("/checklist")
     public String checkListPage() {
-        return "bt_checkList";
+        return "technician/checklist";
     }
 
-    @GetMapping("/runtest")
-    @Transactional
-    public String runTestPage(Model m) {
-        return "bt_runTest";
+    @GetMapping("/run-test")
+    public String runTestPage() {
+        return "technician/run-test";
     }
 
     @GetMapping("/testPage")
@@ -136,9 +140,4 @@ public class TechnicianController {
 
         return "bt_runTest";
     }*/
-
-
-
-
-
 }

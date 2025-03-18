@@ -1,4 +1,4 @@
-package kdg.be.evalebike.controller.viewmodels;
+package kdg.be.evalebike.controller.viewmodel;
 
 import java.time.LocalDate;
 

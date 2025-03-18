@@ -9,6 +9,8 @@ import java.util.Optional;
 
 public interface CustomerService {
 
+    void remove(Integer customerId);
+    Customer save(Customer customer);
     List<Customer> getAllCustomers();
     Optional<Customer> getCustomerById(int id);
     boolean deleteCustomerById(int id);

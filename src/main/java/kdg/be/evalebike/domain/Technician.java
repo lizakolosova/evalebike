@@ -15,12 +15,11 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "technicians")
-public class Technician {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Integer id;
+@Table(name="technicians")
+@DiscriminatorValue("TECHNICIAN") // Optional when using JOINED strategy
+@PrimaryKeyJoinColumn(name = "id")
+public class Technician extends UserAccount {
+
 
     @Column(name = "name")
     private String name;
@@ -28,15 +27,8 @@ public class Technician {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "email")
-    private String email;
-
-    @Column(name = "password")
-    private String password;
-
     @Column(name = "phone_number")
-    private Integer phoneNumber;
-
+    private String phoneNumber;
 
     @Column(name = "created_date")
     private LocalDate createdDate;
