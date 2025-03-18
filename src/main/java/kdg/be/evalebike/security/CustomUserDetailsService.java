@@ -39,23 +39,24 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
         Optional<SuperAdmin> superAdmin = superAdminRepository.findByEmail(username);
         if (superAdmin.isPresent()) {
-            return createUserDetails(superAdmin.get(), "SUPER_ADMIN");
+            return createUserDetails(superAdmin.get(), "ROLE_" + superAdmin.get().getClass().getSimpleName());
         }
 
         Optional<Admin> admin = adminRepository.findByEmail(username);
         if (admin.isPresent()) {
-            return createUserDetails(admin.get(), "ADMIN");
+            return createUserDetails(admin.get(), "ROLE_" + admin.get().getClass().getSimpleName());
         }
 
         Optional<Customer> customer = customerRepository.findByEmail(username);
         if (customer.isPresent()) {
-            return createUserDetails(customer.get(), "CUSTOMER");
+            return createUserDetails(customer.get(), "ROLE_" + customer.get().getClass().getSimpleName());
         }
 
         Optional<Technician> technician = technicianRepository.findByEmail(username);
         if (technician.isPresent()) {
-            return createUserDetails(technician.get(), "TECHNICIAN");
+            return createUserDetails(technician.get(), "ROLE_" + technician.get().getClass().getSimpleName());
         }
+
         throw new UsernameNotFoundException("UserAccount not found with username: " + username);
     }
 
@@ -88,10 +89,8 @@ public class CustomUserDetailsService implements UserDetailsService {
             case null, default -> throw new IllegalArgumentException("Unknown user type");
         }
 
-        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
+        GrantedAuthority authority = new SimpleGrantedAuthority(role);
 
         return new CustomUserDetails(id, username, password, Collections.singletonList(authority));
     }
 }
-
-

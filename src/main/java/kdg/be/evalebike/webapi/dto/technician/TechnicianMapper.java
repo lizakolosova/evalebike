@@ -15,19 +15,12 @@ public interface TechnicianMapper {
 
     @Mapping(target = "id", ignore = true) // ID is auto-generated
     @Mapping(target = "createdDate", expression = "java(java.time.LocalDate.now())") // Set creation date
-    @Mapping(target = "password", source = "password", qualifiedByName = "encodePassword") // Hash password
+    @Mapping(target = "password", source = "password") // Just map password (do not encode here)
     @Mapping(target = "admin", source = "adminId", qualifiedByName = "mapAdminId") // Convert adminId to Admin
-    @Mapping(target = "customers", ignore = true) // Ignore customers mapping
-    @Mapping(target = "technicianBenches", ignore = true) // Ignore technicianBenches mapping
     Technician toEntity(TechnicianAddedDTO dto);
 
-    @Mapping(target = "adminId", source = "admin.id") // ✅ Map Admin ID correctly
+    @Mapping(target = "adminId", source = "admin.id") // Map Admin ID correctly
     TechnicianResponseDTO toDto(Technician technician);
-
-    @Named("encodePassword")
-    default String encodePassword(String password) {
-        return new BCryptPasswordEncoder().encode(password);
-    }
 
     @Named("mapAdminId")
     default Admin mapAdminId(Integer adminId) {
