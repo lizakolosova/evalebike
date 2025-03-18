@@ -46,8 +46,4 @@ public class AdminServiceImpl implements AdminService {
         return this.adminRepository.findAll();
     }
 
-    @Override
-    public boolean authenticate(String username, String password) {
-        return false;
-    }
 }
