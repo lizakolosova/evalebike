@@ -39,22 +39,22 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
         Optional<SuperAdmin> superAdmin = superAdminRepository.findByEmail(username);
         if (superAdmin.isPresent()) {
-            return createUserDetails(superAdmin.get(), "ROLE_" + superAdmin.get().getClass().getSimpleName());
+            return createUserDetails(superAdmin.get(), "ROLE_" + superAdmin.get().getClass().getSimpleName().toUpperCase());
         }
 
         Optional<Admin> admin = adminRepository.findByEmail(username);
         if (admin.isPresent()) {
-            return createUserDetails(admin.get(), "ROLE_" + admin.get().getClass().getSimpleName());
+            return createUserDetails(admin.get(), "ROLE_" + admin.get().getClass().getSimpleName().toUpperCase());
         }
 
         Optional<Customer> customer = customerRepository.findByEmail(username);
         if (customer.isPresent()) {
-            return createUserDetails(customer.get(), "ROLE_" + customer.get().getClass().getSimpleName());
+            return createUserDetails(customer.get(), "ROLE_" + customer.get().getClass().getSimpleName().toUpperCase());
         }
 
         Optional<Technician> technician = technicianRepository.findByEmail(username);
         if (technician.isPresent()) {
-            return createUserDetails(technician.get(), "ROLE_" + technician.get().getClass().getSimpleName());
+            return createUserDetails(technician.get(), "ROLE_" + technician.get().getClass().getSimpleName().toUpperCase());
         }
 
         throw new UsernameNotFoundException("UserAccount not found with username: " + username);
