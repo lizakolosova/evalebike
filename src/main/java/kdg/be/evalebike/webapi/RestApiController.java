@@ -1,6 +1,6 @@
-package kdg.be.evalebike.controller.api;
+package kdg.be.evalebike.webapi;
 
-import kdg.be.evalebike.service.DTO.TestRequestDTO;
+import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;

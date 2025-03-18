@@ -54,6 +54,7 @@
     </style>
 </head>
 <body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 <div class="container mt-4">
     <h2 class="text-center mb-4">Test Benches</h2>
     <p class="text-center lead">Active Benches: <span th:text="${activeBenches}" class="fw-bold"></span> / <span th:text="${totalBenches}" class="fw-bold"></span></p>

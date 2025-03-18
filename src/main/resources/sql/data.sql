@@ -7,6 +7,8 @@ INSERT INTO user_accounts (email, password) VALUES
                                                 ('tech2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
                                                 ('customer1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
                                                 ('customer2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui');
+-- the password for every account is test
+
 
 -- Insert into super_admins (using user_id from user_accounts)
 INSERT INTO super_admins (id) VALUES

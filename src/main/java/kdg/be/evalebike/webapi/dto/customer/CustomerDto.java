@@ -1,9 +1,10 @@
-package kdg.be.evalebike.service.DTO;
+package kdg.be.evalebike.webapi.dto.customer;
 
-import java.util.ArrayList;
+import kdg.be.evalebike.webapi.dto.bike.BikeResponseDTO;
+
 import java.util.List;
 
-public class CustomerResponseDTO {
+public class CustomerDto {
 
     private int id;
     private String customerName;
@@ -12,7 +13,7 @@ public class CustomerResponseDTO {
     private String customerPhone;
     private List<BikeResponseDTO> bikes;
 
-    public CustomerResponseDTO(int id, String customerName, String customerSurname, String customerEmail, String customerPhone, List<BikeResponseDTO> bikes) {
+    public CustomerDto(int id, String customerName, String customerSurname, String customerEmail, String customerPhone, List<BikeResponseDTO> bikes) {
         this.id = id;
         this.customerName = customerName;
         this.customerSurname = customerSurname;
@@ -20,10 +21,6 @@ public class CustomerResponseDTO {
         this.customerPhone = customerPhone;
         this.bikes = bikes;
     }
-
-    public static CustomerResponseDTO nullDTO(){
-        return new CustomerResponseDTO(999999, "Not Found","NULL","NULL","NULL",new ArrayList<>());
-    } // bro please it's scary remove it and actually you can use record for dtos it's less code
 
     public int getId() {
         return id;

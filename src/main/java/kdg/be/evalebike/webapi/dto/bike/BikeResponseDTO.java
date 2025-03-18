@@ -1,4 +1,4 @@
-package kdg.be.evalebike.service.DTO;
+package kdg.be.evalebike.webapi.dto.bike;
 
 import org.antlr.v4.runtime.misc.NotNull;
 

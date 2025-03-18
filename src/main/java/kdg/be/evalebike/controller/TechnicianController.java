@@ -1,24 +1,13 @@
 package kdg.be.evalebike.controller;
 
-import kdg.be.evalebike.domain.Bike;
-import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.service.BikeService;
-import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.implementation.CustomerServiceImpl;
-import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
-
-import java.util.List;
 
 @Controller
 @RequestMapping("/technicians")
@@ -86,25 +75,25 @@ public class TechnicianController {
                 if (csvResponse.getStatusCode() == HttpStatus.OK) {
                     String csvData = csvResponse.getBody();
                     model.addAttribute("csvData", csvData); // Pass CSV data to the view
-                    return "bt_testPage"; // Render the HTML page
+                    return "test-page"; // Render the HTML page
                 } else {
                     model.addAttribute("error", "Failed to fetch the CSV report.");
-                    return "bt_testPage"; // Render the page with an error message
+                    return "test-page"; // Render the page with an error message
                 }
             } else {
                 model.addAttribute("error", "Failed to get test ID.");
-                return "bt_testPage"; // Render the page with an error message
+                return "test-page"; // Render the page with an error message
             }
         } catch (Exception e) {
             model.addAttribute("error", "Error fetching the data: " + e.getMessage());
-            return "bt_testPage"; // Render the page with an error message
+            return "test-page"; // Render the page with an error message
         }
     }
 
 
     @GetMapping("/loading")
     public String showLoadingPage(Model m) {
-        return "bt_loadingTest"; // Returns the HTML page
+        return "loading-test"; // Returns the HTML page
     }
 
     /*@GetMapping("/testpage")

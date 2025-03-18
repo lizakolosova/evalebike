@@ -1,13 +1,10 @@
 package kdg.be.evalebike.controller;
 
-import kdg.be.evalebike.service.DTO.CustomerBikeDTO;
-import kdg.be.evalebike.service.CustomerService;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
-@RequestMapping("/customer")
+@RequestMapping("/customers")
 public class CustomerController {
 
     //private final CustomerService customerService;
@@ -18,6 +15,6 @@ public class CustomerController {
 
     @GetMapping("/addUser")
     public String addUsersPage() {
-        return "bt_addUserDetails";
+        return "/technician/add-user-details";
     }
 }

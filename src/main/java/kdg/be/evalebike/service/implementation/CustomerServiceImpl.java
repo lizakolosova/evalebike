@@ -1,21 +1,12 @@
 package kdg.be.evalebike.service.implementation;
 
-import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.PasswordHandler;
-import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.repository.CustomerRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.DTO.CustomerBikeDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
 
 
 @Service

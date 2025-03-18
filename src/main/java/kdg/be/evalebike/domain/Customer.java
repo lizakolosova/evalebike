@@ -54,7 +54,7 @@ public class Customer extends UserAccount {
 
     @Override
     public String toString() {
-        return "CUSTOMER (email=" + this.email + ", surname=" + this.surname + ", phone=" + this.phoneNumber + ")";
+        return "CUSTOMER (name=" + this.name + ", surname=" + this.surname + ", phone=" + this.phoneNumber + ")";
     }
 }
 

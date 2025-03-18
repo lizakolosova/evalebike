@@ -1,4 +1,4 @@
-package kdg.be.evalebike.service.DTO;
+package kdg.be.evalebike.webapi.dto.customer;
 
 public class CustomerBikeDTO {
 

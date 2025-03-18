@@ -24,9 +24,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/technician").permitAll()
                         .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
-                        .requestMatchers("/technicians/**").hasRole("TECHNICIAN")
+                        .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
-                        .requestMatchers("/customers/**").hasRole("CUSTOMER")
+                        .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
@@ -70,7 +70,4 @@ public class SecurityConfig {
         System.out.println("PasswordEncoder bean created: " + passwordEncoder);
         return passwordEncoder;
     }
-
-
-
 }

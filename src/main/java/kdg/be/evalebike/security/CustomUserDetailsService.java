@@ -39,22 +39,22 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
         Optional<SuperAdmin> superAdmin = superAdminRepository.findByEmail(username);
         if (superAdmin.isPresent()) {
-            return createUserDetails(superAdmin.get(), "SUPER_ADMIN");
+            return createUserDetails(superAdmin.get(), superAdmin.get().getRole());
         }
 
         Optional<Admin> admin = adminRepository.findByEmail(username);
         if (admin.isPresent()) {
-            return createUserDetails(admin.get(), "ADMIN");
+            return createUserDetails(admin.get(), admin.get().getRole());
         }
 
         Optional<Customer> customer = customerRepository.findByEmail(username);
         if (customer.isPresent()) {
-            return createUserDetails(customer.get(), "CUSTOMER");
+            return createUserDetails(customer.get(), customer.get().getRole());
         }
 
         Optional<Technician> technician = technicianRepository.findByEmail(username);
         if (technician.isPresent()) {
-            return createUserDetails(technician.get(), "TECHNICIAN");
+            return createUserDetails(technician.get(), technician.get().getRole());
         }
         throw new UsernameNotFoundException("UserAccount not found with username: " + username);
     }
