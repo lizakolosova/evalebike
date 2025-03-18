@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -19,7 +20,7 @@ import java.util.List;
 @Table(name="customers") //guys tables should be plural
 @DiscriminatorValue("CUSTOMER") // Optional when using JOINED strategy
 @PrimaryKeyJoinColumn(name = "id")
-public class Customer extends UserAccount  {
+public class Customer extends UserAccount {
 
     @Column(name = "name")
     private String name;
@@ -40,4 +41,20 @@ public class Customer extends UserAccount  {
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     private List<Bike> bikes;
 
+    public void addBike(Bike b){
+        if(this.bikes==null)this.bikes=new ArrayList<>();
+        b.setCustomer(this);
+        this.bikes.add(b);
+    }
+
+    public Bike getLastBike(){
+        if(this.bikes == null || this.bikes.isEmpty())return null;
+        return this.bikes.getLast();
+    }
+
+    @Override
+    public String toString() {
+        return "CUSTOMER (name=" + this.name + ", surname=" + this.surname + ", phone=" + this.phoneNumber + ")";
+    }
 }
+

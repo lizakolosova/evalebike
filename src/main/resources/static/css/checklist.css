@@ -1,0 +1,12 @@
+.checklist-container {
+    max-width: 500px;
+    margin: auto;
+    text-align: center;
+}
+.checklist-item {
+    font-size: 1.5rem;
+}
+.form-check-input {
+    transform: scale(1.5);
+    margin-right: 10px;
+}
