@@ -43,7 +43,7 @@ public class AdminController {
     public String adminSearch(@RequestParam(required = false) String name,
                               @RequestParam(required = false) String surname,
                               @RequestParam(required = false) String email,
-                              @RequestParam(required = false) int technicianId,
+                              @RequestParam(required = false) Integer technicianId,
                               Model model) {
         List<Customer> filteredCustomers = customerService.filterCustomers(name, surname, email, technicianId);
         model.addAttribute("customers", filteredCustomers);

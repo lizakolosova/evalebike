@@ -17,7 +17,7 @@
 <div class="container mt-4">
     <h2 class="text-center">Filter Customers</h2>
 
-    <form class="row g-3" method="get" action="/admin/customers/filter">
+    <form class="row g-3" method="get" action="/admins/filter-customers">
         <div class="col-md-3">
             <label for="name" class="form-label">First Name</label>
             <input type="text" class="form-control" id="name" name="name" placeholder="Enter first name">
@@ -61,16 +61,17 @@
                 <td th:text="${customer.technician != null ? customer.technician.id : 'N/A'}"></td>
                 <td>
                     <a th:href="@{/admin/customers/edit/{id}(id=${customer.id})}" class="btn btn-sm btn-warning">
-                        <i class="fas fa-edit"></i> Edit   // this is for later after MVP
-                    </a>
+                        <i class="fas fa-edit"></i> Edit
+                    </a> <!--                    this is for later after MVP-->
                     <a th:href="@{/admin/customers/delete/{id}(id=${customer.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">
-                        <i class="fas fa-trash"></i> Delete    // this is for later after MVP
-                    </a>
+                        <i class="fas fa-trash"></i> Delete
+                    </a> <!--                    this is for later after MVP-->
                 </td>
             </tr>
             </tbody>
         </table>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

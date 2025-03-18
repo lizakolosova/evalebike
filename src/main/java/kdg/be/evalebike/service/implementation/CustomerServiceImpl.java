@@ -57,7 +57,9 @@ public class CustomerServiceImpl implements CustomerService {
     public List<Customer> findAll() {
         return customerRepository.findAll();
     }
-    public List<Customer> filterCustomers(String name, String surname, String email, int technicianId) {
+
+    @Override
+    public List<Customer> filterCustomers(String name, String surname, String email, Integer technicianId) {
         logger.info("Filtering customers by - Name: {}, Surname: {}, Technician ID: {}", name, surname, technicianId);
 
         if (name != null && !name.isEmpty()) {
@@ -68,11 +70,11 @@ public class CustomerServiceImpl implements CustomerService {
             logger.info("Filtering by surname: {}", surname);
             return customerRepository.filterCustomerBySurname(surname);
         }
-        if(email != null && !email.isEmpty()) {
+        if (email != null && !email.isEmpty()) {
             logger.info("Filtering by email: {}", email);
             return customerRepository.findByEmailCustomer(email);
         }
-        if (technicianId > 0) {
+        if (technicianId != null && technicianId > 0) {
             logger.info("Filtering by technicianId: {}", technicianId);
             return customerRepository.filterCustomerByTechnicianID(technicianId);
         }
