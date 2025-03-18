@@ -1,5 +1,5 @@
 -- Insert into user_accounts
-INSERT INTO user_accounts(email, password) VALUES
+INSERT INTO user_accounts (email, password) VALUES
                                                 ('geetika@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
                                                 ('admin@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
                                                 ('admin2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),

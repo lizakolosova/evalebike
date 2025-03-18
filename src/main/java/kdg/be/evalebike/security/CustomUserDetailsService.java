@@ -39,24 +39,23 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
         Optional<SuperAdmin> superAdmin = superAdminRepository.findByEmail(username);
         if (superAdmin.isPresent()) {
-            return createUserDetails(superAdmin.get(), "ROLE_" + superAdmin.get().getClass().getSimpleName().toUpperCase());
+            return createUserDetails(superAdmin.get(), "SUPER_ADMIN");
         }
 
         Optional<Admin> admin = adminRepository.findByEmail(username);
         if (admin.isPresent()) {
-            return createUserDetails(admin.get(), "ROLE_" + admin.get().getClass().getSimpleName().toUpperCase());
+            return createUserDetails(admin.get(), "ADMIN");
         }
 
         Optional<Customer> customer = customerRepository.findByEmail(username);
         if (customer.isPresent()) {
-            return createUserDetails(customer.get(), "ROLE_" + customer.get().getClass().getSimpleName().toUpperCase());
+            return createUserDetails(customer.get(), "CUSTOMER");
         }
 
         Optional<Technician> technician = technicianRepository.findByEmail(username);
         if (technician.isPresent()) {
-            return createUserDetails(technician.get(), "ROLE_" + technician.get().getClass().getSimpleName().toUpperCase());
+            return createUserDetails(technician.get(), "TECHNICIAN");
         }
-
         throw new UsernameNotFoundException("UserAccount not found with username: " + username);
     }
 
@@ -89,8 +88,10 @@ public class CustomUserDetailsService implements UserDetailsService {
             case null, default -> throw new IllegalArgumentException("Unknown user type");
         }
 
-        GrantedAuthority authority = new SimpleGrantedAuthority(role);
+        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
 
         return new CustomUserDetails(id, username, password, Collections.singletonList(authority));
     }
 }
+
+

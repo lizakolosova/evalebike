@@ -37,37 +37,5 @@ Content-Type: application/json
     "phoneNumber": "+1234567890",
     "password": "SecurePass123",
     "createdDate": "2025-03-13",
-    "adminId": 2
+    "adminId": 1
 }
-
-
-###
-POST http://localhost:8080/api/technician
-Accept: application/json
-Content-Type: application/json
-
-{
-  "name": "John",
-  "surname": "Doe",
-  "email": "john.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "password": "SecurePass123!",
-  "adminId": 2
-}
-
-
-###
-POST http://localhost:8080/api/technician
-Accept: application/json
-Content-Type: application/json
-
-{
-  "name": "John",
-  "surname": "Hou",
-  "email": "n.doe@example.com",
-  "phoneNumber": "+1234567890",
-  "password": "2345abcksdjfak",
-  "adminId": 2
-}
-
-

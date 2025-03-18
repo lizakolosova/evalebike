@@ -1,5 +1,6 @@
 package kdg.be.evalebike.controller;
 
+import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -15,7 +16,7 @@ public class TechnicianController {
 
     @GetMapping("/main-page")
     public String homePage() {
-        return "main-page";
+        return "technician/main-page";
     }
 
     @GetMapping("/user")
