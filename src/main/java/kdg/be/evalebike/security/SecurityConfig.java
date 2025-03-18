@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 
@@ -20,24 +21,25 @@ public class SecurityConfig {
         return security
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register").permitAll()
-                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
-                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/api/technician").permitAll()
+                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/technicians/**").hasRole("TECHNICIAN")
-                        .requestMatchers("/superadmins/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasRole("CUSTOMER")
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
                                 antMatcher("/webjars/**")).permitAll()
                         .anyRequest().authenticated())
-                .exceptionHandling(
-                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
-                            if (request.getRequestURI().startsWith("/api")) {
-                                response.setStatus(HttpStatus.FORBIDDEN.value());
-                            } else {
-                                response.sendRedirect("/login");
-                            }
-                        }))
+//                .exceptionHandling(
+//                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
+//                            if (request.getRequestURI().startsWith("/api")) {
+//                                response.setStatus(HttpStatus.FORBIDDEN.value());
+//                            } else {
+//                                response.sendRedirect("/login");
+//                            }
+//                        }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
                         .loginPage("/login")
@@ -46,7 +48,7 @@ public class SecurityConfig {
                             var authorities = authentication.getAuthorities();
                             String redirectUrl = "/";
 
-                            if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPER_ADMIN"))) {
+                            if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
                                 redirectUrl = "/admins"; // here also idk
                             } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
                                 redirectUrl = "/admins/dashboard";
@@ -63,7 +65,12 @@ public class SecurityConfig {
     }
 
     @Bean
-    BCryptPasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public PasswordEncoder passwordEncoder() {
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        System.out.println("PasswordEncoder bean created: " + passwordEncoder);
+        return passwordEncoder;
     }
+
+
+
 }
