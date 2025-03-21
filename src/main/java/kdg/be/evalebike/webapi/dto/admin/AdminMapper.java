@@ -7,5 +7,5 @@ import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 
 @Mapper(componentModel = SPRING)
 public interface AdminMapper {
-    AdminDto toAdminDto(Admin admin);
+    AdminDTO toAdminDto(Admin admin);
 }

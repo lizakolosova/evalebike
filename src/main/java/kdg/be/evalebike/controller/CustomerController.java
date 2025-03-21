@@ -9,12 +9,6 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/customers")
 public class CustomerController {
 
-    //private final CustomerService customerService;
-
-    public CustomerController(){}//(CustomerService customerService){
-      //  this.customerService=customerService;
-   // }
-
     @GetMapping("/addUser")
     public String addUsersPage() {
         return "/technician/add-user-details";
@@ -24,7 +18,5 @@ public class CustomerController {
     public String showRegisterPage() {
         return "register";
     }
-
-
 
 }

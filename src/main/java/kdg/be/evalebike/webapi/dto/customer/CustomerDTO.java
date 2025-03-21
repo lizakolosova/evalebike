@@ -4,7 +4,7 @@ import kdg.be.evalebike.webapi.dto.bike.BikeResponseDTO;
 
 import java.util.List;
 
-public class CustomerDto {
+public class CustomerDTO {
 
     private int id;
     private String customerName;
@@ -13,7 +13,7 @@ public class CustomerDto {
     private String customerPhone;
     private List<BikeResponseDTO> bikes;
 
-    public CustomerDto(int id, String customerName, String customerSurname, String customerEmail, String customerPhone, List<BikeResponseDTO> bikes) {
+    public CustomerDTO(int id, String customerName, String customerSurname, String customerEmail, String customerPhone, List<BikeResponseDTO> bikes) {
         this.id = id;
         this.customerName = customerName;
         this.customerSurname = customerSurname;

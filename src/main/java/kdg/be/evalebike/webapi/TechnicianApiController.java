@@ -30,28 +30,4 @@ public class TechnicianApiController {
         TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
-
-//    // We need to change the mapping here
-//    @GetMapping("/testpage")
-//    public ResponseEntity<?> getTestData() {
-//        List<Customer> customers = customerService.getAllCustomers();
-//
-//        if (customers.isEmpty()) {
-//            return ResponseEntity.badRequest().body("No customers have bee nfoudn");
-//        }
-//
-//        Customer customer = customers.getLast();
-//        Bike latestBike = customer.getBikes().getFirst();
-//
-//        return ResponseEntity.ok(new CustomerBikeDTO(
-//                customer.getName(),
-//                customer.getSurname(),
-//                customer.getEmail(),
-//                customer.getPhoneNumber(),
-//                customer.getPassword(),
-//                latestBike.getBrand(),
-//                latestBike.getMotorType(),
-//                latestBike.getDescription()
-//        ));
-//    }
 }

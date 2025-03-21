@@ -3,8 +3,8 @@ package kdg.be.evalebike.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.Admin;
-import kdg.be.evalebike.webapi.dto.admin.AddAdminDto;
-import kdg.be.evalebike.webapi.dto.admin.AdminDto;
+import kdg.be.evalebike.webapi.dto.admin.AddAdminDTO;
+import kdg.be.evalebike.webapi.dto.admin.AdminDTO;
 import kdg.be.evalebike.webapi.dto.admin.AdminMapper;
 import kdg.be.evalebike.service.AdminService;
 import org.springframework.http.HttpStatus;
@@ -26,7 +26,7 @@ public class AdminApiController {
     }
 
     @PostMapping()
-    public ResponseEntity<AdminDto> add(@RequestBody @Valid final AddAdminDto addAdminDto, BindingResult bindingResult) {
+    public ResponseEntity<AdminDTO> add(@RequestBody @Valid final AddAdminDTO addAdminDto, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid admin data");
         }

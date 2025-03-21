@@ -10,11 +10,11 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @RestController
 @RequestMapping("/api")
-public class RestApiController {
+public class TestApiController {
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final String API_URL = "https://testbench.raoul.dev/api/test";
-    private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a"; // Replace with actual key
+    private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
 
     private final AtomicReference<String> testId = new AtomicReference<>(); // Global variable for storing test ID
     //I'm not sure about the mappings here too
