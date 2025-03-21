@@ -42,7 +42,7 @@ dependencies {
     implementation ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
 
-
+    implementation("org.postgresql:postgresql")
 
 }
 

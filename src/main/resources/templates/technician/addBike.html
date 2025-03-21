@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eVALeBike - Add Bike</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="main-content">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>Add Bike Details</h1>
+                <p>Enter bike information below</p>
+            </div>
+
+            <!-- Bike Details Form -->
+            <form id="bikeForm">
+                <div class="form-group">
+                    <label for="bikeBrand">Bike Brand</label>
+                    <input type="text" class="form-control" id="bikeBrand" name="bikeBrand" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="motorType">Motor Type</label>
+                    <input type="text" class="form-control" id="motorType" name="motorType" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="visualInspection">Visual Inspection Notes</label>
+                    <textarea class="form-control" id="visualInspection" name="visualInspection" rows="3" required></textarea>
+                </div>
+
+                <button type="button" class="btn btn-secondary" onclick="goBack()">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Customer
+                </button>
+
+                <button type="button" class="btn btn-success ms-2" onclick="submitForm(event)">
+                    <i class="fas fa-check-circle me-2"></i>Submit
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const customerData = JSON.parse(sessionStorage.getItem("customerData"));
+        if (!customerData) {
+            alert("No customer data found. Please enter customer details first.");
+            window.location.href = "/add-customer";
+        }
+    });
+
+    function goBack() {
+        window.location.href = "/add-customer";
+    }
+
+    function submitForm(event) {
+        event.preventDefault();
+
+        // Get stored customer data
+        const customerData = JSON.parse(sessionStorage.getItem("customerData"));
+
+        // Get bike details
+        const bikeData = {
+            bikeBrand: document.getElementById("bikeBrand").value,
+            motorType: document.getElementById("motorType").value,
+            visualInspection: document.getElementById("visualInspection").value
+        };
+
+        // Combine customer and bike data
+        const customerBikeData = { ...customerData, ...bikeData };
+
+        console.log("Sending data:", customerBikeData);
+
+        fetch("/api/customers/addCustomerBike", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(customerBikeData)
+        })
+            .then(response => {
+                if (response.ok) {
+                    return response.text();
+                } else {
+                    throw new Error("Error: " + response.statusText);
+                }
+            })
+            .then(message => {
+                console.log("Response:", message);
+                window.location.href = "/technicians/checklist";
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred while saving customer and bike details. Please try again.");
+            });
+    }
+</script>
+
+</body>
+</html>
+
+
+

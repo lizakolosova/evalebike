@@ -3,11 +3,11 @@ services:
     image: postgres:17.2-alpine
     restart: always
     environment:
-      POSTGRES_DB: 'eVaLeBike'
+      POSTGRES_DB: 'eVALeBikesV2'
       POSTGRES_USER: 'postgres'
       POSTGRES_PASSWORD: 'lepicom'
     ports:
-      - '6789:5432'
+      - '5432:5432'
     volumes:
       - db-data:/var/lib/postgresql/data
 volumes:

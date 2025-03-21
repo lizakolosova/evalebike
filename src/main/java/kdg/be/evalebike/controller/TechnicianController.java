@@ -68,7 +68,7 @@ public class TechnicianController {
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 String testId = response.getBody(); // Extract the test ID
 
-                // Step 2: Fetch the CSV report from GMOD API using the test ID
+                // Step 2: Fetch the CSV report from  API using the test ID
                 String url = API_URL + "/" + testId + "/report";
                 ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
 

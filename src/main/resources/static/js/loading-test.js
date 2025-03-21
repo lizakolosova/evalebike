@@ -23,4 +23,6 @@ function checkStatus() {
         });
 }
 
+
+
 window.onload = checkStatus; // Start checking when the page loads

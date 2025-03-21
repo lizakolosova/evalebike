@@ -44,11 +44,11 @@ X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
 }
 
 ### GET request to testbench.raoul.dev/api/pedi
-GET https://testbench.raoul.dev/api/test/0010b0ac-fc18-4d5e-acca-cdc490ffec3b
+GET https://testbench.raoul.dev/api/test/6596ee1b-91ec-4001-a7f7-ee644f738e33
 Content-Type: application/json
 X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
 
 ### GET request to testbench.raoul.dev/api/pedi
-GET https://testbench.raoul.dev/api/test/1727ee16-1565-4c8a-9533-6432982ee815/report
+GET https://testbench.raoul.dev/api/test/6596ee1b-91ec-4001-a7f7-ee644f738e33/report
 Content-Type: application/json
 X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
