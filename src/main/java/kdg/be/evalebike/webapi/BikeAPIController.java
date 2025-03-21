@@ -38,10 +38,9 @@ public class BikeAPIController {
     public ResponseEntity<BikeResponseDTO> addBike(@Valid @RequestBody BikeAddedDTO bikeAddedDTO) {
         logger.info("Adding bike {}", bikeAddedDTO);
         Bike bike = bikeMapper.toEntity(bikeAddedDTO);
-        Bike savedBike = bikeService.save(bike);
+        Bike savedBike = bikeService.save(bike, bikeAddedDTO.customerId());
         System.out.println("SAVEDBIKE: " + savedBike);
         BikeResponseDTO responseDTO = bikeMapper.toDto(savedBike);
-        customerService.getByID(bikeAddedDTO.customerId()).addBike(bike);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 }
