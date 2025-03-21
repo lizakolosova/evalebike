@@ -50,6 +50,11 @@ public class CustomerServiceImpl implements CustomerService {
             throw e;
         }
     }
+
+    @Override
+    public Customer getByID(Integer id) {
+        return customerRepository.findById(id).get();
+    }
 }
 
 //@Service

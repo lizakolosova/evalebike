@@ -7,6 +7,7 @@ import java.util.List;
 
 public interface BikeService {
 
+    Bike save(Bike customer);
     List<Bike> getBikesFromUser(Customer customer);
     List<Bike> getAllBikes();
 

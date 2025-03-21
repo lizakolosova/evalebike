@@ -38,7 +38,7 @@ public class Customer extends UserAccount {
     @JoinColumn(name = "technician_id", referencedColumnName = "id")
     private Technician technician;
 
-    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "customer", fetch = FetchType.EAGER) //<---- keep this eager, if you put it at lazy then make sure to change the BikeAPIController and call the bike arraylist so it will be loaded
     private List<Bike> bikes;
 
     public void addBike(Bike b){

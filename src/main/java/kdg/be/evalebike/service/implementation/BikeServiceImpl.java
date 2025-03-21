@@ -19,6 +19,11 @@ public class BikeServiceImpl implements BikeService {
 
 
     @Override
+    public Bike save(Bike bike) {
+        return bikeRepository.save(bike);
+    }
+
+    @Override
     public List<Bike> getBikesFromUser(Customer customer) {
         return bikeRepository.findByCustomer(customer);
     }

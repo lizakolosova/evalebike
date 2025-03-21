@@ -42,16 +42,10 @@ public class CustomerApiController {
         Customer customer = customerMapper.toEntity(customerDTO);
         Customer savedCustomer = customerService.save(customer);
         CustomerResponseDTO responseDTO = customerMapper.toDto(savedCustomer);
+        System.out.println("ADDED CUSTOMER: " + savedCustomer);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
-    @PostMapping
-    public ResponseEntity<CustomerBikeDTO> addCustomerBike(@Valid @RequestBody CustomerAddedDTO customer, @RequestBody BikeResponseDTO bike){
-
-
-
-        return null;
-    }
 
 //    //RESTFUL conventions say that you DON'T put action in the mapping
 //    // "addCutomerBike" is not good practice and I would put there just /api/customers
