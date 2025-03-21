@@ -1,12 +1,15 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.service.AdminService;
+import kdg.be.evalebike.service.CustomerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -17,19 +20,24 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
+    private final CustomerService customerService;
 
-    public AdminController(AdminService adminService) {
+    public AdminController(AdminService adminService, CustomerService customerService) {
         this.adminService = adminService;
+        this.customerService = customerService;
     }
 
     @GetMapping()
     public String getAdmins(Model model) {
         List<Admin> admins = adminService.findAllAdmins();
+        List<Customer> customers = customerService.getAllCustomers();
         model.addAttribute("admins", admins);
+        model.addAttribute("customers", customers);
         return "admin/admin-list";
     }
     @GetMapping("/add-admin")
     public String addAdminPage() {
         return "admin/add-admin";
     }
+
 }
