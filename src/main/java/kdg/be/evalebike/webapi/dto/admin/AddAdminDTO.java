@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 
-public record AddAdminDto(
+public record AddAdminDTO(
 
         @NotBlank(message = "Name cannot be empty")
         @Size(min = 2, max = 50, message = "Name must be between 2 and 50 characters")

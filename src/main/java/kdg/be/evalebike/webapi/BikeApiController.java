@@ -19,27 +19,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/bikes")
-public class BikeAPIController {
+public class BikeApiController {
 
     private final BikeService bikeService;
     private final BikeMapper bikeMapper;
-    private final CustomerService customerService;
 
-    private static final Logger logger = LoggerFactory.getLogger(BikeAPIController.class);
+    private static final Logger logger = LoggerFactory.getLogger(BikeApiController.class);
 
-    public BikeAPIController(BikeService bikeService, BikeMapper bikeMapper, CustomerService customerService) {
+    public BikeApiController(BikeService bikeService, BikeMapper bikeMapper) {
         this.bikeService = bikeService;
         this.bikeMapper = bikeMapper;
-        this.customerService=customerService;
     }
 
     @PostMapping
-    @Transactional
     public ResponseEntity<BikeResponseDTO> addBike(@Valid @RequestBody BikeAddedDTO bikeAddedDTO) {
         logger.info("Adding bike {}", bikeAddedDTO);
         Bike bike = bikeMapper.toEntity(bikeAddedDTO);
         Bike savedBike = bikeService.save(bike, bikeAddedDTO.customerId());
-        System.out.println("SAVEDBIKE: " + savedBike);
+        logger.info("Saved bike: {}", savedBike);
         BikeResponseDTO responseDTO = bikeMapper.toDto(savedBike);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }

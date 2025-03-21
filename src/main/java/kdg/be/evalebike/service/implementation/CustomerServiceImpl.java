@@ -17,13 +17,11 @@ import java.util.List;
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
-    private final TechnicianRepository technicianRepository;
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
     );
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, TechnicianRepository technicianRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository) {
         this.customerRepository = customerRepository;
-        this.technicianRepository = technicianRepository;
     }
 
     @Override
