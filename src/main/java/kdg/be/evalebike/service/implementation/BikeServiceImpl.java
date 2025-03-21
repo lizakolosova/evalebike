@@ -5,10 +5,12 @@ import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.service.BikeService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class BikeServiceImpl implements BikeService {
 
     private final BikeRepository bikeRepository;
