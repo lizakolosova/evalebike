@@ -1,13 +1,10 @@
 package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Admin;
-import kdg.be.evalebike.domain.PasswordHandler;
-import kdg.be.evalebike.domain.SuperAdmin;
 import kdg.be.evalebike.repository.AdminRepository;
-import kdg.be.evalebike.repository.SuperAdminRepository;
 import kdg.be.evalebike.service.AdminService;
-//import kdg.be.evalebike.service.PasswordService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -19,22 +16,21 @@ import java.util.List;
 public class AdminServiceImpl implements AdminService {
 
     private final AdminRepository adminRepository;
-//    private final PasswordService passwordService;
-    private final SuperAdminRepository superAdminRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public AdminServiceImpl(AdminRepository adminRepository, SuperAdminRepository superAdminRepository) {
+    public AdminServiceImpl(AdminRepository adminRepository, PasswordEncoder passwordEncoder) {
         this.adminRepository = adminRepository;
-        this.superAdminRepository = superAdminRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
-    public Admin add(String name, String surname, String email, String phoneNumber, String password, int id) {
+    public Admin add(String name, String surname, String email, String phoneNumber, String password) {
         final Admin admin = new Admin();
         admin.setName(name);
         admin.setSurname(surname);
         admin.setEmail(email);
         admin.setPhoneNumber(phoneNumber);
-//        admin.setPassword(passwordService.encode(password));
+        admin.setPassword(passwordEncoder.encode(password));
         admin.setCreatedDate(LocalDate.now());
         log.info("Admin added: {}", admin.getEmail());
         return adminRepository.save(admin);
@@ -50,8 +46,4 @@ public class AdminServiceImpl implements AdminService {
         return this.adminRepository.findAll();
     }
 
-    @Override
-    public boolean authenticate(String username, String password) {
-        return false;
-    }
 }

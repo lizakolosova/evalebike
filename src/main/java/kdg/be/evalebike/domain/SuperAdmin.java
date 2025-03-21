@@ -11,13 +11,9 @@ import java.util.List;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
 @Entity
 @Table(name="super_admins")
-public class SuperAdmin extends User {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Integer id;
+@DiscriminatorValue("SUPERADMIN") // Optional when using JOINED strategy
+@PrimaryKeyJoinColumn(name = "id")
+public class SuperAdmin extends UserAccount {
 }

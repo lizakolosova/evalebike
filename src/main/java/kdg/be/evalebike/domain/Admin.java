@@ -15,11 +15,10 @@ import java.util.List;
 @ToString
 @AllArgsConstructor
 @Table(name="admins")
-public class Admin extends User{
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Integer id;
+@DiscriminatorValue("ADMIN") // Optional when using JOINED strategy
+@PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
+public class Admin extends UserAccount {
+
 
     @Column(name = "name")
     private String name;
@@ -39,6 +38,4 @@ public class Admin extends User{
 
     @OneToMany(mappedBy = "admin", fetch = FetchType.LAZY)
     private List<AdminLocation> adminLocations;
-
-    public static List<Admin> admins = new ArrayList<>();
 }

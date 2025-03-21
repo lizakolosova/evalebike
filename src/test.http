@@ -1,6 +1,6 @@
 #disable exception handling first in security config
 
-POST http://localhost:8080/api/superadmins/1/admins
+POST http://localhost:8080/api/admins
 Accept: application/json
 Content-Type: application/json
 
@@ -28,4 +28,27 @@ Content-Type: application/json
 GET http://localhost:8080/admins
 Content-Type: application/json
 
-###
+
+### POST request to testbench.raoul.dev/api/pedi
+POST https://testbench.raoul.dev/api/test
+Content-Type: application/json
+X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
+
+{
+  "type": "STRESS",
+  "batteryCapacity": 1,
+  "maxSupport": 1,
+  "enginePowerMax": 1,
+  "enginePowerNominal": 1,
+  "engineTorque": 1
+}
+
+### GET request to testbench.raoul.dev/api/pedi
+GET https://testbench.raoul.dev/api/test/0010b0ac-fc18-4d5e-acca-cdc490ffec3b
+Content-Type: application/json
+X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
+
+### GET request to testbench.raoul.dev/api/pedi
+GET https://testbench.raoul.dev/api/test/1727ee16-1565-4c8a-9533-6432982ee815/report
+Content-Type: application/json
+X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a

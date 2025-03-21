@@ -1,24 +1,13 @@
 package kdg.be.evalebike.controller;
 
-import kdg.be.evalebike.domain.Bike;
-import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.service.BikeService;
-import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.implementation.CustomerServiceImpl;
-import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
-
-import java.util.List;
 
 @Controller
 @RequestMapping("/technicians")
@@ -30,36 +19,40 @@ public class TechnicianController {
     private final String API_URL = "https://testbench.raoul.dev/api/test";
     private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
 
-   // private final TechnicianServiceImpl technicianServiceImp;
-   // private final CustomerService customerService;
+    // private final TechnicianServiceImpl technicianServiceImp;
+    // private final CustomerService customerService;
 //    private final BikeService bikeService;
 
-   /* public TechnicianController(TechnicianServiceImpl technicianServiceImp, CustomerService serCs, BikeService bikeService) {
-        this.technicianServiceImp = technicianServiceImp;
-        this.customerService=serCs;
-        this.bikeService=bikeService;
-    }*/
+    /* public TechnicianController(TechnicianServiceImpl technicianServiceImp, CustomerService serCs, BikeService bikeService) {
+         this.technicianServiceImp = technicianServiceImp;
+         this.customerService=serCs;
+         this.bikeService=bikeService;
+     }*/
     public TechnicianController(){}
 
-    @GetMapping("/dashboard")
+    @GetMapping("/main-page")
     public String homePage() {
-        return "bt_mainPage";
+        return "technician/main-page";
     }
 
     @GetMapping("/user")
     public String userPage() {
-        return "bt_user";
+        return "technician/user";
+    }
+
+    @GetMapping("/add-user")
+    public String addUsersPage() {
+        return "technician/add-user-details";
     }
 
     @GetMapping("/checklist")
     public String checkListPage() {
-        return "bt_checkList";
+        return "technician/checklist";
     }
 
-    @GetMapping("/runtest")
-    @Transactional
-    public String runTestPage(Model m) {
-        return "bt_runTest";
+    @GetMapping("/run-test")
+    public String runTestPage() {
+        return "technician/run-test";
     }
 
     @GetMapping("/testPage")
@@ -82,25 +75,25 @@ public class TechnicianController {
                 if (csvResponse.getStatusCode() == HttpStatus.OK) {
                     String csvData = csvResponse.getBody();
                     model.addAttribute("csvData", csvData); // Pass CSV data to the view
-                    return "bt_testPage"; // Render the HTML page
+                    return "test-page"; // Render the HTML page
                 } else {
                     model.addAttribute("error", "Failed to fetch the CSV report.");
-                    return "bt_testPage"; // Render the page with an error message
+                    return "test-page"; // Render the page with an error message
                 }
             } else {
                 model.addAttribute("error", "Failed to get test ID.");
-                return "bt_testPage"; // Render the page with an error message
+                return "test-page"; // Render the page with an error message
             }
         } catch (Exception e) {
             model.addAttribute("error", "Error fetching the data: " + e.getMessage());
-            return "bt_testPage"; // Render the page with an error message
+            return "test-page"; // Render the page with an error message
         }
     }
 
 
     @GetMapping("/loading")
     public String showLoadingPage(Model m) {
-        return "bt_loadingTest"; // Returns the HTML page
+        return "loading-test"; // Returns the HTML page
     }
 
     /*@GetMapping("/testpage")
@@ -136,9 +129,4 @@ public class TechnicianController {
 
         return "bt_runTest";
     }*/
-
-
-
-
-
 }

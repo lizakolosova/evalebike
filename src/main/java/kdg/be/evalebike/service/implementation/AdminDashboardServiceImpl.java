@@ -5,12 +5,10 @@ import kdg.be.evalebike.domain.Bench;
 import kdg.be.evalebike.repository.ActivityLogRepository;
 import kdg.be.evalebike.repository.BenchRepository;
 import kdg.be.evalebike.repository.ErrorLogRepository;
-import kdg.be.evalebike.webapi.BenchDTO;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class AdminDashboardServiceImpl {

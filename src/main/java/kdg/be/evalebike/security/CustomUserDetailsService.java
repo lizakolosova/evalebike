@@ -1,97 +1,97 @@
-//package kdg.be.evalebike.security;
-//
-//import kdg.be.evalebike.domain.Admin;
-//import kdg.be.evalebike.domain.Customer;
-//import kdg.be.evalebike.domain.SuperAdmin;
-//import kdg.be.evalebike.domain.Technician;
-//import kdg.be.evalebike.repository.AdminRepository;
-//import kdg.be.evalebike.repository.CustomerRepository;
-//import kdg.be.evalebike.repository.SuperAdminRepository;
-//import kdg.be.evalebike.repository.TechnicianRepository;
-//import org.springframework.security.core.GrantedAuthority;
-//import org.springframework.security.core.authority.SimpleGrantedAuthority;
-//import org.springframework.security.core.userdetails.UserDetails;
-//import org.springframework.security.core.userdetails.UserDetailsService;
-//import org.springframework.security.core.userdetails.UsernameNotFoundException;
-//import org.springframework.stereotype.Service;
-//
-//import java.util.Collections;
-//import java.util.Optional;
-//
-//@Service
-//public class CustomUserDetailsService implements UserDetailsService {
-//    private final AdminRepository adminRepository;
-//    private final SuperAdminRepository superAdminRepository;
-//    private final CustomerRepository customerRepository;
-//    private final TechnicianRepository technicianRepository;
-//
-//    public CustomUserDetailsService(AdminRepository adminRepository,
-//                                    SuperAdminRepository superAdminRepository,
-//                                    CustomerRepository customerRepository,
-//                                    TechnicianRepository technicianRepository) {
-//        this.adminRepository = adminRepository;
-//        this.superAdminRepository = superAdminRepository;
-//        this.customerRepository = customerRepository;
-//        this.technicianRepository = technicianRepository;
-//    }
-//
-//    @Override
-//    public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
-//        Optional<SuperAdmin> superAdmin = superAdminRepository.findByEmail(username);
-//        if (superAdmin.isPresent()) {
-//            return createUserDetails(superAdmin.get(), "SUPER_ADMIN");
-//        }
-//
-//        Optional<Admin> admin = adminRepository.findByEmail(username);
-//        if (admin.isPresent()) {
-//            return createUserDetails(admin.get(), "ADMIN");
-//        }
-//
-//        Optional<Customer> customer = customerRepository.findByEmail(username);
-//        if (customer.isPresent()) {
-//            return createUserDetails(customer.get(), "CUSTOMER");
-//        }
-//
-//        Optional<Technician> technician = technicianRepository.findByEmail(username);
-//        if (technician.isPresent()) {
-//            return createUserDetails(technician.get(), "TECHNICIAN");
-//        }
-//        throw new UsernameNotFoundException("User not found with username: " + username);
-//    }
-//
-//    private CustomUserDetails createUserDetails(Object user, String role) {
-//        String username;
-//        String password;
-//        Integer id;
-//
-//        switch (user) {
-//            case SuperAdmin sa -> {
-//                username = sa.getEmail();
-//                password = sa.getPassword();
-//                id = sa.getId();
-//            }
-//            case Admin a -> {
-//                username = a.getEmail();
-//                password = a.getPassword();
-//                id = a.getId();
-//            }
-//            case Customer c -> {
-//                username = c.getEmail();
-//                password = c.getPassword();
-//                id = c.getId();
-//            }
-//            case Technician t -> {
-//                username = t.getEmail();
-//                password = t.getPassword();
-//                id = t.getId();
-//            }
-//            case null, default -> throw new IllegalArgumentException("Unknown user type");
-//        }
-//
-//        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
-//
-//        return new CustomUserDetails(id, username, password, Collections.singletonList(authority));
-//    }
-//}
-//
-//
+package kdg.be.evalebike.security;
+
+import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.domain.SuperAdmin;
+import kdg.be.evalebike.domain.Technician;
+import kdg.be.evalebike.repository.AdminRepository;
+import kdg.be.evalebike.repository.CustomerRepository;
+import kdg.be.evalebike.repository.SuperAdminRepository;
+import kdg.be.evalebike.repository.TechnicianRepository;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.Optional;
+
+@Service
+public class CustomUserDetailsService implements UserDetailsService {
+    private final AdminRepository adminRepository;
+    private final SuperAdminRepository superAdminRepository;
+    private final CustomerRepository customerRepository;
+    private final TechnicianRepository technicianRepository;
+
+    public CustomUserDetailsService(AdminRepository adminRepository,
+                                    SuperAdminRepository superAdminRepository,
+                                    CustomerRepository customerRepository,
+                                    TechnicianRepository technicianRepository) {
+        this.adminRepository = adminRepository;
+        this.superAdminRepository = superAdminRepository;
+        this.customerRepository = customerRepository;
+        this.technicianRepository = technicianRepository;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
+        Optional<SuperAdmin> superAdmin = superAdminRepository.findByEmail(username);
+        if (superAdmin.isPresent()) {
+            return createUserDetails(superAdmin.get(), superAdmin.get().getRole());
+        }
+
+        Optional<Admin> admin = adminRepository.findByEmail(username);
+        if (admin.isPresent()) {
+            return createUserDetails(admin.get(), admin.get().getRole());
+        }
+
+        Optional<Customer> customer = customerRepository.findByEmail(username);
+        if (customer.isPresent()) {
+            return createUserDetails(customer.get(), customer.get().getRole());
+        }
+
+        Optional<Technician> technician = technicianRepository.findByEmail(username);
+        if (technician.isPresent()) {
+            return createUserDetails(technician.get(), technician.get().getRole());
+        }
+        throw new UsernameNotFoundException("UserAccount not found with username: " + username);
+    }
+
+    private CustomUserDetails createUserDetails(Object user, String role) {
+        String username;
+        String password;
+        Integer id;
+
+        switch (user) {
+            case SuperAdmin sa -> {
+                username = sa.getEmail();
+                password = sa.getPassword();
+                id = sa.getId();
+            }
+            case Admin a -> {
+                username = a.getEmail();
+                password = a.getPassword();
+                id = a.getId();
+            }
+            case Customer c -> {
+                username = c.getEmail();
+                password = c.getPassword();
+                id = c.getId();
+            }
+            case Technician t -> {
+                username = t.getEmail();
+                password = t.getPassword();
+                id = t.getId();
+            }
+            case null, default -> throw new IllegalArgumentException("Unknown user type");
+        }
+
+        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
+
+        return new CustomUserDetails(id, username, password, Collections.singletonList(authority));
+    }
+}
+
+

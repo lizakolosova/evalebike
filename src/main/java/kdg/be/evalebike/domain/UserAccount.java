@@ -10,9 +10,9 @@ import lombok.ToString;
 @Setter
 @ToString
 @Entity
-@Table(name = "users")
+@Table(name = "user_accounts")
 @Inheritance(strategy = InheritanceType.JOINED)
-public class User {
+public class UserAccount {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
