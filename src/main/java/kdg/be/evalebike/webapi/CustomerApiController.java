@@ -4,7 +4,9 @@ package kdg.be.evalebike.webapi;
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.webapi.dto.bike.BikeResponseDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerAddedDTO;
+import kdg.be.evalebike.webapi.dto.customer.CustomerBikeDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
 import kdg.be.evalebike.webapi.dto.customer.CustomerResponseDTO;
 import org.slf4j.Logger;
@@ -40,8 +42,10 @@ public class CustomerApiController {
         Customer customer = customerMapper.toEntity(customerDTO);
         Customer savedCustomer = customerService.save(customer);
         CustomerResponseDTO responseDTO = customerMapper.toDto(savedCustomer);
+        System.out.println("ADDED CUSTOMER: " + savedCustomer);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
+
 
 //    //RESTFUL conventions say that you DON'T put action in the mapping
 //    // "addCutomerBike" is not good practice and I would put there just /api/customers

@@ -30,6 +30,7 @@ public class TechnicianController {
      }*/
     public TechnicianController(){}
 
+
     @GetMapping("/main-page")
     public String homePage() {
         return "technician/main-page";
@@ -64,14 +65,14 @@ public class TechnicianController {
             headers.set("X-Api-Key", X_KEY); // Set API key in header
             HttpEntity<Void> request = new HttpEntity<>(headers);
             ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
-
+            System.out.println("RESPONSE: " + response.getBody());
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 String testId = response.getBody(); // Extract the test ID
 
                 // Step 2: Fetch the CSV report from GMOD API using the test ID
                 String url = API_URL + "/" + testId + "/report";
                 ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
-
+                System.out.println("PART2: " + csvResponse.getBody());
                 if (csvResponse.getStatusCode() == HttpStatus.OK) {
                     String csvData = csvResponse.getBody();
                     model.addAttribute("csvData", csvData); // Pass CSV data to the view
