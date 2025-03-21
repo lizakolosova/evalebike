@@ -65,6 +65,7 @@ public class RestApiController {
         String id = testId.get();
 
         if (testRequest == null || id == null) {
+            System.out.println("not found");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Test data or Test ID not found.");
         }
 
@@ -78,7 +79,7 @@ public class RestApiController {
                 testRequest.getEnginePowerMax(), testRequest.getEnginePowerNominal(), testRequest.getEngineTorque(),
                 csvData
         );
-
+        System.out.println("RESPONSE IS " + response);
         return ResponseEntity.ok(response);
     }
 

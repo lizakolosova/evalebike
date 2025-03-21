@@ -26,6 +26,7 @@ public class SecurityConfig {
                         .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
+                        .requestMatchers("/api/**").permitAll()
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
