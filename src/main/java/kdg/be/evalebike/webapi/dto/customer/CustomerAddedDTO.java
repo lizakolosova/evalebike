@@ -28,7 +28,7 @@ public record CustomerAddedDTO(
         @Size(min = 8, message = "Password must be at least 8 characters long")
         String password,
 
-        @NotNull(message = "Technician ID is required")
+        //@NotNull(message = "Technician ID is required")
         Integer technicianId // ✅ Passed in DTO for mapping
 ) {
 }

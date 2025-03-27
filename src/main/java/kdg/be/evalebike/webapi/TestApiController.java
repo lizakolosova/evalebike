@@ -10,11 +10,11 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @RestController
 @RequestMapping("/api")
-public class RestApiController {
+public class TestApiController {
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final String API_URL = "https://testbench.raoul.dev/api/test";
-    private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a"; // Replace with actual key
+    private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
 
     private final AtomicReference<String> testId = new AtomicReference<>(); // Global variable for storing test ID
     //I'm not sure about the mappings here too
@@ -63,14 +63,11 @@ public class RestApiController {
         // Fetch test data and test ID
         TestRequestDTO testRequest = testData.get();
         String id = testId.get();
-
         if (testRequest == null || id == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Test data or Test ID not found.");
         }
-
         // Simulate fetching CSV data (You may need to fetch the actual CSV data here)
         String csvData = "timestamp,batteryVoltage,batteryCurrent,batteryCapacity,batteryTemperatureCelsius,chargeStatus,assistanceLevel,torqueCrankNm,bikeWheelSpeedKmh,cadanceRpm,engineRpm,enginePowerWatt,wheelPowerWatt,rollTorque,loadcellN,rolHz,horizontalInclination,verticalInclination,loadPower,statusPlug\n2025-03-17T11:21:30.629,21.0,19,26.734013,52.0,0,4,1.2376194,22.106365,59,1061,200.0,100.0,50.0,62.5,3304.2073,50.51836,-8.889267,57,false";
-
         // Combine the test data and CSV data
         String response = String.format(
                 "Test Data:\nTest Type: %s\nBattery Capacity: %.2f\nMax Support: %.2f\nEngine Power Max: %.2f\nEngine Power Nominal: %.2f\nEngine Torque: %.2f\n\nCSV Data:\n%s",
@@ -78,7 +75,6 @@ public class RestApiController {
                 testRequest.getEnginePowerMax(), testRequest.getEnginePowerNominal(), testRequest.getEngineTorque(),
                 csvData
         );
-
         return ResponseEntity.ok(response);
     }
 
@@ -105,8 +101,6 @@ public class RestApiController {
             String url = API_URL + "/" + currentTestId;
             ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, request, Map.class);
             Map<String, Object> responseBody = response.getBody();
-
-            System.out.println(url);
             // Check if JSON contains "completed": true
             boolean isCompleted = responseBody != null &&
                     responseBody.containsKey("state") &&

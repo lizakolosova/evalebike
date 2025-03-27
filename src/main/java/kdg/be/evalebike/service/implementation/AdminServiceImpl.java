@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.repository.AdminRepository;
 import kdg.be.evalebike.service.AdminService;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @Slf4j
 @Service
+@Transactional
 public class AdminServiceImpl implements AdminService {
 
     private final AdminRepository adminRepository;

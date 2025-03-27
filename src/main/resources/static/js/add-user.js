@@ -24,41 +24,59 @@ function showSummary() {
 function submitForm(event) {
     event.preventDefault(); // Prevent default form submission
 
-    // Collect form data into an object
+    // Collect customer data
     var customerData = {
-        customerName: document.getElementById("customerName").value,
-        customerSurname: document.getElementById("customerSurname").value,
-        customerEmail: document.getElementById("customerEmail").value,
-        customerPhone: document.getElementById("customerPhone").value,
-        customerPassword: document.getElementById("customerPassword").value,
-        bikeBrand: document.getElementById("bikeBrand").value,
-        motorType: document.getElementById("motorType").value,
-        visualInspection: document.getElementById("visualInspection").value
+        name: document.getElementById("customerName").value,  // 'name' instead of 'customerName'
+        surname: document.getElementById("customerSurname").value,  // 'surname' instead of 'customerSurname'
+        email: document.getElementById("customerEmail").value,  // 'email' instead of 'customerEmail'
+        phoneNumber: document.getElementById("customerPhone").value,  // 'phoneNumber' instead of 'customerPhone'
+        password: document.getElementById("customerPassword").value  // 'password' instead of 'customerPassword'
     };
 
-    console.log("Sending data:", customerData);
-
-    // Send data to REST API using Fetch API
-    fetch("/api/customers/addCustomerBike", {
+    // Send customer data to REST API
+    fetch("/api/customers", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify(customerData)
+        body: JSON.stringify(customerData)  // Sending properly formatted JSON
     })
         .then(response => {
-            if (response.ok) {
-                return response.text();
-            } else {
-                throw new Error("Error: " + response.statusText);
+            if (!response.ok) {
+                throw new Error("Error creating customer: " + response.statusText);
             }
+            return response.json();  // Expecting the response to be the customer object
+        })
+        .then(customer => {
+            // After creating the customer, send bike data
+            var bikeData = {
+                brand: document.getElementById("bikeBrand").value,
+                motorType: document.getElementById("motorType").value,
+                description: document.getElementById("visualInspection").value,
+                customerId: customer.id  // Assuming the customer ID is returned after creation
+            };
+
+            // Send bike data to REST API
+            return fetch("/api/bikes", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(bikeData)
+            });
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Error creating bike: " + response.statusText);
+            }
+            return response.text();
         })
         .then(message => {
             console.log("Response:", message);
-            window.location.href = "/technicians/checklist";
+            window.location.href = "/technicians/checklist"; // Redirect on success
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("An error occurred while saving customer details. Please try again.");
+            alert("An error occurred while saving the details. Please try again.");
         });
 }

@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.ActivityLog;
 import kdg.be.evalebike.domain.Bench;
 import kdg.be.evalebike.repository.ActivityLogRepository;
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class AdminDashboardServiceImpl {
     private final BenchRepository benchRepository;
     private final ErrorLogRepository errorLogRepository;

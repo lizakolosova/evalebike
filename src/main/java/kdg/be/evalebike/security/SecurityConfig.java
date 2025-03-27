@@ -29,19 +29,20 @@ public class SecurityConfig {
                         .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
+                        .requestMatchers("/api/**").permitAll()
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
                                 antMatcher("/webjars/**")).permitAll()
                         .anyRequest().authenticated())
-//                .exceptionHandling(
-//                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
-//                            if (request.getRequestURI().startsWith("/api")) {
-//                                response.setStatus(HttpStatus.FORBIDDEN.value());
-//                            } else {
-//                                response.sendRedirect("/login");
-//                            }
-//                        }))
+                .exceptionHandling(
+                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
+                            if (request.getRequestURI().startsWith("/api")) {
+                                response.setStatus(HttpStatus.FORBIDDEN.value());
+                            } else {
+                                response.sendRedirect("/login");
+                            }
+                        }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
                         .loginPage("/login")
@@ -56,9 +57,9 @@ public class SecurityConfig {
                                 redirectUrl = "/admins/dashboard";
                             } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
                                 redirectUrl = "/technicians/main-page";
-                            } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
-                                redirectUrl = "/admins"; //like this for now because idk what I should put there
-                            }
+                            } //else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
+//                                redirectUrl = "/admins"; //like this for now because idk what I should put there
+//                            }
 
                             response.sendRedirect(redirectUrl);
                         })

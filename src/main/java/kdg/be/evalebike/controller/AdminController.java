@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -20,7 +21,6 @@ public class AdminController {
 
     private final AdminService adminService;
     private final CustomerService customerService;
-    private static final Logger logger = LoggerFactory.getLogger(AdminController.class);
 
     public AdminController(AdminService adminService, CustomerService customerService) {
         this.adminService = adminService;
@@ -30,7 +30,9 @@ public class AdminController {
     @GetMapping()
     public String getAdmins(Model model) {
         List<Admin> admins = adminService.findAllAdmins();
+        List<Customer> customers = customerService.getAllCustomers();
         model.addAttribute("admins", admins);
+        model.addAttribute("customers", customers);
         return "admin/admin-list";
     }
     @GetMapping("/add-admin")
@@ -38,16 +40,4 @@ public class AdminController {
         return "admin/add-admin";
     }
 
-    //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
-    @GetMapping("/filter-customers")
-    public String adminSearch(@RequestParam(required = false) Integer id,
-                              @RequestParam(required = false) String name,
-                              @RequestParam(required = false) String surname,
-                              @RequestParam(required = false) String email,
-                              @RequestParam(required = false) Integer technicianId,
-                              Model model) {
-        List<Customer> filteredCustomers = customerService.filterCustomers(id, name, surname, email, technicianId);
-        model.addAttribute("customers", filteredCustomers);
-        return "admin/admin-search";
-    }
 }

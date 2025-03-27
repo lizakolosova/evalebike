@@ -32,7 +32,7 @@ public class Customer extends UserAccount {
     private String phoneNumber;
 
     @Column(name = "created_date")
-    private LocalDate createdDate;
+    private LocalDate createdDate = LocalDate.now();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "technician_id", referencedColumnName = "id")

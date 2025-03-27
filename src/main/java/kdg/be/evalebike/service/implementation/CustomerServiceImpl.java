@@ -7,6 +7,9 @@ import kdg.be.evalebike.service.CustomerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,16 +17,15 @@ import java.util.stream.Collectors;
 
 
 @Service
+@Transactional
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
-    private final TechnicianRepository technicianRepository;
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
     );
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, TechnicianRepository technicianRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository) {
         this.customerRepository = customerRepository;
-        this.technicianRepository = technicianRepository;
     }
 
     @Override
@@ -53,6 +55,16 @@ public class CustomerServiceImpl implements CustomerService {
             logger.error(e.getMessage());
             throw e;
         }
+    }
+
+    @Override
+    public Customer getByID(Integer id) {
+        return customerRepository.findById(id).get();
+    }
+
+    @Override
+    public List<Customer> getAllCustomers() {
+        return customerRepository.findAll();
     }
 
     @Override
