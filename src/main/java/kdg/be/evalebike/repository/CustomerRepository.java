@@ -34,6 +34,19 @@ SELECT c FROM Customer c WHERE c.technician.id = :technicianId
     List<Customer> findByEmailCustomer(@Param("email") String email);
 
 
+    @Query("SELECT c FROM Customer c WHERE "
+            + "(:id IS NULL OR c.id = :id) "
+            + "AND (LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) OR :name IS NULL) "
+            + "AND (LOWER(c.surname) LIKE LOWER(CONCAT('%', :surname, '%')) OR :surname IS NULL) "
+            + "AND (LOWER(c.email) LIKE LOWER(CONCAT('%', :email, '%')) OR :email IS NULL) "
+            + "AND (c.technician.id = :technicianId OR :technicianId = 0)")
+    List<Customer> findCustomersByFilters(@Param("id") Integer id,
+                                          @Param("name") String name,
+                                          @Param("surname") String surname,
+                                          @Param("email") String email,
+                                          @Param("technicianId") Integer technicianId);
+
+
 
 
 }

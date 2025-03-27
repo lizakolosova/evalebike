@@ -73,12 +73,12 @@ Content-Type: application/json
 
 
 ###
-POST http://localhost:8080/api/admins/filter-customer
+POST http://localhost:8080/api/admins/filter
 Accept: application/json
 Content-Type: application/json
 
 {
-  "surname": "Brown"
+  "surname": "Cust"
 }
 
 ###
@@ -91,10 +91,10 @@ Content-Type: application/json
 }
 
 ###
-POST http://localhost:8080/api/admins/filter-customer
+POST http://localhost:8080/api/admins/filter
 Accept: application/json
 Content-Type: application/json
 
 {
-  "name": "Brown"
+  "name": "One"
 }

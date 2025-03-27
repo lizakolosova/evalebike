@@ -17,7 +17,7 @@
 <div class="container mt-4">
     <h2 class="text-center">Filter Customers</h2>
 
-    <form class="row g-3" method="get" action="/admins/filter-customers">
+    <form id="search-customer-form" class="row g-3" method="get" action="/admins/filter-customers">
         <div class="col-md-3">
             <label for="name" class="form-label">First Name</label>
             <input type="text" class="form-control" id="name" name="name" placeholder="Enter first name">
@@ -35,7 +35,7 @@
             <input type="number" class="form-control" id="technicianId" name="technicianId" placeholder="Enter Technician ID">
         </div>
         <div class="col-12">
-            <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+            <button type="submit" class="btn btn-primary btn-search-customer"><i class="fas fa-search"></i> Search</button>
             <button type="reset" class="btn btn-secondary"><i class="fas fa-eraser"></i> Reset</button>
         </div>
     </form>

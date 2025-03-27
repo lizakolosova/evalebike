@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admins")
@@ -54,30 +55,27 @@ public class AdminApiController {
     }
 
     //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
-    @PostMapping("/filter-customers")
-    public ResponseEntity<List<CustomerResponseDTO>> filter(@RequestBody CustomerFilterDTO customerFilterDTO) {
-        Integer technicianId = customerFilterDTO.technicianId() != null ? customerFilterDTO.technicianId() : 0; // ✅ Default to 0 if null
+    @PostMapping("/filter")
+    public ResponseEntity<List<CustomerFilterDTO>> filter(@RequestParam(required = false) Integer id,
+                                                          @RequestParam(required = false) String name,
+                                                          @RequestParam(required = false) String surname,
+                                                          @RequestParam(required = false) String email,
+                                                          @RequestParam(required = false) Integer technicianId) {
 
-        List<Customer> customers = customerService.filterCustomers(
-                customerFilterDTO.name(),
-                customerFilterDTO.surname(),
-                customerFilterDTO.email(),
-                technicianId // ✅ Now `technicianId` will never be null
-        );
+        // Set technicianId to 0 if not provided
+        technicianId = technicianId != null ? technicianId : 0;
 
-        // Convert to Response DTO before returning to client
-        List<CustomerResponseDTO> responseDTOs = customers.stream()
-                .map(customerMapper::toDto)
-                .toList();
+        // Call service to filter customers
+        List<Customer> customers = customerService.filterCustomers(id,name, surname, email, technicianId);
+
+        // Convert to CustomerFilterDTO
+        List<CustomerFilterDTO> responseDTOs = customers.stream()
+                .map(customerMapper::toFilterDTO) // Use the new mapping method
+                .collect(Collectors.toList());
 
         return ResponseEntity.ok(responseDTOs);
     }
 
 
-//
-//    @PostMapping("/filter-technician")
-//    public ResponseEntity<TechnicianResponseDTO> filterTechnician(String email){
-//
-//    }
 
 }

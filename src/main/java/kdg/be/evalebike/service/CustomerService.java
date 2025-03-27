@@ -8,7 +8,7 @@ public interface CustomerService {
 
     void remove(Integer customerId);
     Customer save(Customer customer);
-    List<Customer> filterCustomers(String name, String surname, String email, Integer technicianId);
+    List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId);
     List<Customer> findAll();
 //    List<Customer> getAllCustomers();
 //    Optional<Customer> getCustomerById(int id);

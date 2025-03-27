@@ -8,7 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -59,30 +61,44 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<Customer> filterCustomers(String name, String surname, String email, Integer technicianId) {
+    public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
         logger.info("Filtering customers by - Name: {}, Surname: {}, Technician ID: {}", name, surname, technicianId);
 
+        List<Customer> customers = new ArrayList<>();
+
+        // Apply name filter if provided
         if (name != null && !name.isEmpty()) {
             logger.info("Filtering by name: {}", name);
-            return customerRepository.filterCustomerByFirstName(name);
+            customers.addAll(customerRepository.filterCustomerByFirstName(name));
         }
+
+        // Apply surname filter if provided
         if (surname != null && !surname.isEmpty()) {
             logger.info("Filtering by surname: {}", surname);
-            return customerRepository.filterCustomerBySurname(surname);
+            customers.addAll(customerRepository.filterCustomerBySurname(surname));
         }
+
+        // Apply email filter if provided
         if (email != null && !email.isEmpty()) {
             logger.info("Filtering by email: {}", email);
-            return customerRepository.findByEmailCustomer(email);
+            customers.addAll(customerRepository.findByEmailCustomer(email));
         }
+
+        // Apply technicianId filter if provided
         if (technicianId != null && technicianId > 0) {
             logger.info("Filtering by technicianId: {}", technicianId);
-            return customerRepository.filterCustomerByTechnicianID(technicianId);
+            customers.addAll(customerRepository.filterCustomerByTechnicianID(technicianId));
         }
 
-        logger.info("No filters applied, returning all customers");
-        return customerRepository.findAll();
-    }
+        // Remove duplicates and return the final list
+        if (customers.isEmpty()) {
+            logger.info("No filters applied, returning all customers");
+            return new ArrayList<>();  // Return empty list if no filters
+        }
 
+        // Remove duplicates (if any)
+        return customers.stream().distinct().collect(Collectors.toList());
+    }
 
 }
 
