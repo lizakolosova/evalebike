@@ -12,6 +12,20 @@ Content-Type: application/json
   "phoneNumber": "+1234567890"
 }
 
+###
+
+POST http://localhost:8080/api/admins/2/locations
+Accept: application/json
+Content-Type: application/json
+
+{
+  "shopName": "Shop",
+  "address":"Blah blah 203",
+  "zipcode": "2017",
+  "city": "Antwerp"
+}
+
+
 
 ###
 
