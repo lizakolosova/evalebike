@@ -17,6 +17,10 @@ public class TechnicianController {
 
     public TechnicianController(){}
 
+    @GetMapping("/register")
+    public String showRegisterPage(){
+        return "register-customer";
+    }
 
     @GetMapping("/main-page")
     public String homePage() {

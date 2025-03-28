@@ -1,6 +1,5 @@
-const form = document.querySelector('#add-ticket-form');
-form.addEventListener('submit', async e => {
-    e.preventDefault(); // Prevent default form submission
+document.getElementById('register-customer-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
 
     // Collect form data into an object
     var customerData = {

@@ -32,7 +32,7 @@ public record TechnicianAddedDTO(
 
         LocalDate createdDate,  // No validation as this is set automatically
 
-        @NotNull(message = "Admin ID is required")
+//        @NotNull(message = "Admin ID is required")
         Integer adminId
 ) {
 }
