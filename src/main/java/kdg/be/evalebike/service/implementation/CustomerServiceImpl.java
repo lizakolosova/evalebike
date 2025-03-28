@@ -1,6 +1,8 @@
 package kdg.be.evalebike.service.implementation;
 
+import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.repository.CustomerRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.CustomerService;
@@ -21,11 +23,13 @@ import java.util.stream.Collectors;
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final BikeRepository bikeRepository;
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
     );
 
-    public CustomerServiceImpl(CustomerRepository customerRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository) {
         this.customerRepository = customerRepository;
+        this.bikeRepository = bikeRepository;
     }
 
     @Override
@@ -34,11 +38,15 @@ public class CustomerServiceImpl implements CustomerService {
         final Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
 
-        // Nullify the reference to the technician (Optional)
+        // Nullify the reference to the technician
         customer.setTechnician(null);
         customerRepository.save(customer);
 
-        // Delete customer from the database
+        // Delete bikes associated with the customer manually (if cascade is not enabled)
+        List<Bike> bikes = customer.getBikes();
+        if (bikes != null) {
+            bikeRepository.deleteByCustomerId(customerId);  // Delete all bikes associated with the customer
+        }
         customerRepository.delete(customer);
     }
 

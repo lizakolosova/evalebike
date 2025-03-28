@@ -40,4 +40,17 @@ public class AdminController {
         return "admin/add-admin";
     }
 
+    //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
+    @GetMapping("/filter-customers")
+    public String adminSearch(@RequestParam(required = false) Integer id,
+                              @RequestParam(required = false) String name,
+                              @RequestParam(required = false) String surname,
+                              @RequestParam(required = false) String email,
+                              @RequestParam(required = false) Integer technicianId,
+                              Model model) {
+        List<Customer> filteredCustomers = customerService.filterCustomers(id, name, surname, email, technicianId);
+        model.addAttribute("customers", filteredCustomers);
+        return "admin/admin-search";
+}
+
 }

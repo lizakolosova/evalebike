@@ -63,9 +63,10 @@
                     <a th:href="@{/admin/customers/edit/{id}(id=${customer.id})}" class="btn btn-sm btn-warning">
                         <i class="fas fa-edit"></i> Edit
                     </a> <!--                    this is for later after MVP-->
-                    <a th:href="@{/admin/customers/delete/{id}(id=${customer.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">
+                    <button class="btn btn-sm btn-danger delete-customer-button"
+                            th:attr="data-customer-id=${customer.id}">
                         <i class="fas fa-trash"></i> Delete
-                    </a> <!--                    this is for later after MVP-->
+                    </button> <!--                    this is for later after MVP-->
                 </td>
             </tr>
             </tbody>
