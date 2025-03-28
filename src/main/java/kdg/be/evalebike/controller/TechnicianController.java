@@ -25,6 +25,11 @@ public class TechnicianController {
         this.customerService = customerService;
     }
 
+    @GetMapping("/register")
+    public String showRegisterPage(){
+        return "register-customer";
+    }
+
     @GetMapping("/main-page")
     public String homePage() {
         return "technician/main-page";
