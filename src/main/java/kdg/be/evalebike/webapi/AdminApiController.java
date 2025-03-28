@@ -3,35 +3,39 @@ package kdg.be.evalebike.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.domain.Location;
+import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.LocationService;
 import kdg.be.evalebike.webapi.dto.admin.AddAdminDTO;
 import kdg.be.evalebike.webapi.dto.admin.AdminDTO;
 import kdg.be.evalebike.webapi.dto.admin.AdminMapper;
 import kdg.be.evalebike.service.AdminService;
+import kdg.be.evalebike.webapi.dto.customer.CustomerFilterDTO;
+import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
 import kdg.be.evalebike.webapi.dto.location.AddLocationDTO;
 import kdg.be.evalebike.webapi.dto.location.LocationDTO;
 import kdg.be.evalebike.webapi.dto.location.LocationMapper;
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @RestController
 @RequestMapping("/api/admins")
+@AllArgsConstructor
 public class AdminApiController {
     private final AdminService adminService;
     private final AdminMapper adminMapper;
+    private final CustomerService customerService;
+    private final CustomerMapper customerMapper;
     private final LocationService locationService;
     private final LocationMapper locationMapper;
-
-    public AdminApiController(AdminService adminService, AdminMapper adminMapper, LocationService locationService, LocationMapper locationMapper) {
-        this.adminService = adminService;
-        this.adminMapper = adminMapper;
-        this.locationService = locationService;
-        this.locationMapper = locationMapper;
-    }
 
     @PostMapping()
     public ResponseEntity<AdminDTO> add(@RequestBody @Valid final AddAdminDTO addAdminDto, BindingResult bindingResult) {
@@ -52,5 +56,27 @@ public class AdminApiController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(locationMapper.toLocationDTO(location));
 
+    }
+
+    //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
+    @PostMapping("/filter")
+    public ResponseEntity<List<CustomerFilterDTO>> filter(@RequestParam(required = false) Integer id,
+                                                          @RequestParam(required = false) String name,
+                                                          @RequestParam(required = false) String surname,
+                                                          @RequestParam(required = false) String email,
+                                                          @RequestParam(required = false) Integer technicianId) {
+
+        // Set technicianId to 0 if not provided
+        technicianId = technicianId != null ? technicianId : 0;
+
+        // Call service to filter customers
+        List<Customer> customers = customerService.filterCustomers(id,name, surname, email, technicianId);
+
+        // Convert to CustomerFilterDTO
+        List<CustomerFilterDTO> responseDTOs = customers.stream()
+                .map(customerMapper::toFilterDTO) // Use the new mapping method
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(responseDTOs);
     }
 }

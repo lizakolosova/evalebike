@@ -27,12 +27,7 @@ public class CustomerApiController {
         this.customerMapper = customerMapper;
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCustomer(@PathVariable("id") final int customerId) {
-        logger.info("Deleting customer with id {}", customerId);
-        customerService.remove(customerId);
-        return ResponseEntity.noContent().build();
-    }
+
 
     @PostMapping
     public ResponseEntity<CustomerResponseDTO> addCustomer(@Valid @RequestBody CustomerAddedDTO customerDTO) {
@@ -43,4 +38,13 @@ public class CustomerApiController {
         logger.info("Customer added with id {}", savedCustomer.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
+
+    //delete customer
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteCustomer(@PathVariable("id") final int customerId) {
+        logger.info("Deleting customer with id {}", customerId);
+        customerService.remove(customerId);
+        return ResponseEntity.noContent().build();
+    }
+
 }
