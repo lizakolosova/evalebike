@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 
 @Service
 @Transactional
@@ -31,5 +33,10 @@ public class TechnicianServiceImpl implements TechnicianService {
     }catch(RuntimeException e){
         logger.error("add Technician failed");
         throw e;}
+    }
+
+    @Override
+    public List<Technician> getAllTechnicians() {
+        return technicianRepository.findAll();
     }
 }
