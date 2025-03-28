@@ -1,11 +1,10 @@
-
-
-
-const deleteBeverageButton = document.querySelector('.delete-customer-button')
-deleteBeverageButton.forEach( deleteBeverageButton => {
-    deleteBeverageButton.addEventListener('click', async evt => {
-        const customerId = deleteBeverageButton.getAttribute('data-customer-id');
-        const response = await fetch(`api/admins/${customerId}`, {
+const deleteCustomerButtons = document.querySelectorAll('.delete-customer-button')
+deleteCustomerButtons.forEach( deleteCustomerButton => {
+    deleteCustomerButton.addEventListener('click', async evt => {
+        evt.preventDefault();
+        const customerId = deleteCustomerButton.getAttribute('data-customer-id');
+        console.log("Deleting customer with ID:", customerId);
+        const response = await fetch(`/api/customers/${customerId}`, {
             method: 'DELETE'
         });
         if(response.status === 204) {

@@ -14,8 +14,8 @@ import java.util.List;
 public interface BikeRepository extends JpaRepository<Bike, Integer> {
 
     List<Bike> findByCustomer(Customer customer);
+
+    @Modifying
     @Query("DELETE FROM Bike b WHERE b.customer.id = :customerId")
     void deleteByCustomerId(@Param("customerId") Integer customerId);
-
-
 }

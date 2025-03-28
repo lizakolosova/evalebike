@@ -4,13 +4,18 @@ package kdg.be.evalebike.webapi;
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.domain.Location;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.LocationService;
 import kdg.be.evalebike.webapi.dto.admin.AddAdminDTO;
 import kdg.be.evalebike.webapi.dto.admin.AdminDTO;
 import kdg.be.evalebike.webapi.dto.admin.AdminMapper;
 import kdg.be.evalebike.service.AdminService;
 import kdg.be.evalebike.webapi.dto.customer.CustomerFilterDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
+import kdg.be.evalebike.webapi.dto.location.AddLocationDTO;
+import kdg.be.evalebike.webapi.dto.location.LocationDTO;
+import kdg.be.evalebike.webapi.dto.location.LocationMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +34,8 @@ public class AdminApiController {
     private final AdminMapper adminMapper;
     private final CustomerService customerService;
     private final CustomerMapper customerMapper;
-
+    private final LocationService locationService;
+    private final LocationMapper locationMapper;
 
     @PostMapping()
     public ResponseEntity<AdminDTO> add(@RequestBody @Valid final AddAdminDTO addAdminDto, BindingResult bindingResult) {
@@ -39,6 +45,17 @@ public class AdminApiController {
         final Admin admin = adminService.add(addAdminDto.name(), addAdminDto.surname(), addAdminDto.email(), addAdminDto.phoneNumber(), addAdminDto.password());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(adminMapper.toAdminDto(admin));
+    }
+
+    @PostMapping("/{id}/locations")
+    public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid location data");
+        }
+        final Location location = locationService.add(addLocationDto.shopName(), addLocationDto.address(), addLocationDto.zipcode(), addLocationDto.city(), id);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(locationMapper.toLocationDTO(location));
+
     }
 
     //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
@@ -62,6 +79,4 @@ public class AdminApiController {
 
         return ResponseEntity.ok(responseDTOs);
     }
-
-
 }
