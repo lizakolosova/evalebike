@@ -1,6 +1,8 @@
 package kdg.be.evalebike.service.implementation;
 
+import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.repository.CustomerRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.CustomerService;
@@ -11,17 +13,23 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
 
 @Service
 @Transactional
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final BikeRepository bikeRepository;
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
     );
 
-    public CustomerServiceImpl(CustomerRepository customerRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository) {
         this.customerRepository = customerRepository;
+        this.bikeRepository = bikeRepository;
     }
 
     @Override
@@ -30,11 +38,15 @@ public class CustomerServiceImpl implements CustomerService {
         final Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new RuntimeException("Customer not found"));
 
-        // Nullify the reference to the technician (Optional)
+        // Nullify the reference to the technician
         customer.setTechnician(null);
         customerRepository.save(customer);
 
-        // Delete customer from the database
+        // Delete bikes associated with the customer manually (if cascade is not enabled)
+        List<Bike> bikes = customer.getBikes();
+        if (bikes != null) {
+            bikeRepository.deleteByCustomerId(customerId);  // Delete all bikes associated with the customer
+        }
         customerRepository.delete(customer);
     }
 
@@ -62,8 +74,53 @@ public class CustomerServiceImpl implements CustomerService {
     public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
     }
-}
 
+    @Override
+    public List<Customer> findAll() {
+        return customerRepository.findAll();
+    }
+
+    @Override
+    public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
+        logger.info("Filtering customers by - Name: {}, Surname: {}, Technician ID: {}", name, surname, technicianId);
+
+        List<Customer> customers = new ArrayList<>();
+
+        // Apply name filter if provided
+        if (name != null && !name.isEmpty()) {
+            logger.info("Filtering by name: {}", name);
+            customers.addAll(customerRepository.filterCustomerByFirstName(name));
+        }
+
+        // Apply surname filter if provided
+        if (surname != null && !surname.isEmpty()) {
+            logger.info("Filtering by surname: {}", surname);
+            customers.addAll(customerRepository.filterCustomerBySurname(surname));
+        }
+
+        // Apply email filter if provided
+        if (email != null && !email.isEmpty()) {
+            logger.info("Filtering by email: {}", email);
+            customers.addAll(customerRepository.findByEmailCustomer(email));
+        }
+
+        // Apply technicianId filter if provided
+        if (technicianId != null && technicianId > 0) {
+            logger.info("Filtering by technicianId: {}", technicianId);
+            customers.addAll(customerRepository.filterCustomerByTechnicianID(technicianId));
+        }
+
+        // Remove duplicates and return the final list
+        if (customers.isEmpty()) {
+            logger.info("No filters applied, returning all customers");
+            return new ArrayList<>();  // Return empty list if no filters
+        }
+
+        // Remove duplicates (if any)
+        return customers.stream().distinct().collect(Collectors.toList());
+    }
+
+}
 
 //@Service
 //public class CustomerServiceImpl implements CustomerService {

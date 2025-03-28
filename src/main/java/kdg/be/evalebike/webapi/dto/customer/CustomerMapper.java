@@ -10,6 +10,12 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 @Mapper(componentModel = "spring")
 public interface CustomerMapper {
 
+    @Mapping(target = "name", source = "name")
+    @Mapping(target = "surname", source = "surname")
+    @Mapping(target = "email", source = "email")
+    @Mapping(target = "technicianId", source = "technician.id")
+    CustomerFilterDTO toFilterDTO(Customer customer);
+
     @Mapping(target = "id", ignore = true) // ID is auto-generated
     @Mapping(target = "password", source = "password", qualifiedByName = "encodePassword") // Hash password
     @Mapping(target = "technician", source = "technicianId", qualifiedByName = "mapTechnicianId") // ✅ Convert technicianId to Technician

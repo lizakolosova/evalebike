@@ -39,6 +39,11 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public Admin find(String email) {
+       return adminRepository.findByEmail(email).orElseThrow(RuntimeException::new);
+    }
+
+    @Override
     public void removeAdmin(int id) {
         adminRepository.deleteById(id);
     }
