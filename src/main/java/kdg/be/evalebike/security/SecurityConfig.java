@@ -21,28 +21,24 @@ public class SecurityConfig {
         return security
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register").permitAll()
-//                                                .requestMatchers("/api/admins/filter-customer").permitAll() //just for testing
-//                        .requestMatchers("/admins/filter-customers").permitAll() // just for testing
-
                         .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
-                        .requestMatchers("/api/**").permitAll()
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
                                 antMatcher("/webjars/**")).permitAll()
-                        .anyRequest().authenticated())
-                .exceptionHandling(
-                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
-                            if (request.getRequestURI().startsWith("/api")) {
-                                response.setStatus(HttpStatus.FORBIDDEN.value());
-                            } else {
-                                response.sendRedirect("/login");
-                            }
-                        }))
+                        .anyRequest().permitAll())
+//                .exceptionHandling(
+//                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
+//                            if (request.getRequestURI().startsWith("/api")) {
+//                                response.setStatus(HttpStatus.FORBIDDEN.value());
+//                            } else {
+//                                response.sendRedirect("/login");
+//                            }
+//                        }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
                         .loginPage("/login")

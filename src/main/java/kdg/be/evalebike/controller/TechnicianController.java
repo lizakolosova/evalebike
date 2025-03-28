@@ -1,12 +1,17 @@
 package kdg.be.evalebike.controller;
 
+import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
 
 @Controller
 @Slf4j
@@ -14,9 +19,11 @@ import org.springframework.web.client.RestTemplate;
 public class TechnicianController {
 
     private final RestTemplate restTemplate = new RestTemplate();
+    private final CustomerService customerService;
 
-    public TechnicianController(){}
-
+    public TechnicianController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
 
     @GetMapping("/main-page")
     public String homePage() {
@@ -118,4 +125,17 @@ public class TechnicianController {
 
         return "bt_runTest";
     }*/
+
+    //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
+    @GetMapping("/filter")
+    public String adminSearch(@RequestParam(required = false) Integer id,
+                              @RequestParam(required = false) String name,
+                              @RequestParam(required = false) String surname,
+                              @RequestParam(required = false) String email,
+                              @RequestParam(required = false) Integer technicianId,
+                              Model model) {
+        List<Customer> filteredCustomers = customerService.filterCustomers(id, name, surname, email, technicianId);
+        model.addAttribute("customers", filteredCustomers);
+        return "technician/customer-search";
+    }
 }

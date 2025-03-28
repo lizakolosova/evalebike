@@ -9,7 +9,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/index.css}">
-    <script th:src="@{/js/filter-customers.js}" defer></script>
     <script th:src="@{/js/admin-delete-customer.js}" defer></script>
 </head>
 <body>
@@ -18,7 +17,7 @@
 <div class="container mt-4">
     <h2 class="text-center">Filter Customers</h2>
 
-    <form id="search-customer-form" class="row g-3" method="get" action="/admins/filter">
+    <form id="search-customer-form" class="row g-3" method="get" action="/technicians/filter">
         <div class="col-md-3">
             <label for="name" class="form-label">First Name</label>
             <input type="text" class="form-control" id="name" name="name" placeholder="Enter first name">
@@ -54,7 +53,7 @@
             </tr>
             </thead>
             <tbody>
-            <tr th:each="customer : ${customers}">
+            <tr th:each="customer : ${customers}" th:id="'customer-' + ${customer.id}">
                 <td th:text="${customer.id}"></td>
                 <td th:text="${customer.name}"></td>
                 <td th:text="${customer.surname}"></td>
@@ -63,11 +62,11 @@
                 <td>
                     <a th:href="@{/admin/customers/edit/{id}(id=${customer.id})}" class="btn btn-sm btn-warning">
                         <i class="fas fa-edit"></i> Edit
-                    </a> <!--                    this is for later after MVP-->
+                    </a>
                     <button class="btn btn-sm btn-danger delete-customer-button"
                             th:attr="data-customer-id=${customer.id}">
                         <i class="fas fa-trash"></i> Delete
-                    </button> <!--                    this is for later after MVP-->
+                    </button>
                 </td>
             </tr>
             </tbody>

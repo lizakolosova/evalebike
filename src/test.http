@@ -66,3 +66,7 @@ X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
 GET https://testbench.raoul.dev/api/test/1727ee16-1565-4c8a-9533-6432982ee815/report
 Content-Type: application/json
 X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
+
+###
+
+DELETE http://localhost:8080/api/customers/7
