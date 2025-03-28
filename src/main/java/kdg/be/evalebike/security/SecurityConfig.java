@@ -30,15 +30,15 @@ public class SecurityConfig {
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
                                 antMatcher("/webjars/**")).permitAll()
-                        .anyRequest().permitAll())
-//                .exceptionHandling(
-//                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
-//                            if (request.getRequestURI().startsWith("/api")) {
-//                                response.setStatus(HttpStatus.FORBIDDEN.value());
-//                            } else {
-//                                response.sendRedirect("/login");
-//                            }
-//                        }))
+                        .anyRequest().authenticated())
+                .exceptionHandling(
+                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
+                            if (request.getRequestURI().startsWith("/api")) {
+                                response.setStatus(HttpStatus.FORBIDDEN.value());
+                            } else {
+                                response.sendRedirect("/login");
+                            }
+                        }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
                         .loginPage("/login")
