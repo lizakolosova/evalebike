@@ -27,11 +27,17 @@ INSERT INTO super_admins (id) VALUES
 INSERT INTO admins (id, name, phone_number, created_date, surname) VALUES
                                                                             (2, 'Admin One', '1234567890', '2025-03-10', 'Surname1'),
                                                                             (3, 'Admin Two', '0987654321', '2025-03-10', 'Surname2');
+-- Insert into locations
+INSERT INTO locations (address, city, shop_name, zipcode) VALUES
+                                                              ( '123 Main St', 'Cityville', 'Shop A', '12345'),
+                                                              ( '456 Market St', 'Townsville', 'Shop B', '54321'),
+                                                              ('789 Elm St', 'Villagetown', 'Shop C', '67890'),
+                                                              ('321 Oak St', 'Hamletsville', 'Shop D', '09876');
 
 -- Insert into technicians
-INSERT INTO technicians (id, name, phone_number, admin_id, created_date, surname) VALUES
-                                                                                           (4, 'Tech One', '9876543210', 3, '2025-03-10', 'TechnicianSurname'),
-                                                                                           (5, 'Tech Two', '8765432109', 2, '2025-03-10', 'TechnicianSurname2');
+INSERT INTO technicians (id, name, phone_number, admin_id, created_date, surname, location_id) VALUES
+                                                                                           (4, 'Tech One', '9876543210', 3, '2025-03-10', 'TechnicianSurname', 1),
+                                                                                           (5, 'Tech Two', '8765432109', 2, '2025-03-10', 'TechnicianSurname2', 2);
 
 -- Insert into customers
 INSERT INTO customers (id, name, phone_number, technician_id, created_date, surname) VALUES
@@ -46,11 +52,6 @@ INSERT INTO customers (id, name, phone_number, technician_id, created_date, surn
                                                                                               (14, 'Customer9', '4449876543', 5, '2025-03-10', 'Cust2'),
                                                                                               (15, 'Customer10', '4449876543', 5, '2025-03-10', 'Cust2'),
                                                                                               (16, 'Customer11', '4449876543', 5, '2025-03-10', 'Cust2');
-
--- Insert into locations
-INSERT INTO locations (address, city, shop_name, zipcode) VALUES
-                                                                  ( '123 Main St', 'Cityville', 'Shop A', '12345'),
-                                                                  ( '456 Market St', 'Townsville', 'Shop B', '54321');
 
 -- Insert into admin_locations
 INSERT INTO admin_locations ( admin_id, location_id) VALUES
@@ -101,12 +102,6 @@ INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES
 INSERT INTO test_results (value, test_criteria_id) VALUES
                                                            ( '1500', 1),
                                                            ( '200', 2);
-
-INSERT INTO locations (address, city, shop_name, zipcode) VALUES
-                                                              ('789 Elm St', 'Villagetown', 'Shop C', '67890'),
-                                                              ('321 Oak St', 'Hamletsville', 'Shop D', '09876');
-
-
 
 -- Insert additional error logs
 INSERT INTO error_logs (description, error_date, bench_id) VALUES

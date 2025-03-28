@@ -37,6 +37,10 @@ public class Technician extends UserAccount {
     @JoinColumn(name = "admin_id", referencedColumnName = "id")
     private Admin admin;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id", referencedColumnName = "id")
+    private Location location;
+
     @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
     private List<Customer> customers;
 
