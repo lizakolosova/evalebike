@@ -8,6 +8,5 @@ public interface AdminService {
     void removeAdmin(int id);
     List<Admin> findAllAdmins();
     Admin add(String name, String surname, String email, String phoneNumber, String password);
-
-
+    Admin find(String email);
 }

@@ -32,14 +32,14 @@ public class SecurityConfig {
                                 antMatcher("/css/**"),
                                 antMatcher("/webjars/**")).permitAll()
                         .anyRequest().authenticated())
-                .exceptionHandling(
-                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
-                            if (request.getRequestURI().startsWith("/api")) {
-                                response.setStatus(HttpStatus.FORBIDDEN.value());
-                            } else {
-                                response.sendRedirect("/login");
-                            }
-                        }))
+//                .exceptionHandling(
+//                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
+//                            if (request.getRequestURI().startsWith("/api")) {
+//                                response.setStatus(HttpStatus.FORBIDDEN.value());
+//                            } else {
+//                                response.sendRedirect("/login");
+//                            }
+//                        }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
                         .loginPage("/login")
