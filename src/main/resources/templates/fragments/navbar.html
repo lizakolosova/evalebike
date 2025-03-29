@@ -38,11 +38,9 @@
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/home}"><i class="fas fa-home"></i> Home</a>
                     </li>
+                    <!-- Removed About link here -->
                     <li class="nav-item">
-                        <a class="nav-link" th:href="@{/about}"><i class="fas fa-info-circle"></i> About</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/contact}"><i class="fas fa-envelope"></i> Contact</a>
+                        <a class="nav-link" href="mailto:geetika@kdg.be"><i class="fas fa-envelope"></i> Contact</a>
                     </li>
                 </ul>
             </div>
@@ -62,9 +60,6 @@
                     <a th:href="@{/admins/dashboard}" class="list-group-item list-group-item-action">
                         <i class="fas fa-tachometer-alt me-2"></i> Admin Dashboard
                     </a>
-                    <!--                    <a th:href="@{/admins/}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-cog me-2"></i>-->
-                    <!--                    </a>-->
                 </th:block>
 
                 <!-- SUPER ADMIN MENU -->
@@ -88,22 +83,10 @@
                     <a th:href="@{/technicians/user}" class="list-group-item list-group-item-action">
                         <i class="fas fa-flask me-2"></i> Run Tests
                     </a>
-                    <!--                    <a th:href="@{/technician/reports}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-file-alt me-2"></i> Test Reports-->
-                    <!--                    </a>-->
                 </th:block>
 
                 <!-- CUSTOMER MENU -->
                 <th:block th:if="${#authorization.expression('hasAnyRole(''CUSTOMER'', ''TECHNICIAN'', ''ADMIN'', ''SUPERADMIN'')')}">
-                    <!--                    <a th:href="@{/customer/dashboard}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-user me-2"></i> My Dashboard-->
-                    <!--                    </a>-->
-                    <!--                    <a th:href="@{/customer/bikes}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-bicycle me-2"></i> My Bikes-->
-                    <!--                    </a>-->
-                    <!--                    <a th:href="@{/customer/support}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-headset me-2"></i> Support-->
-                    <!--                    </a>-->
                 </th:block>
 
                 <!-- LOGOUT BUTTON -->
