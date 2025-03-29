@@ -31,11 +31,13 @@ public class TechnicianController {
         this.technicianService = technicianService;
         this.adminService = adminService;
     }
-//
-//    @GetMapping("/register")
-//    public String showRegisterPage(){
-//        return "register-customer";
-//    }
+
+    @GetMapping("register")
+    public String registerTechnician(Model model) {
+        List<Admin> adminList = adminService.findAllAdmins();
+        model.addAttribute("adminList", adminList);
+        return "technician/register-technician";
+    }
 
     @GetMapping("/main-page")
     public String homePage() {
@@ -151,10 +153,4 @@ public class TechnicianController {
         return "technician/customer-search";
     }
 
-    @GetMapping("register")
-    public String registerTechnician(Model model) {
-        List<Admin> adminList = adminService.findAllAdmins();
-        model.addAttribute("adminList", adminList);
-        return "technician/register-technician";
-    }
 }
