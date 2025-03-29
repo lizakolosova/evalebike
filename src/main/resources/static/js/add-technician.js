@@ -7,7 +7,8 @@ document.getElementById('register-technician-form').addEventListener('submit', a
         surname: document.getElementById("surname").value,
         email: document.getElementById("email").value,
         phoneNumber: document.getElementById("phone").value,
-        password: document.getElementById("password").value
+        password: document.getElementById("password").value,
+        adminID: document.getElementById("adminID").value // Pass adminID
     };
 
     console.log("Sending data:", technicianData);

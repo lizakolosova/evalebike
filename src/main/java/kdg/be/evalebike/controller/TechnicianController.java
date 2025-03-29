@@ -1,7 +1,10 @@
 package kdg.be.evalebike.controller;
 
+import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.service.AdminService;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TechnicianService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
@@ -20,15 +23,19 @@ public class TechnicianController {
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
+    private final TechnicianService technicianService;
+    private final AdminService adminService;
 
-    public TechnicianController(CustomerService customerService) {
+    public TechnicianController(CustomerService customerService, TechnicianService technicianService, AdminService adminService) {
         this.customerService = customerService;
+        this.technicianService = technicianService;
+        this.adminService = adminService;
     }
-
-    @GetMapping("/register")
-    public String showRegisterPage(){
-        return "register-customer";
-    }
+//
+//    @GetMapping("/register")
+//    public String showRegisterPage(){
+//        return "register-customer";
+//    }
 
     @GetMapping("/main-page")
     public String homePage() {
@@ -142,5 +149,12 @@ public class TechnicianController {
         List<Customer> filteredCustomers = customerService.filterCustomers(id, name, surname, email, technicianId);
         model.addAttribute("customers", filteredCustomers);
         return "technician/customer-search";
+    }
+
+    @GetMapping("register")
+    public String registerTechnician(Model model) {
+        List<Admin> adminList = adminService.findAllAdmins();
+        model.addAttribute("adminList", adminList);
+        return "technician/register-technician";
     }
 }

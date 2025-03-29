@@ -23,7 +23,7 @@
         <p>Join eVALeBike to manage your e-bike safety zones</p>
       </div>
 
-      <form id="register-technician-form">
+      <form id="register-technician-form" method="POST" action="/api/technician">
         <!-- Hidden input to specify the role -->
         <input type="hidden" id="role" name="role" value="TECHNICIAN"/>
 
@@ -50,6 +50,15 @@
         <div class="form-group">
           <label for="phone">Phone Number</label>
           <input type="text" class="form-control" id="phone" name="phone" required>
+        </div>
+
+
+        <!-- Dropdown to select Admin ID -->
+        <div class="form-group">
+          <label for="adminID">Admin ID</label>
+          <select class="form-control" id="adminID" name="adminId" required>
+            <option th:each="admin : ${adminList}" th:value="${admin.id}" th:text="${admin.id}">Admin ID</option>
+          </select>
         </div>
 
         <button type="submit" class="btn-login">

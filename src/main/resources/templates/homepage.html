@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>KdG Research - Electric Bike Bench Check</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <style>
+    body {
+      padding-top: 50px;
+    }
+    .header {
+      background-color: #333;
+      color: #fff;
+      padding: 20px 0;
+      text-align: center;
+    }
+    .content {
+      padding: 30px 15px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center; /* Centers the columns horizontally */
+      gap: 20px; /* Controls space between columns */
+    }
+    .card {
+      margin-top: 20px; /* Adds space above each card */
+      margin-bottom: 20px; /* Adds space below each card */
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 300px; /* Ensures all cards have a minimum height */
+      width: 100%;
+    }
+    .card-body {
+      flex-grow: 1;
+    }
+    .footer {
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      padding: 10px;
+      position: fixed;
+      width: 100%;
+      bottom: 0;
+    }
+    .login-signup-buttons {
+      text-align: center;
+      margin: 20px 0;
+    }
+    .login-signup-buttons .btn {
+      margin: 0 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!--<div th:replace="~{fragments/navbar :: navbar}"></div>-->
+
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">KdG Research</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link active" href="#">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">Bench Test</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">Contact</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="login.html">Login</a> <!-- Link to Login page -->
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="signup.html">Sign Up</a> <!-- Link to Sign Up page -->
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+<!-- Header Section -->
+<div class="header">
+  <h1>Electric Bike Bench Test</h1>
+  <p>Reliable testing and research for the future of electric bikes</p>
+</div>
+
+<!--&lt;!&ndash; Login and Sign Up Buttons &ndash;&gt;-->
+<!--<div class="login-signup-buttons">-->
+<!--  <a href="login.html" class="btn btn-primary btn-lg">Login</a>-->
+<!--  <a href="signup.html" class="btn btn-success btn-lg">Sign Up</a>-->
+<!--</div>-->
+
+<!-- Main Content Section -->
+<div class="content container">
+  <div class="row">
+    <!-- Test 1: Battery Efficiency -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 1">
+        <div class="card-body">
+          <h5 class="card-title">Test 1: Battery Efficiency</h5>
+          <p class="card-text">Explore how the battery performs under various conditions.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 2: Motor Performance -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 2">
+        <div class="card-body">
+          <h5 class="card-title">Test 2: Motor Performance</h5>
+          <p class="card-text">Testing the motor under different power loads and speeds.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 3: Durability -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 3">
+        <div class="card-body">
+          <h5 class="card-title">Test 3: Durability</h5>
+          <p class="card-text">Analyzing the long-term durability of electric bike components.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 4: Speed and Range Testing -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 4">
+        <div class="card-body">
+          <h5 class="card-title">Test 4: Speed and Range</h5>
+          <p class="card-text">Measuring the maximum speed and range on a single charge.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 5: Charging Time -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 5">
+        <div class="card-body">
+          <h5 class="card-title">Test 5: Charging Time</h5>
+          <p class="card-text">Assessing how long it takes to fully charge the battery.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 6: Weight and Handling -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 6">
+        <div class="card-body">
+          <h5 class="card-title">Test 6: Weight and Handling</h5>
+          <p class="card-text">Evaluating the bike’s weight distribution and overall handling.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 7: Brake Performance -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 7">
+        <div class="card-body">
+          <h5 class="card-title">Test 7: Brake Performance</h5>
+          <p class="card-text">Testing the bike's braking system under different conditions.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 8: Stability at High Speeds -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 8">
+        <div class="card-body">
+          <h5 class="card-title">Test 8: Stability at High Speeds</h5>
+          <p class="card-text">Measuring the bike’s stability at high speeds during real-world riding scenarios.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 9: Noise Level -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 9">
+        <div class="card-body">
+          <h5 class="card-title">Test 9: Noise Level</h5>
+          <p class="card-text">Assessing the noise produced by the motor and components during operation.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test 10: Temperature Control -->
+    <div class="col-lg-4">
+      <div class="card">
+        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 10">
+        <div class="card-body">
+          <h5 class="card-title">Test 10: Temperature Control</h5>
+          <p class="card-text">Testing the bike’s ability to maintain optimal temperature in different climates.</p>
+          <a href="#" class="btn btn-primary">Read More</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer Section -->
+<div class="footer">
+  <p>&copy; 2025 KdG Research. All Rights Reserved.</p>
+</div>
+
+<!-- Bootstrap JS and dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+</body>
+</html>
