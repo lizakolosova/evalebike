@@ -19,9 +19,7 @@ public class BikeTestResult {
     private Integer id;
 
     @Column(name = "value")
-    private String value;//Why String you ask?
-// Because we have resultType in test_criteria,
-// so it will change according to that
+    private String value;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_criteria_id", referencedColumnName = "id")
