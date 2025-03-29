@@ -89,8 +89,8 @@ INSERT INTO test_types (test_name) VALUES
 
 INSERT INTO test_type_benches(bench_id, test_type_id) VALUES
                                                           (1,1),
-                                                          (2,3),
-                                                          (3,5);
+                                                          (2,2),
+                                                          (3,1);
 
 
 -- Insert into test_criterias

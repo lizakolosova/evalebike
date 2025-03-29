@@ -33,8 +33,5 @@ public class Bench {
     private List<TestTypeBench> testTypeBenches;
 
     @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
-    private List<TestTypeBench> testTypeBenches;
-
-    @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
     private List<TechnicianBench> technicianBenches;
 }
