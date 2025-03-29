@@ -22,4 +22,7 @@ public interface BenchRepository extends JpaRepository<Bench, Long> {
             "WHERE (:status IS NULL OR b.isActive = :status)")
     List<Bench> searchByStatus(@Param("status") Boolean status);
 
+    @Query("SELECT b FROM Bench b WHERE b.isActive = false ORDER BY b.id ASC")
+    List<Bench> findAvailableBench();
+
 }

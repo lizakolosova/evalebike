@@ -11,6 +11,24 @@ function checkStatus() {
             console.log("Is completed:", isCompleted); // Log the result of the comparison
 
             if (isCompleted) {
+                const benchId = data.benchId;
+
+                fetch(`/api/benches/release-bench/${benchId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            console.log("Bench released successfully.");
+                        } else {
+                            console.error("Failed to release the bench.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error releasing bench:", error);
+                    });
+
+                // Step 2: Redirect after releasing the bench
                 window.location.href = "/technicians/testPage"; // Redirect when completed
                 console.log("Redirecting to testPage...");
             } else {

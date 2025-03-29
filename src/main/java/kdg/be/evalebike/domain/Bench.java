@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -29,10 +30,12 @@ public class Bench {
     private Location location;
 
     @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
-    private List<Bike> bikes;
+    private Set<Bike> bikes;
+
+    //org.hibernate.loader.MultipleBagFetchException: cannot simultaneously fetch multiple bags: [kdg.be.evalebike.domain.Bench.bikeTestTypes, kdg.be.evalebike.domain.Bench.bikes], List->Set
 
     @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
-    private List<BikeTestType> bikeTestTypes;
+    private Set<BikeTestType> bikeTestTypes;
 
     @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
     private List<TechnicianBench> technicianBenches;

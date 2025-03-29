@@ -108,7 +108,7 @@ public class TestApiController {
                     responseBody.get("state").toString()
                             .equalsIgnoreCase("completed");
 
-            return ResponseEntity.ok(Map.of("completed", isCompleted));
+            return ResponseEntity.ok(Map.of("completed", isCompleted, "benchId",testData.get().getBenchId()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to connect to GMOD: " + e.getMessage()));
         }
