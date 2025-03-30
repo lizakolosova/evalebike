@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/login.css}">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <script th:src="@{/js/checklist.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/css/checklist.css}">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -20,34 +20,32 @@
     <h1 class="text-center">Pre-Test Checklist</h1>
     <div class="card p-4 mt-4">
         <div class="checklist-item form-check">
-            <input class="form-check-input" type="checkbox" id="check1">
+            <input class="form-check-input" type="checkbox" id="check1" onchange="validateChecklist()">
             <label class="form-check-label" for="check1">Roller torque sufficient</label>
         </div>
         <div class="checklist-item form-check">
-            <input class="form-check-input" type="checkbox" id="check2">
+            <input class="form-check-input" type="checkbox" id="check2" onchange="validateChecklist()">
             <label class="form-check-label" for="check2">Belt properly tensioned</label>
         </div>
         <div class="checklist-item form-check">
-            <input class="form-check-input" type="checkbox" id="check3">
+            <input class="form-check-input" type="checkbox" id="check3" onchange="validateChecklist()">
             <label class="form-check-label" for="check3">Data network connection active</label>
         </div>
         <div class="checklist-item form-check">
-            <input class="form-check-input" type="checkbox" id="check4">
+            <input class="form-check-input" type="checkbox" id="check4" onchange="validateChecklist()">
             <label class="form-check-label" for="check4">Wheels secured</label>
         </div>
         <div class="checklist-item form-check">
-            <input class="form-check-input" type="checkbox" id="check5">
+            <input class="form-check-input" type="checkbox" id="check5" onchange="validateChecklist()">
             <label class="form-check-label" for="check5">Optimal tire pressure</label>
         </div>
     </div>
 
     <div class="d-flex justify-content-between mt-4">
         <button class="btn btn-secondary" onclick="toggleCheckboxes(true)">Confirm All</button>
-        <a href="/technicians/run-test" class="btn btn-primary">Next</a>
+        <a href="/technicians/run-test" id="nextButton" class="btn btn-primary disabled">Next</a>
     </div>
 </div>
-
-<!-- Bootstrap Bundle with Popper -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
