@@ -23,10 +23,8 @@ public class BenchApiController {
     /*@GetMapping("/get-bench")
     @Transactional
     public ResponseEntity<Bench> getAvailableBench() {
-        System.out.println("CALEED");
         Bench bench = benchService.getAvailableBench();
         if (bench == null) {
-            System.out.println("damn");
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
         }
         return ResponseEntity.ok(bench);

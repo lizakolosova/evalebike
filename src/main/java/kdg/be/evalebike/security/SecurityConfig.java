@@ -63,7 +63,6 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        System.out.println("PasswordEncoder bean created: " + passwordEncoder);
         return passwordEncoder;
     }
 }
