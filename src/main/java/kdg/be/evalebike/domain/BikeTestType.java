@@ -23,9 +23,8 @@ public class BikeTestType {
     @Column(name = "test_name")
     private String testName;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bench_id", referencedColumnName = "id")
-    private Bench bench;
+    @OneToMany(mappedBy ="bikeTestType", fetch = FetchType.LAZY)
+    private List<TestTypeBench> testTypeBenches;
 
     @OneToMany(mappedBy ="bikeTestType", fetch = FetchType.LAZY)
     private List<TestTypeCriteria> testTypeCriteria;

@@ -18,7 +18,6 @@ INSERT INTO user_accounts (email, password) VALUES
                                                 ('customer11@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui');
 -- the password for every account is test
 
-
 -- Insert into super_admins (using user_id from user_accounts)
 INSERT INTO super_admins (id) VALUES
                                                       (1);
@@ -84,14 +83,20 @@ INSERT INTO bikes ( brand, description, motor_type, bench_id, customer_id) VALUE
 
 
 -- Insert into test_types
-INSERT INTO test_types ( test_name, bench_id) VALUES
-                                                     ( 'Brake Test', 1),
-                                                     ('Engine Test', 2);
+INSERT INTO test_types (test_name) VALUES
+                                                     ( 'Brake Test'),
+                                                     ('Engine Test');
+
+INSERT INTO test_type_benches(bench_id, test_type_id) VALUES
+                                                          (1,1),
+                                                          (2,2),
+                                                          (3,1);
+
 
 -- Insert into test_criterias
-INSERT INTO test_criterias ( criteria, result_type, units, test_type_id) VALUES
-                                                                                ( 'Brake Force', 'integer', 'N', 1),
-                                                                                ( 'Engine Power', 'integer', 'HP', 2);
+INSERT INTO test_criterias ( criteria, units) VALUES
+                                                                                ( 'Brake Force',  'N'),
+                                                                                ( 'Engine Power',  'HP');
 
 -- Insert into test_type_criterias
 INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES

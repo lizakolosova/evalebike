@@ -9,6 +9,16 @@ public class TestRequestDTO {
     private double enginePowerNominal;
     private double engineTorque;
 
+    private Long benchId;
+
+    public Long getBenchId() {
+        return benchId;
+    }
+
+    public void setBenchId(Long benchId) {
+        this.benchId = benchId;
+    }
+
     // Getters and setters
     public String getTestType() {
         return testType;
