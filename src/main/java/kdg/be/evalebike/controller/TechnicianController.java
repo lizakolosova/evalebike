@@ -1,7 +1,10 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.repository.TestResultRepository;
 import kdg.be.evalebike.service.AdminService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
@@ -10,6 +13,7 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
@@ -25,11 +29,15 @@ public class TechnicianController {
     private final CustomerService customerService;
     private final TechnicianService technicianService;
     private final AdminService adminService;
+    private final BikeTestExecutionRepository bikeTestExecutionRepository;
+    private final TestResultRepository bikeTestResultRepository;
 
-    public TechnicianController(CustomerService customerService, TechnicianService technicianService, AdminService adminService) {
+    public TechnicianController(CustomerService customerService, TechnicianService technicianService, AdminService adminService, BikeTestExecutionRepository bikeTestExecutionRepository, TestResultRepository bikeTestResultRepository) {
         this.customerService = customerService;
         this.technicianService = technicianService;
         this.adminService = adminService;
+        this.bikeTestExecutionRepository=bikeTestExecutionRepository;
+        this.bikeTestResultRepository=bikeTestResultRepository;
     }
 
     @GetMapping("/main-page")
@@ -145,5 +153,21 @@ public class TechnicianController {
         model.addAttribute("customers", filteredCustomers);
         return "technician/customer-search";
     }
+    @GetMapping("/techniciantestresult")
+    public String getTechnicianTestResultPage() {
+        return "/technician/technician-test-result";
+    }
 
+    @GetMapping("/history")
+    public String getTestHistoryPage(Model model) {
+        List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
+        model.addAttribute("testExecutions", testExecutions);
+        return "/technician/test-history";
+    }
+
+    @GetMapping("/completedtest/{id}")
+    public String showCompletedTest(@PathVariable Integer id, Model model) {
+        model.addAttribute("testId", id);
+        return "/technician/completedtest";
+    }
 }
