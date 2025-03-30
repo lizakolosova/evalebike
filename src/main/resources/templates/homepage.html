@@ -8,53 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
-    <style>
-        /* Header Styling */
-        .header {
-            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
-            url('/images/header-bg.jpg') center/cover no-repeat;
-            color: white;
-            text-align: center;
-            padding: 50px 20px;
-        }
-
-        /* Content Styling */
-        .content {
-            padding: 30px 15px;
-        }
-
-        /* Card Layout */
-        .content-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 20px;
-        }
-        .card {
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-        }
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-        }
-        .card-body {
-            flex-grow: 1;
-        }
-
-        /* Button Styling */
-        .btn-primary {
-            background-color: #222f43;
-            border: none;
-            transition: background-color 0.3s ease-in-out;
-        }
-        .btn-primary:hover {
-            background-color: #1a2432;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/homepage.css}">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>

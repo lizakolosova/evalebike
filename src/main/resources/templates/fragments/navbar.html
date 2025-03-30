@@ -105,8 +105,13 @@
                     <!--                    </a>-->
                 </th:block>
 
-                <!-- LOGOUT BUTTON -->
-                <a th:href="@{/logout}" class="list-group-item list-group-item-action logout-item">
+                <a th:href="@{/login}" class="list-group-item list-group-item-action login-item"
+                   th:if="${not #authorization.expression('isAuthenticated()')}">
+                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                </a>
+
+                <a th:href="@{/logout}" class="list-group-item list-group-item-action logout-item"
+                   th:if="${#authorization.expression('isAuthenticated()')}">
                     <i class="fas fa-sign-out-alt me-2"></i> Logout
                 </a>
             </div>
