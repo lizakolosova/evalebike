@@ -32,13 +32,6 @@ public class TechnicianController {
         this.adminService = adminService;
     }
 
-    @GetMapping("register")
-    public String registerTechnician(Model model) {
-        List<Admin> adminList = adminService.findAllAdmins();
-        model.addAttribute("adminList", adminList);
-        return "technician/register-technician";
-    }
-
     @GetMapping("/main-page")
     public String homePage() {
         return "technician/main-page";

@@ -38,10 +38,6 @@ public class AdminController {
         model.addAttribute("technicians", technicians);
         return "users-list";
     }
-    @GetMapping("/add-admin")
-    public String addAdminPage() {
-        return "admin/add-admin";
-    }
 
     @GetMapping("/add-location")
     public String showAddLocationForm(Model model, Principal principal) {

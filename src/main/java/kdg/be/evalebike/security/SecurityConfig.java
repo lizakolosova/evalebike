@@ -21,25 +21,20 @@ public class SecurityConfig {
         return security
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login", "/register").permitAll()
-//                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
-//                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
-//                        .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
-//                        .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
-//                        .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
+                        .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                        .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
+                        .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
+                        .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
+                        .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/api/**").permitAll()
+                        .requestMatchers("/admin-register").permitAll()
+                        .requestMatchers("/technician-register").permitAll()
+                        .requestMatchers("/customer-register").permitAll()
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
                                 antMatcher("/webjars/**")).permitAll()
-                        .anyRequest().permitAll())
-//                .exceptionHandling(
-//                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
-//                            if (request.getRequestURI().startsWith("/api")) {
-//                                response.setStatus(HttpStatus.FORBIDDEN.value());
-//                            } else {
-//                                response.sendRedirect("/login");
-//                            }
-//                        }))
+                        .anyRequest().authenticated())
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
                                 .loginPage("/login")
@@ -49,7 +44,7 @@ public class SecurityConfig {
                                     String redirectUrl = "/";
 
                                     if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
-                                        redirectUrl = "/admins"; // here also idk
+                                        redirectUrl = "/admins";
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
                                         redirectUrl = "/admins/dashboard";
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
