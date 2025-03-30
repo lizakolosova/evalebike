@@ -1,0 +1,28 @@
+/* Header row styling */
+.table thead {
+    background-color: #d9edf7; /* Light blue */
+    color: #000; /* Black text */
+}
+
+
+.table tbody {
+    background-color: #f9f9f9;
+}
+
+.btn-primary {
+    background-color: #007bff;
+}
+
+.btn-success {
+    background-color: #28a745;
+}
+
+.btn-info {
+    background-color: #17a2b8;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+}
+
+

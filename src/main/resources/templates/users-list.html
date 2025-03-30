@@ -14,12 +14,14 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="container mt-5">
-    <h1 style="color: black">Users List</h1>
+    <div class="text-center">
+        <h1 style="color: #007BFF">Users List</h1>
 
-    <div class="mb-3">
-        <a href="/admins/add-admin" class="btn btn-info">Create Admin</a>
-        <a href="/customers/register" class="btn btn-info">Create Customer</a>
-        <a href="/technicians/register" class="btn btn-info">Create Technician</a>
+        <div class="mb-3">
+            <a href="/admins/add-admin" class="btn btn-primary me-2"><i class="fas fa-user-plus me-1"></i>Create Admin</a>
+            <a href="/customers/register" class="btn btn-success me-2"><i class="fas fa-user-plus me-1"></i>Create Customer</a>
+            <a href="/technicians/register" class="btn btn-info"><i class="fas fa-user-plus me-1"></i>Create Technician</a>
+        </div>
     </div>
 
     <table class="table">
@@ -40,7 +42,7 @@
             <td th:text="${customer.phoneNumber}"></td>
             <td th:text="${customer.role}"></td>
             <td>
-                <button th:attr="onclick=|deleteCustomer(${customer.id})|" class="btn btn-danger">Delete</button>
+                <button th:attr="onclick=|deleteCustomer(${customer.id})|" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</button>
             </td>
         </tr>
 
@@ -50,7 +52,7 @@
             <td th:text="${admin.phoneNumber}"></td>
             <td th:text="${admin.role}"></td>
             <td>
-                <a th:href="@{/admins/delete(id=${admin.id})}" class="btn btn-danger">Delete</a>
+                <a th:href="@{/admins/delete(id=${admin.id})}" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</a>
             </td>
         </tr>
 
@@ -60,7 +62,7 @@
             <td th:text="${technician.phoneNumber}"></td>
             <td th:text="${technician.role}"></td>
             <td>
-                <button th:attr="onclick=|deleteCustomer(${technician.id})|" class="btn btn-danger">Delete</button>
+                <button th:attr="onclick=|deleteCustomer(${technician.id})|" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</button>
             </td>
         </tr>
         </tbody>
