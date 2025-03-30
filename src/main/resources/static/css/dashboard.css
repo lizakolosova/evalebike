@@ -24,7 +24,8 @@ body {
 .dashboard-container {
     padding-top: 2rem;
     min-height: calc(100vh - 70px);
-    background: linear-gradient(135deg, #e8f4ea, #CBDDB5);
+   /* background: linear-gradient(135deg, #e8f4ea, #CBDDB5); */
+    background-color: #f8fafc;
 }
 
 .dashboard-header {
