@@ -9,11 +9,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BikeRepository extends JpaRepository<Bike, Integer> {
 
     List<Bike> findByCustomer(Customer customer);
+    Optional<Bike> findByCustomerId(Integer customerId);
 
     @Modifying
     @Query("DELETE FROM Bike b WHERE b.customer.id = :customerId")

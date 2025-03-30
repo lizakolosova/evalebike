@@ -1,0 +1,138 @@
+.customer-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden; /* Ensures child elements like headers fit inside */
+}
+
+.customer-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.customer-card-header {
+    display: flex;
+    align-items: center;
+    background-color: #6CA4D4;
+    padding: 1rem;
+    border-radius: 12px 12px 0 0;
+    width: calc(100% + 3rem);
+    margin: -1.5rem -1.5rem 1rem -1.5rem;
+}
+
+.customer-card-header h3 {
+    color: black;
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+.customer-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+}
+
+.customer-icon i {
+    font-size: 1.3rem;
+    color: white;
+}
+
+.customer-content {
+    flex: 1;
+}
+
+.customer-content h3 {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem 0;
+}
+
+.customer-content p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 0 0 1rem 0;
+}
+
+.customer-content .btn-link {
+    color: var(--primary);
+    padding: 0;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.customer-content .btn-link:hover {
+    color: var(--primary-hover);
+}
+
+.account-header {
+    color: var(--primary);
+    font-weight: 600;
+    margin: 0;
+    text-align: center; /* Centers the text horizontally */
+    width: 100%; /* Ensures the header takes full width of its container */
+}
+
+
+.account-container {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.account-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.account-info, .account-form {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.account-info h2, .account-form h2 {
+    color: var(--primary);
+    margin-top: 0;
+    margin-bottom: 2rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 0.1rem;
+    color: black;
+}
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .customer-card {
+        padding: 1rem;
+    }
+
+    .customer-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+
+

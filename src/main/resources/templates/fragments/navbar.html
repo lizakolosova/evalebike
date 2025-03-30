@@ -96,16 +96,20 @@
                 </th:block>
 
                 <!-- CUSTOMER MENU -->
-                <th:block th:if="${#authorization.expression('hasAnyRole(''CUSTOMER'', ''TECHNICIAN'', ''ADMIN'', ''SUPERADMIN'')')}">
-                    <!--                    <a th:href="@{/customer/dashboard}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-user me-2"></i> My Dashboard-->
-                    <!--                    </a>-->
-                    <!--                    <a th:href="@{/customer/bikes}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-bicycle me-2"></i> My Bikes-->
-                    <!--                    </a>-->
-                    <!--                    <a th:href="@{/customer/support}" class="list-group-item list-group-item-action">-->
-                    <!--                        <i class="fas fa-headset me-2"></i> Support-->
-                    <!--                    </a>-->
+                <th:block th:if="${#authorization.expression('hasAnyRole(''CUSTOMER'')')}">
+                    <!-- Customer menu items (you can enable them as needed) -->
+                    <a th:href="@{/customers/main-page}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-house-user me-2"></i> Home
+                    </a>
+                    <a th:href="@{/customers/latest-test}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-list-check me-2"></i> Latest Test
+                    </a>
+                    <a th:href="@{/customers/history-test}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-clock-rotate-left me-2"></i> Test History
+                    </a>
+                    <a th:href="@{/customers/account}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-user-tie me-2"></i> Account Overview
+                    </a>
                 </th:block>
 
                 <!-- LOGOUT BUTTON -->
