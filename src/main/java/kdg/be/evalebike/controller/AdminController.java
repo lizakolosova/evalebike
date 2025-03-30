@@ -6,14 +6,10 @@ import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.service.AdminService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.security.Principal;
 import java.util.List;
@@ -42,10 +38,6 @@ public class AdminController {
         model.addAttribute("technicians", technicians);
         return "users-list";
     }
-    @GetMapping("/add-admin")
-    public String addAdminPage() {
-        return "admin/add-admin";
-    }
 
     @GetMapping("/add-location")
     public String showAddLocationForm(Model model, Principal principal) {
@@ -53,5 +45,4 @@ public class AdminController {
         model.addAttribute("adminId", admin.getId());
         return "/admin/add-location";
     }
-
 }

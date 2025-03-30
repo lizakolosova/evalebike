@@ -27,39 +27,35 @@ public class SecurityConfig {
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
                         .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/api/**").permitAll()
+                        .requestMatchers("/admin-register").permitAll()
+                        .requestMatchers("/technician-register").permitAll()
+                        .requestMatchers("/homepage").permitAll()
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
+                                antMatcher("/images/**"),
                                 antMatcher("/webjars/**")).permitAll()
                         .anyRequest().authenticated())
-//                .exceptionHandling(
-//                        exceptionHandling -> exceptionHandling.authenticationEntryPoint((request, response, authException) -> {
-//                            if (request.getRequestURI().startsWith("/api")) {
-//                                response.setStatus(HttpStatus.FORBIDDEN.value());
-//                            } else {
-//                                response.sendRedirect("/login");
-//                            }
-//                        }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
-                        .loginPage("/login")
-                        .permitAll()
-                        .successHandler((request, response, authentication) -> {
-                            var authorities = authentication.getAuthorities();
-                            String redirectUrl = "/";
+                                .loginPage("/login")
+                                .permitAll()
+                                .successHandler((request, response, authentication) -> {
+                                    var authorities = authentication.getAuthorities();
+                                    String redirectUrl = "/";
 
-                            if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
-                                redirectUrl = "/admins"; // here also idk
-                            } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
-                                redirectUrl = "/admins/dashboard";
-                            } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
-                                redirectUrl = "/technicians/main-page";
-                            } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
-                                redirectUrl = "/customers/main-page";
-                            }
+                                    if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
+                                        redirectUrl = "/admins"; // here also idk
+                                    } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+                                        redirectUrl = "/admins/dashboard";
+                                    } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
+                                        redirectUrl = "/technicians/main-page";
+                                    } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
+                                        redirectUrl = "/customers/main-page";
+                                    }
 
-                            response.sendRedirect(redirectUrl);
-                        })
+                                    response.sendRedirect(redirectUrl);
+                                })
                 )
                 .build();
     }

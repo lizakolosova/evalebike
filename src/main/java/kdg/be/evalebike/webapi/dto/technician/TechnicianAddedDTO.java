@@ -22,13 +22,14 @@ public record TechnicianAddedDTO(
         @Email(message = "Invalid email format")
         String email,
 
-        @NotBlank(message = "Phone number is required")
-        @Pattern(regexp = "^\\+?[0-9]{7,15}$", message = "Invalid phone number format")
-        String phoneNumber,
 
         @NotBlank(message = "Password is required")
         @Size(min = 8, message = "Password must be at least 8 characters long")
         String password,
+
+        @NotBlank(message = "Phone number is required")
+        @Pattern(regexp = "^\\+?[0-9]{7,15}$", message = "Invalid phone number format")
+        String phoneNumber,
 
         LocalDate createdDate,  // No validation as this is set automatically
 

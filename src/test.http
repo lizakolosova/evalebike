@@ -1,6 +1,6 @@
 #disable exception handling first in security config
 
-POST http://localhost:8080/api/admins
+POST http://localhost:8080/api/technician
 Accept: application/json
 Content-Type: application/json
 
@@ -9,7 +9,8 @@ Content-Type: application/json
   "surname": "Doe",
   "email": "john.doe@example.com",
   "password": "SecurePassword1!",
-  "phoneNumber": "+1234567890"
+  "phoneNumber": "+1234567890",
+  "adminId": 3
 }
 
 ###
@@ -70,3 +71,17 @@ X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
 ###
 
 DELETE http://localhost:8080/api/customers/7
+
+###
+
+POST http://localhost:8080/api/admins
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "password": "SecurePassword1!",
+  "phoneNumber": "+1234567890"
+}

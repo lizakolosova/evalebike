@@ -22,9 +22,8 @@ public class TechnicianApiController {
         this.technicianMapper = technicianMapper;
     }
 
-
     @PostMapping()
-    public ResponseEntity<TechnicianResponseDTO> technicianSignUp(@Valid @RequestBody TechnicianAddedDTO technicianDTO) {
+    public ResponseEntity<TechnicianResponseDTO> technicianRegister(@Valid @RequestBody TechnicianAddedDTO technicianDTO) {
         Technician technician = technicianMapper.toEntity(technicianDTO); // Convert DTO to Entity
         Technician savedTechnician = technicianService.addTechnician(technician); // Save Technician
         TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO

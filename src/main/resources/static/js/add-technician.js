@@ -2,12 +2,13 @@ document.getElementById('register-technician-form').addEventListener('submit', a
     e.preventDefault();
 
     // Collect form data into an object
-    var technicianData = {
+    const technicianData = {
         name: document.getElementById("name").value,
         surname: document.getElementById("surname").value,
         email: document.getElementById("email").value,
         phoneNumber: document.getElementById("phone").value,
-        password: document.getElementById("password").value
+        password: document.getElementById("password").value,
+        adminId: document.getElementById("adminID").value // Pass adminID
     };
 
     console.log("Sending data:", technicianData);
