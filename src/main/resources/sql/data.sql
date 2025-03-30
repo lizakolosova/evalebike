@@ -107,6 +107,10 @@ INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES
 -- Insert into test_executions first to ensure ID 5 exists
 INSERT INTO test_executions (id, test_type_id) VALUES (5, 1);
 
+INSERT INTO test_executions (id, test_type_id) VALUES (3, 2); --for ccustomer becaus e i'm way
+
+
+
 -- Now insert into test_results with the existing test_execution_id
 INSERT INTO test_results (value, test_criteria_id, test_execution_id) VALUES
                                                                           ('1500', 1, 5),
@@ -161,6 +165,30 @@ INSERT INTO test_type_criterias (test_type_id, test_criteria_id) VALUES
                                                                      (1, (SELECT id FROM test_criterias WHERE criteria = 'loadPower')),
                                                                      (1, (SELECT id FROM test_criterias WHERE criteria = 'statusPlug'));
 
+
+
+-- Insert into test_results with random values for test_execution_id = 3
+INSERT INTO test_results (value, test_criteria_id, test_execution_id) VALUES
+                                                                          ('2023-03-31T12:34:56', (SELECT id FROM test_criterias WHERE criteria = 'timestamp'), 3),  -- Timestamp
+                                                                          ('50.5', (SELECT id FROM test_criterias WHERE criteria = 'batteryVoltage'), 3),  -- batteryVoltage (V)
+                                                                          ('10.3', (SELECT id FROM test_criterias WHERE criteria = 'batteryCurrent'), 3),  -- batteryCurrent (A)
+                                                                          ('20.5', (SELECT id FROM test_criterias WHERE criteria = 'batteryCapacity'), 3),  -- batteryCapacity (Ah)
+                                                                          ('30.2', (SELECT id FROM test_criterias WHERE criteria = 'batteryTemperatureCelsius'), 3),  -- batteryTemperatureCelsius (°C)
+                                                                          ('Charging', (SELECT id FROM test_criterias WHERE criteria = 'chargeStatus'), 3),  -- chargeStatus
+                                                                          ('Level 2', (SELECT id FROM test_criterias WHERE criteria = 'assistanceLevel'), 3),  -- assistanceLevel
+                                                                          ('5.4', (SELECT id FROM test_criterias WHERE criteria = 'torqueCrankNm'), 3),  -- torqueCrankNm (Nm)
+                                                                          ('35.7', (SELECT id FROM test_criterias WHERE criteria = 'bikeWheelSpeedKmh'), 3),  -- bikeWheelSpeedKmh (km/h)
+                                                                          ('85', (SELECT id FROM test_criterias WHERE criteria = 'cadanceRpm'), 3),  -- cadanceRpm (rpm)
+                                                                          ('1500', (SELECT id FROM test_criterias WHERE criteria = 'engineRpm'), 3),  -- engineRpm (rpm)
+                                                                          ('2500', (SELECT id FROM test_criterias WHERE criteria = 'enginePowerWatt'), 3),  -- enginePowerWatt (W)
+                                                                          ('2200', (SELECT id FROM test_criterias WHERE criteria = 'wheelPowerWatt'), 3),  -- wheelPowerWatt (W)
+                                                                          ('8.2', (SELECT id FROM test_criterias WHERE criteria = 'rollTorque'), 3),  -- rollTorque (Nm)
+                                                                          ('100', (SELECT id FROM test_criterias WHERE criteria = 'loadcellN'), 3),  -- loadcellN (N)
+                                                                          ('60', (SELECT id FROM test_criterias WHERE criteria = 'rolHz'), 3),  -- rolHz (Hz)
+                                                                          ('5.5', (SELECT id FROM test_criterias WHERE criteria = 'horizontalInclination'), 3),  -- horizontalInclination (°)
+                                                                          ('3.2', (SELECT id FROM test_criterias WHERE criteria = 'verticalInclination'), 3),  -- verticalInclination (°)
+                                                                          ('2200', (SELECT id FROM test_criterias WHERE criteria = 'loadPower'), 3),  -- loadPower (W)
+                                                                          ('Plugged In', (SELECT id FROM test_criterias WHERE criteria = 'statusPlug'), 3);  -- statusPlug
 
 
 -- Insert additional error logs
