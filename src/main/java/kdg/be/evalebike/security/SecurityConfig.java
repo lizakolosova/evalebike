@@ -26,6 +26,7 @@ public class SecurityConfig {
                         .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")
 //                        .requestMatchers("/customers/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
+                        .requestMatchers("/api/**").permitAll()
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
@@ -41,24 +42,24 @@ public class SecurityConfig {
 //                        }))
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
-                        .loginPage("/login")
-                        .permitAll()
-                        .successHandler((request, response, authentication) -> {
-                            var authorities = authentication.getAuthorities();
-                            String redirectUrl = "/";
+                                .loginPage("/login")
+                                .permitAll()
+                                .successHandler((request, response, authentication) -> {
+                                    var authorities = authentication.getAuthorities();
+                                    String redirectUrl = "/";
 
-                            if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
-                                redirectUrl = "/admins"; // here also idk
-                            } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
-                                redirectUrl = "/admins/dashboard";
-                            } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
-                                redirectUrl = "/technicians/main-page";
-                            } //else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
+                                    if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
+                                        redirectUrl = "/admins"; // here also idk
+                                    } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+                                        redirectUrl = "/admins/dashboard";
+                                    } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
+                                        redirectUrl = "/technicians/main-page";
+                                    } //else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
 //                                redirectUrl = "/admins"; //like this for now because idk what I should put there
 //                            }
 
-                            response.sendRedirect(redirectUrl);
-                        })
+                                    response.sendRedirect(redirectUrl);
+                                })
                 )
                 .build();
     }

@@ -5,6 +5,8 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -59,24 +61,36 @@ public class TestApiController {
 
     // GET method to retrieve and process the CSV data
     @GetMapping("/test-report")
-    public ResponseEntity<String> getTestReport() {
-        // Fetch test data and test ID
+    public ResponseEntity<Map<String, Object>> getTestReport() {
         TestRequestDTO testRequest = testData.get();
         String id = testId.get();
         if (testRequest == null || id == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Test data or Test ID not found.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap("error", "Test data or Test ID not found."));
         }
-        // Simulate fetching CSV data (You may need to fetch the actual CSV data here)
-        String csvData = "timestamp,batteryVoltage,batteryCurrent,batteryCapacity,batteryTemperatureCelsius,chargeStatus,assistanceLevel,torqueCrankNm,bikeWheelSpeedKmh,cadanceRpm,engineRpm,enginePowerWatt,wheelPowerWatt,rollTorque,loadcellN,rolHz,horizontalInclination,verticalInclination,loadPower,statusPlug\n2025-03-17T11:21:30.629,21.0,19,26.734013,52.0,0,4,1.2376194,22.106365,59,1061,200.0,100.0,50.0,62.5,3304.2073,50.51836,-8.889267,57,false";
-        // Combine the test data and CSV data
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Api-Key", X_KEY);
+        String currentTestId = testId.get();
+        String url = API_URL + "/" + currentTestId + "/report";
+
+        HttpEntity<Void> request = new HttpEntity<>(headers);
+        ResponseEntity<String> responses = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
+
+        String csvData = responses.getBody();
+
         String response = String.format(
-                "Test Data:\nTest Type: %s\nBattery Capacity: %.2f\nMax Support: %.2f\nEngine Power Max: %.2f\nEngine Power Nominal: %.2f\nEngine Torque: %.2f\n\nCSV Data:\n%s",
+                "Test Data:\nTest Type: %s\nBattery Capacity: %.2f\nMax Support: %.2f\nEngine Power Max: %.2f\nEngine Power Nominal: %.2f\nEngine Torque: %.2f\n",
                 testRequest.getTestType(), testRequest.getBatteryCapacity(), testRequest.getMaxSupport(),
-                testRequest.getEnginePowerMax(), testRequest.getEnginePowerNominal(), testRequest.getEngineTorque(),
-                csvData
+                testRequest.getEnginePowerMax(), testRequest.getEnginePowerNominal(), testRequest.getEngineTorque()
         );
-        return ResponseEntity.ok(response);
+
+        Map<String, Object> responseData = new HashMap<>();
+        responseData.put("testReport", response);
+        responseData.put("csvData", csvData);
+
+        return ResponseEntity.ok(responseData);
     }
+
 
     @GetMapping("/get-test-id")
     public ResponseEntity<String> getTestId() {
@@ -108,7 +122,7 @@ public class TestApiController {
                     responseBody.get("state").toString()
                             .equalsIgnoreCase("completed");
 
-            return ResponseEntity.ok(Map.of("completed", isCompleted));
+            return ResponseEntity.ok(Map.of("completed", isCompleted, "benchId",testData.get().getBenchId()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to connect to GMOD: " + e.getMessage()));
         }

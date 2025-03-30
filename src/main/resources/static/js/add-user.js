@@ -1,7 +1,9 @@
 function showBikeDetails() {
     document.getElementById('customerDetails').style.display = 'none';
+    document.getElementById('summaryDetails').style.display = 'none';
     document.getElementById('bikeDetails').style.display = 'block';
 }
+
 
 function showCustomerDetails() {
     document.getElementById('bikeDetails').style.display = 'none';
