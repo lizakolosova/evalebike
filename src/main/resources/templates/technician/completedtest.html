@@ -7,6 +7,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Include Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -33,18 +35,47 @@
 
     <!-- Test Result Section -->
     <div id="resultSection" style="display: none;">
-        <h2 class="mb-3"><i class="fas fa-file-csv me-2"></i>Test Result Data</h2>
-        <div class="table-responsive">
+        <h2 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Test Result Data</h2>
+
+        <!-- Dropdown to Select a Criterion -->
+        <div class="mb-3">
+            <label for="criteriaDropdown" class="form-label"><i class="fas fa-filter me-2"></i>Select Test Criterion:</label>
+            <select id="criteriaDropdown" class="form-select">
+                <option value="">-- Select Criterion --</option>
+            </select>
+        </div>
+
+        <!-- Dropdown to Select Chart Type -->
+        <div class="mb-3">
+            <label for="chartTypeDropdown" class="form-label"><i class="fas fa-chart-pie me-2"></i>Select Chart Type:</label>
+            <select id="chartTypeDropdown" class="form-select">
+                <option value="line">Line Chart</option>
+                <option value="bar">Bar Chart (Histogram)</option>
+            </select>
+        </div>
+
+        <!-- Toggle Button -->
+        <div class="mb-3 text-center">
+            <button id="toggleViewButton" class="btn btn-primary">
+                <i class="fas fa-eye me-2"></i> Show Table
+            </button>
+        </div>
+
+        <!-- Canvas for Chart -->
+        <div id="graphSection" class="table-responsive">
+            <canvas id="resultChart"></canvas>
+        </div>
+
+        <!-- Table for Data -->
+        <div id="tableSection" style="display: none;">
             <table class="table table-striped">
                 <thead>
                 <tr>
-                    <th>Column</th>
+                    <th>Criterion</th>
                     <th>Value</th>
                 </tr>
                 </thead>
-                <tbody id="resultTableBody">
-                <!-- Dynamically populated rows will go here -->
-                </tbody>
+                <tbody id="tableBody"></tbody>
             </table>
         </div>
     </div>
@@ -58,15 +89,14 @@
 </div>
 
 <script>
-    // Get the testId from the URL dynamically
     document.addEventListener('DOMContentLoaded', function() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const testId = window.location.pathname.split('/').pop();  // Extract the testId from the URL
-
+        const testId = window.location.pathname.split('/').pop();  // Extract testId from URL
         fetchTestResult(testId);
+
+        // Add event listener to toggle button
+        document.getElementById('toggleViewButton').addEventListener('click', toggleView);
     });
 
-    // Fetch the test result from the API
     function fetchTestResult(testId) {
         document.getElementById('loadingSpinner').style.display = 'block';
         document.getElementById('resultSection').style.display = 'none';
@@ -76,15 +106,13 @@
             .then(response => response.json())
             .then(data => {
                 if (data.error) {
-                    // Handle the error if no results are found
                     document.getElementById('loadingSpinner').style.display = 'none';
                     document.getElementById('errorMessage').style.display = 'block';
                     document.getElementById('errorText').textContent = data.error;
                 } else {
-                    // Populate the result data
                     document.getElementById('loadingSpinner').style.display = 'none';
                     document.getElementById('resultSection').style.display = 'block';
-                    populateResultTable(data.resultData);
+                    populateResultGraphAndTable(data.resultData);
                 }
             })
             .catch(error => {
@@ -95,24 +123,122 @@
             });
     }
 
-    // Populate the table with test result data
-    function populateResultTable(resultData) {
-        const tableBody = document.getElementById('resultTableBody');
-        tableBody.innerHTML = '';  // Clear previous rows
+    function populateResultGraphAndTable(resultData) {
+        const dropdown = document.getElementById('criteriaDropdown');
+        dropdown.innerHTML = '<option value="">-- Select Criterion --</option>';
 
+        const uniqueCriteriaForDropdown = {};
+        const allResults = [];
         resultData.forEach(result => {
+            allResults.push(result);
+
+            if (!uniqueCriteriaForDropdown[result.column]) {
+                const option = document.createElement('option');
+                option.value = result.column;
+                option.textContent = result.column;
+                dropdown.appendChild(option);
+                uniqueCriteriaForDropdown[result.column] = true;
+            }
+        });
+
+        // Initialize chart
+        const ctx = document.getElementById('resultChart').getContext('2d');
+        let chart = createChart(ctx, 'line', allResults);
+
+        // Handle dropdown selection to filter the graph and table
+        dropdown.addEventListener('change', function() {
+            const selectedCriterion = dropdown.value;
+            if (selectedCriterion) {
+                const filteredResults = allResults.filter(result => result.column === selectedCriterion);
+
+                // Update chart with filtered data
+                chart.data.labels = filteredResults.map(result => result.column);
+                chart.data.datasets[0].data = filteredResults.map(result => result.value);
+                chart.update();
+
+                // Update table with filtered data
+                updateTable(filteredResults);
+            } else {
+                // If no criterion is selected, show all results in both chart and table
+                chart.data.labels = allResults.map(result => result.column);
+                chart.data.datasets[0].data = allResults.map(result => result.value);
+                chart.update();
+
+                // Show all results in the table
+                updateTable(allResults);
+            }
+        });
+
+        // Handle chart type selection
+        const chartTypeDropdown = document.getElementById('chartTypeDropdown');
+        chartTypeDropdown.addEventListener('change', function() {
+            const selectedChartType = chartTypeDropdown.value;
+            chart.destroy();
+            chart = createChart(ctx, selectedChartType, allResults);
+        });
+
+        // Populate the table with the same data
+        updateTable(allResults);
+    }
+
+    // Function to update the table content
+    function updateTable(data) {
+        const tableBody = document.getElementById('tableBody');
+        tableBody.innerHTML = '';
+        data.forEach(result => {
             const row = document.createElement('tr');
             const columnCell = document.createElement('td');
-            const valueCell = document.createElement('td');
-
             columnCell.textContent = result.column;
+            const valueCell = document.createElement('td');
             valueCell.textContent = result.value;
-
             row.appendChild(columnCell);
             row.appendChild(valueCell);
-
             tableBody.appendChild(row);
         });
+    }
+
+    // Function to create the chart
+    function createChart(ctx, chartType, resultData) {
+        return new Chart(ctx, {
+            type: chartType, // dynamically set the chart type {maybe use scatterplot, generate a bunch of values (0 -> ?) and use that as X values(acting as timestamp) & Y the criteria value}
+            data: {
+                labels: resultData.map(result => result.column), // X-axis labels (Criteria)
+                datasets: [{
+                    label: 'Test Values',
+                    data: resultData.map(result => result.value), // Y-axis values (Values for each criterion)
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)', // Bar color
+                    borderColor: 'rgba(54, 162, 235, 1)', // Bar border color, yes you can change the color here liza...
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    },
+                    x: {
+                        display: false // Hide x-axis labels
+                    }
+                }
+            }
+        });
+    }
+
+    function toggleView() {
+        const graphSection = document.getElementById('graphSection');
+        const tableSection = document.getElementById('tableSection');
+        const isTableVisible = tableSection.style.display !== 'none';
+
+        if (isTableVisible) {
+            graphSection.style.display = 'block';
+            tableSection.style.display = 'none';
+            document.getElementById('toggleViewButton').textContent = 'Show Table';
+        } else {
+            graphSection.style.display = 'none';
+            tableSection.style.display = 'block';
+            document.getElementById('toggleViewButton').textContent = 'Show Graph';
+        }
     }
 </script>
 
