@@ -17,4 +17,8 @@ public class CustomerController {
         return "register-customer";
     }
 
+    @GetMapping("/homepage")
+    public String showHomePage() {
+        return "homepage";
+    }
 }

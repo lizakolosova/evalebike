@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -50,6 +51,36 @@ public class TechnicianServiceImpl implements TechnicianService {
             throw e; // Re-throw the exception after logging it
         }
     }
+
+//    @Override
+//    public Technician addTechnician(String name, String surname, String email, String phoneNumber, String password, Integer adminId) {
+//        logger.info("add Technician");
+//        try {
+//            if ( email == null || email.isEmpty()) {
+//                logger.info("technician email is empty");
+//                throw new RuntimeException("Email is empty");
+//            }
+//
+//            Admin admin = adminRepository.findById(adminId)
+//                    .orElseThrow(() -> new RuntimeException("Admin not found"));
+//
+//            final Technician technician = new Technician();
+//
+//            technician.setName(name);
+//            technician.setSurname(surname);
+//            technician.setEmail(email);
+//            technician.setPhoneNumber(phoneNumber);
+//            technician.setPassword(passwordEncoder.encode(password));
+//            technician.setCreatedDate(LocalDate.now());
+//            log.info("Admin added: {}", admin.getEmail());
+//
+//            return technicianRepository.save(technician);
+//
+//        } catch (RuntimeException e) {
+//            logger.error("add Technician failed", e);
+//            throw e;
+//        }
+//    }
 
 
     @Override
