@@ -1,56 +1,72 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-  <title>KdG Research - Electric Bike Bench Check</title>
-  <!-- Bootstrap CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" th:href="@{/css/navbar.css}">
-  <link rel="stylesheet" th:href="@{/css/footer.css}">
-  <style>
-    .header {
-      background-color: #333;
-      color: #fff;
-      padding: 20px 0;
-      text-align: center;
-    }
-    .content {
-      padding: 30px 15px;
-    }
-    .content-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 20px;
-    }
-    .card {
-      margin-top: 20px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      min-height: 300px;
-      width: 100%;
-    }
-    .card-body {
-      flex-grow: 1;
-    }
-    .login-signup-buttons {
-      text-align: center;
-      margin: 20px 0;
-    }
-    .login-signup-buttons .btn {
-      margin: 0 10px;
-    }
-  </style>
+    <title>KdG Research - Electric Bike Bench Check</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <style>
+        .header {
+            background-color: rgba(51, 51, 51, 0.7); /* Transparent background */
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            width: 100%;
+        }
+        .content {
+            padding: 30px 15px;
+        }
+        .content-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        .card {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 300px;
+            width: 100%;
+        }
+        .card-body {
+            flex-grow: 1;
+        }
+        .login-signup-buttons {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .login-signup-buttons .btn {
+            margin: 0 10px;
+        }
+        .image-container {
+            position: relative;
+        }
+        .image-container img {
+            width: 100%;
+            height: auto;
+            filter: blur(8px); /* Apply blur effect to the image */
+            z-index: 1; /* Ensure the image stays behind the text */
+            position: absolute;
+        }
+    </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="header">
-  <h1>Electric Bike Bench Test</h1>
-  <p>Reliable testing and research for the future of electric bikes</p>
+    <h1>Electric Bike Bench Test</h1>
+    <p>Reliable testing and research for the future of electric bikes</p>
 </div>
 
 <!--&lt;!&ndash; Login and Sign Up Buttons &ndash;&gt;-->
@@ -60,117 +76,117 @@
 <!--</div>-->
 
 <div class="content container">
-  <div class="content-row">
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 1">
-        <div class="card-body">
-          <h5 class="card-title">Test 1: Battery Efficiency</h5>
-          <p class="card-text">Explore how the battery performs under various conditions.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+    <div class="content-row">
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 1">
+                <div class="card-body">
+                    <h5 class="card-title">Test 1: Battery Efficiency</h5>
+                    <p class="card-text">Explore how the battery performs under various conditions.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 2">
-        <div class="card-body">
-          <h5 class="card-title">Test 2: Motor Performance</h5>
-          <p class="card-text">Testing the motor under different power loads and speeds.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 2">
+                <div class="card-body">
+                    <h5 class="card-title">Test 2: Motor Performance</h5>
+                    <p class="card-text">Testing the motor under different power loads and speeds.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 3">
-        <div class="card-body">
-          <h5 class="card-title">Test 3: Durability</h5>
-          <p class="card-text">Analyzing the long-term durability of electric bike components.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 3">
+                <div class="card-body">
+                    <h5 class="card-title">Test 3: Durability</h5>
+                    <p class="card-text">Analyzing the long-term durability of electric bike components.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 4">
-        <div class="card-body">
-          <h5 class="card-title">Test 4: Speed and Range</h5>
-          <p class="card-text">Measuring the maximum speed and range on a single charge.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 4">
+                <div class="card-body">
+                    <h5 class="card-title">Test 4: Speed and Range</h5>
+                    <p class="card-text">Measuring the maximum speed and range on a single charge.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 5">
-        <div class="card-body">
-          <h5 class="card-title">Test 5: Charging Time</h5>
-          <p class="card-text">Assessing how long it takes to fully charge the battery.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 5">
+                <div class="card-body">
+                    <h5 class="card-title">Test 5: Charging Time</h5>
+                    <p class="card-text">Assessing how long it takes to fully charge the battery.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 6">
-        <div class="card-body">
-          <h5 class="card-title">Test 6: Weight and Handling</h5>
-          <p class="card-text">Evaluating the bike’s weight distribution and overall handling.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 6">
+                <div class="card-body">
+                    <h5 class="card-title">Test 6: Weight and Handling</h5>
+                    <p class="card-text">Evaluating the bike’s weight distribution and overall handling.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 7">
-        <div class="card-body">
-          <h5 class="card-title">Test 7: Brake Performance</h5>
-          <p class="card-text">Testing the bike's braking system under different conditions.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 7">
+                <div class="card-body">
+                    <h5 class="card-title">Test 7: Brake Performance</h5>
+                    <p class="card-text">Testing the bike's braking system under different conditions.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 8">
-        <div class="card-body">
-          <h5 class="card-title">Test 8: Stability at High Speeds</h5>
-          <p class="card-text">Measuring the bike’s stability at high speeds during real-world riding scenarios.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 8">
+                <div class="card-body">
+                    <h5 class="card-title">Test 8: Stability at High Speeds</h5>
+                    <p class="card-text">Measuring the bike’s stability at high speeds during real-world riding scenarios.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 9">
-        <div class="card-body">
-          <h5 class="card-title">Test 9: Noise Level</h5>
-          <p class="card-text">Assessing the noise produced by the motor and components during operation.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 9">
+                <div class="card-body">
+                    <h5 class="card-title">Test 9: Noise Level</h5>
+                    <p class="card-text">Assessing the noise produced by the motor and components during operation.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="col-lg-4">
-      <div class="card">
-        <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 10">
-        <div class="card-body">
-          <h5 class="card-title">Test 10: Temperature Control</h5>
-          <p class="card-text">Testing the bike’s ability to maintain optimal temperature in different climates.</p>
-          <a href="#" class="btn btn-primary">Read More</a>
+        <div class="col-lg-4">
+            <div class="card">
+                <img src="https://via.placeholder.com/350x200" class="card-img-top" alt="Bench Test 10">
+                <div class="card-body">
+                    <h5 class="card-title">Test 10: Temperature Control</h5>
+                    <p class="card-text">Testing the bike’s ability to maintain optimal temperature in different climates.</p>
+                    <a href="#" class="btn btn-primary">Read More</a>
+                </div>
+            </div>
         </div>
-      </div>
     </div>
-  </div>
 </div>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
