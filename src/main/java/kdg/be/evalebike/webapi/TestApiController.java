@@ -6,6 +6,7 @@ import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.repository.TestResultRepository;
 import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
+@Slf4j
 @RestController
 @RequestMapping("/api")
 public class TestApiController {
@@ -150,7 +152,7 @@ public class TestApiController {
                 try {
                     resultValues.put(criteriaNames[j], Double.parseDouble(values[j]));
                 } catch (NumberFormatException e) {
-                    System.out.println("Invalid value for " + criteriaNames[j] + ": " + values[j]);
+                    log.error("Invalid value for " + criteriaNames[j] + ": " + values[j]);
                 }
             }
 
@@ -166,10 +168,6 @@ public class TestApiController {
         Map<String, Object> responseData = new HashMap<>();
         responseData.put("testReport", response);
         responseData.put("csvData", csvData);
-
-        System.out.println("THEM RESPONSE: " + csvData);
-        System.out.println("\n\n\nthe gmod: " + response);
-
         return ResponseEntity.ok(responseData);
     }
 
