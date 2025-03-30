@@ -27,10 +27,6 @@ public class LoginController {
         model.addAttribute("adminList", adminList);
         return "technician/register-technician";
     }
-    @GetMapping("/customer-register")
-    public String showRegisterPage() {
-        return "register-customer";
-    }
 
     @GetMapping("/admin-register")
     public String registerAdminPage() {

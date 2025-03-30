@@ -29,10 +29,11 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").permitAll()
                         .requestMatchers("/admin-register").permitAll()
                         .requestMatchers("/technician-register").permitAll()
-                        .requestMatchers("/customer-register").permitAll()
+                        .requestMatchers("/homepage").permitAll()
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),
+                                antMatcher("/images/**"),
                                 antMatcher("/webjars/**")).permitAll()
                         .anyRequest().authenticated())
                 .csrf(AbstractHttpConfigurer::disable)

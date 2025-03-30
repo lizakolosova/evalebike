@@ -12,4 +12,9 @@ public class CustomerController {
         return "/technician/add-user-details";
     }
 
+    @GetMapping("/register")
+    public String showRegisterPage() {
+        return "register-customer";
+    }
+
 }
