@@ -1,13 +1,17 @@
 package kdg.be.evalebike.webapi;
 
+import kdg.be.evalebike.domain.BikeTestExecution;
+import kdg.be.evalebike.domain.BikeTestResult;
+import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.repository.TestResultRepository;
+import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import org.springframework.http.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 @RestController
@@ -21,6 +25,17 @@ public class TestApiController {
     private final AtomicReference<String> testId = new AtomicReference<>(); // Global variable for storing test ID
     //I'm not sure about the mappings here too
     private final AtomicReference<TestRequestDTO> testData = new AtomicReference<>(); // Store test data
+
+    private final TestExecutionService testExecutionService;
+    private final TestResultRepository testResultRepository;
+
+    private final BikeTestExecutionRepository bikeTestExecutionRepository;
+
+    public TestApiController(TestExecutionService testExecutionService, TestResultRepository testResultRepository, BikeTestExecutionRepository bikeTestExecutionRepository){
+        this.testExecutionService=testExecutionService;
+        this.testResultRepository=testResultRepository;
+        this.bikeTestExecutionRepository=bikeTestExecutionRepository;
+    }
 
     // POST method to handle the form submission
     @PostMapping("/send-done")
@@ -59,6 +74,42 @@ public class TestApiController {
         }
     }
 
+    @Transactional
+    @GetMapping("/techniciantestresult/{id}")
+    public Map<String, Object> getTechnicianTestResult(@PathVariable Integer id) {
+        Map<String, Object> response = new HashMap<>();
+
+        BikeTestExecution testExecution = bikeTestExecutionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Test execution not found"));
+
+        List<BikeTestResult> testResults = testResultRepository.findByBikeTestExecution(testExecution);
+
+        if (testResults.isEmpty()) {
+            response.put("error", "No results found for test execution ID " + id);
+        } else {
+            // Create a test report string
+            String testReport = String.format(
+                    "Test Type: %s\nExecution ID: %d\n",
+                    testExecution.getTestType().getTestName(),
+                    testExecution.getId()
+            );
+
+            // Prepare the results in a list of maps (columns and values)
+            List<Map<String, String>> resultData = new ArrayList<>();
+            for (BikeTestResult result : testResults) {
+                Map<String, String> resultMap = new HashMap<>();
+                resultMap.put("column", result.getBikeTestCriteria().getCriteria());
+                resultMap.put("value", String.valueOf(result.getValue()));
+                resultData.add(resultMap);
+            }
+
+            response.put("testReport", testReport);
+            response.put("resultData", resultData);  // Send the structured data
+        }
+
+        return response;
+    }
+
     // GET method to retrieve and process the CSV data
     @GetMapping("/test-report")
     public ResponseEntity<Map<String, Object>> getTestReport() {
@@ -70,13 +121,41 @@ public class TestApiController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("X-Api-Key", X_KEY);
-        String currentTestId = testId.get();
-        String url = API_URL + "/" + currentTestId + "/report";
+        String url = API_URL + "/" + id + "/report";
 
         HttpEntity<Void> request = new HttpEntity<>(headers);
         ResponseEntity<String> responses = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
 
         String csvData = responses.getBody();
+        if (csvData == null || csvData.isBlank()) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(Collections.singletonMap("error", "No CSV data received."));
+        }
+
+        // Extract column names from first row (criteria)
+        String[] lines = csvData.split("\n");
+        if (lines.length < 2) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap("error", "Invalid CSV format."));
+        }
+        String[] criteriaNames = lines[0].split(",");
+
+        // Save test execution
+        BikeTestExecution execution = testExecutionService.saveTestExecution(testRequest);
+
+        // Process data rows
+        for (int i = 1; i < lines.length; i++) {
+            String[] values = lines[i].split(",");
+
+            Map<String, Double> resultValues = new HashMap<>();
+            for (int j = 1; j < criteriaNames.length; j++) { // Start from index 1 to skip timestamp
+                try {
+                    resultValues.put(criteriaNames[j], Double.parseDouble(values[j]));
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid value for " + criteriaNames[j] + ": " + values[j]);
+                }
+            }
+
+            testExecutionService.saveTestResults(execution, resultValues);
+        }
 
         String response = String.format(
                 "Test Data:\nTest Type: %s\nBattery Capacity: %.2f\nMax Support: %.2f\nEngine Power Max: %.2f\nEngine Power Nominal: %.2f\nEngine Torque: %.2f\n",
@@ -88,8 +167,12 @@ public class TestApiController {
         responseData.put("testReport", response);
         responseData.put("csvData", csvData);
 
+        System.out.println("THEM RESPONSE: " + csvData);
+        System.out.println("\n\n\nthe gmod: " + response);
+
         return ResponseEntity.ok(responseData);
     }
+
 
 
     @GetMapping("/get-test-id")
