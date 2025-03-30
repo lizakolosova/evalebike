@@ -18,3 +18,37 @@ body {
 .card-text {
     color: #007bff;
 }
+
+.bg-primary { background-color: #3b82f6; }
+
+.dashboard-container {
+    padding-top: 2rem;
+    min-height: calc(100vh - 70px);
+    background: linear-gradient(135deg, #e8f4ea, #CBDDB5);
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+    color: var(--primary);
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+
+
+
+

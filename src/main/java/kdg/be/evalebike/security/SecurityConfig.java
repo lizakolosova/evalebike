@@ -45,14 +45,14 @@ public class SecurityConfig {
                                     String redirectUrl = "/";
 
                                     if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
-                                        redirectUrl = "/admins";
+                                        redirectUrl = "/admins"; // here also idk
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
                                         redirectUrl = "/admins/dashboard";
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
                                         redirectUrl = "/technicians/main-page";
-                                    } //else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
-//                                redirectUrl = "/admins"; //like this for now because idk what I should put there
-//                            }
+                                    } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_CUSTOMER"))) {
+                                        redirectUrl = "/customers/main-page";
+                                    }
 
                                     response.sendRedirect(redirectUrl);
                                 })
