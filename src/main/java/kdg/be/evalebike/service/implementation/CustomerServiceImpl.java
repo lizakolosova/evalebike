@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeRepository;
@@ -15,6 +16,7 @@ import java.util.List;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -79,6 +81,17 @@ public class CustomerServiceImpl implements CustomerService {
     public List<Customer> findAll() {
         return customerRepository.findAll();
     }
+
+    @Override
+    public Optional<Customer> getCustomerByEmail(String email) {
+        return customerRepository.findByEmail(email);
+    }
+
+    @Override
+    public Optional<Bike> getBikesForCustomer(Integer customerId) {
+        return bikeRepository.findByCustomerId(customerId);
+    }
+
 
     @Override
     public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
