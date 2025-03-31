@@ -1,8 +1,10 @@
 package kdg.be.evalebike.webapi;
 
+import kdg.be.evalebike.domain.BikeTestCriteria;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.BikeTestResult;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.repository.TestCriteriaRepository;
 import kdg.be.evalebike.repository.TestResultRepository;
 import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
@@ -32,11 +34,14 @@ public class TestApiController {
     private final TestResultRepository testResultRepository;
 
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
+    private final TestCriteriaRepository bikeTestCriteriaRepository;
 
-    public TestApiController(TestExecutionService testExecutionService, TestResultRepository testResultRepository, BikeTestExecutionRepository bikeTestExecutionRepository){
+    public TestApiController(TestExecutionService testExecutionService, TestResultRepository testResultRepository, BikeTestExecutionRepository bikeTestExecutionRepository
+    , TestCriteriaRepository bikeTestCriteriaRepository){
         this.testExecutionService=testExecutionService;
         this.testResultRepository=testResultRepository;
         this.bikeTestExecutionRepository=bikeTestExecutionRepository;
+        this.bikeTestCriteriaRepository=bikeTestCriteriaRepository;
     }
 
     // POST method to handle the form submission
@@ -84,7 +89,7 @@ public class TestApiController {
         BikeTestExecution testExecution = bikeTestExecutionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Test execution not found"));
 
-        List<BikeTestResult> testResults = testResultRepository.findByBikeTestExecution(testExecution);
+        List<BikeTestResult> testResults = testResultRepository.findByBikeTestExecutionFetch(testExecution);
 
         if (testResults.isEmpty()) {
             response.put("error", "No results found for test execution ID " + id);
@@ -111,6 +116,50 @@ public class TestApiController {
 
         return response;
     }
+
+    //ONLY SHOWS LAST ENTRIES
+//    @Transactional
+//    @GetMapping("/techniciantestresult/{id}")
+//    public Map<String, Object> getTechnicianTestResult(@PathVariable Integer id) {
+//        Map<String, Object> response = new HashMap<>();
+//
+//        BikeTestExecution testExecution = bikeTestExecutionRepository.findById(id)
+//                .orElseThrow(() -> new RuntimeException("Test execution not found"));
+//
+//        List<BikeTestResult> testResults = testResultRepository.findByBikeTestExecutionFetch(testExecution);
+//
+//        if (testResults.isEmpty()) {
+//            response.put("error", "No results found for test execution ID " + id);
+//        } else {
+//            // Create a test report string
+//            String testReport = String.format(
+//                    "Test Type: %s\nExecution ID: %d\n",
+//                    testExecution.getTestType().getTestName(),
+//                    testExecution.getId()
+//            );
+//
+//            // Use a Set to collect unique criteria names
+//            Set<String> uniqueCriteria = new HashSet<>();
+//            List<Map<String, String>> resultData = new ArrayList<>();
+//
+//            // Iterate over test results and ensure uniqueness
+//            for (BikeTestResult result : testResults) {
+//                String criterion = result.getBikeTestCriteria().getCriteria();
+//                if (uniqueCriteria.add(criterion)) {
+//                    Map<String, String> resultMap = new HashMap<>();
+//                    resultMap.put("column", criterion);
+//                    resultMap.put("value", String.valueOf(result.getValue()));
+//                    resultData.add(resultMap);
+//                }
+//            }
+//
+//            response.put("testReport", testReport);
+//            response.put("resultData", resultData);  // Send the structured data
+//        }
+//
+//        return response;
+//    }
+
 
     // GET method to retrieve and process the CSV data
     @GetMapping("/test-report")
@@ -143,33 +192,53 @@ public class TestApiController {
         // Save test execution
         BikeTestExecution execution = testExecutionService.saveTestExecution(testRequest);
 
-        // Process data rows
-        for (int i = 1; i < lines.length; i++) {
+        // Process data rows (starting from the second row, as the first row contains headers)
+        for (int i = 1; i < lines.length; i++) {  // Start from index 1 to skip timestamp
             String[] values = lines[i].split(",");
 
             Map<String, Double> resultValues = new HashMap<>();
-            for (int j = 1; j < criteriaNames.length; j++) { // Start from index 1 to skip timestamp
+
+            for (int j = 1; j < criteriaNames.length; j++) {
                 try {
                     resultValues.put(criteriaNames[j], Double.parseDouble(values[j]));
+
+                    String criteriaName = criteriaNames[j];
+                    BikeTestCriteria criteria = bikeTestCriteriaRepository.findByCriteria(criteriaName).get();
+                    if (criteria == null) {
+                        criteria = new BikeTestCriteria();
+                        criteria.setCriteria(criteriaName);
+                        bikeTestCriteriaRepository.save(criteria);
+                    }
+
+                    // Create a new BikeTestResult object
+                    BikeTestResult result = new BikeTestResult();
+                    result.setBikeTestExecution(execution);
+                    result.setBikeTestCriteria(criteria);
+                    result.setValue(String.valueOf(resultValues.get(criteriaName)));
+
+                    // Save the result to the repository
+                    testResultRepository.save(result);
+
                 } catch (NumberFormatException e) {
                     log.error("Invalid value for " + criteriaNames[j] + ": " + values[j]);
                 }
             }
-
-            testExecutionService.saveTestResults(execution, resultValues);
         }
 
+        // Prepare a response string to include in the response map
         String response = String.format(
                 "Test Data:\nTest Type: %s\nBattery Capacity: %.2f\nMax Support: %.2f\nEngine Power Max: %.2f\nEngine Power Nominal: %.2f\nEngine Torque: %.2f\n",
                 testRequest.getTestType(), testRequest.getBatteryCapacity(), testRequest.getMaxSupport(),
                 testRequest.getEnginePowerMax(), testRequest.getEnginePowerNominal(), testRequest.getEngineTorque()
         );
 
+        // Prepare the response data
         Map<String, Object> responseData = new HashMap<>();
         responseData.put("testReport", response);
-        responseData.put("csvData", csvData);
+        responseData.put("csvData", csvData);  // Include the raw CSV data in the response
         return ResponseEntity.ok(responseData);
     }
+
 
 
 
