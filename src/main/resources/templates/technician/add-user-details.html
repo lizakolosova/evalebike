@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,7 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/login.css}">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
-    <link rel="stylesheet" th:href="@{/css/add_user_summary.css}">
+    <link rel="stylesheet" th:href="@{/css/add-user-summary.css}">
     <script th:src="@{/js/add-user.js}" defer></script>
 </head>
 <body>
@@ -50,82 +50,33 @@
                         <input type="password" class="form-control" id="customerPassword" name="customerPassword" required>
                     </div>
 
-                    <button type="button" class="btn btn-primary" onclick="showBikeDetails()">
-                        <i class="fas fa-bicycle me-2"></i>Add Bike Details
+                    <button type="button" class="btn btn-primary" onclick="showSummary()">
+                        <i class="fas fa-bicycle me-2"></i>Continue
                     </button>
                 </div>
-
-                <!-- Bike Details Section -->
-                <div id="bikeDetails" style="display: none;">
-                    <h1>Bike Details</h1>
-                    <p>Enter bike information below</p>
-
-                    <div class="form-group">
-                        <label for="bikeBrand">Bike Brand</label>
-                        <input type="text" class="form-control" id="bikeBrand" name="bikeBrand" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="motorType">Motor Type</label>
-                        <input type="text" class="form-control" id="motorType" name="motorType" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="visualInspection">Visual Inspection Notes</label>
-                        <textarea class="form-control" id="visualInspection" name="visualInspection" rows="3" required></textarea>
-                    </div>
-
-                    <div class="d-flex justify-content-between">
-                        <button type="button" class="btn btn-secondary" onclick="showCustomerDetails()">
-                            <i class="fas fa-arrow-left me-2"></i>Back
-                        </button>
-
-                        <button type="button" class="btn btn-success" onclick="showSummary()">
-                            <i class="fas fa-check-circle me-2"></i>Continue
-                        </button>
-                    </div>
-                </div>
-
-
-                <!-- Summary Section -->
-                <div id="summaryDetails" style="display: none;">
-                    <h1 class="text-center mb-4">Summary</h1>
-                    <div class="row">
-                        <!-- Customer Details Column -->
-                        <div class="col-md-6 border-end pe-4">
-                            <h3 class="mb-3">Customer Details</h3>
-                            <p><strong>Name:</strong> <br> <span id="summaryName" class="summary-text"></span></p>
-                            <p><strong>Surname:</strong> <span id="summarySurname" class="summary-text"></span></p>
-                            <p><strong>Email:</strong> <span id="summaryEmail" class="summary-textf"></span></p>
-                            <p><strong>Phone:</strong> <span id="summaryPhone" class="summary-text"></span></p>
+                    <!-- Summary Section -->
+                    <div id="summaryDetails" style="display: none;">
+                        <h1 class="text-center mb-4">Customer Details Summary</h1>
+                        <div class="row">
+                            <!-- Customer Details Column -->
+                            <div class="col-md-12">
+                                <p><strong>Name:</strong> <span id="summaryName" class="summary-text"></span></p>
+                                <p><strong>Surname:</strong> <span id="summarySurname" class="summary-text"></span></p>
+                                <p><strong>Email:</strong> <span id="summaryEmail" class="summary-text"></span></p>
+                                <p><strong>Phone:</strong> <span id="summaryPhone" class="summary-text"></span></p>
+                            </div>
                         </div>
+                        <!-- Buttons for Submit and Back -->
+                        <div class="d-flex justify-content-between mt-3">
+                            <button type="button" class="btn btn-secondary" onclick="showCustomerDetails()">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </button>
 
-                        <!-- Bike Details Column -->
-                        <div class="col-md-6 ps-4">
-                            <h3 class="mb-3">Bike Details</h3>
-                            <p><strong>Bike Brand:</strong> <span id="summaryBikeBrand" class="summary-text"></span></p>
-                            <p><strong>Motor Type:</strong> <span id="summaryMotorType" class="summary-text"></span></p>
-                            <p style="word-wrap: break-word; overflow-wrap: break-word;">
-                                <strong>Visual Inspection:</strong>
-                                <span id="summaryVisualInspection" class="summary-text"></span>
-                            </p>
+                            <button type="button" class="btn btn-success" onclick="submitForm(event)">
+                                <i class="fas fa-arrow-right me-2"></i>Submit
+                            </button>
                         </div>
                     </div>
-
-                    <!-- Buttons for Submit and Back -->
-                    <div class="d-flex justify-content-between mt-3">
-                        <button type="button" class="btn btn-secondary" onclick="showBikeDetails()">
-                            <i class="fas fa-arrow-left me-2"></i>Back
-                        </button>
-
-                        <button type="button" class="btn btn-success" onclick="submitForm(event)">
-                            <i class="fas fa-arrow-right me-2"></i>Submit
-                        </button>
-                    </div>
-                </div>
-
-
-
             </form>
         </div>
     </div>
