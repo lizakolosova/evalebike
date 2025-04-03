@@ -1,13 +1,9 @@
 package kdg.be.evalebike.controller;
 
-import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
-import kdg.be.evalebike.repository.TestResultRepository;
-import kdg.be.evalebike.service.AdminService;
 import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.TechnicianService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
@@ -27,17 +23,11 @@ public class TechnicianController {
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
-    private final TechnicianService technicianService;
-    private final AdminService adminService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
-    private final TestResultRepository bikeTestResultRepository;
 
-    public TechnicianController(CustomerService customerService, TechnicianService technicianService, AdminService adminService, BikeTestExecutionRepository bikeTestExecutionRepository, TestResultRepository bikeTestResultRepository) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository) {
         this.customerService = customerService;
-        this.technicianService = technicianService;
-        this.adminService = adminService;
         this.bikeTestExecutionRepository=bikeTestExecutionRepository;
-        this.bikeTestResultRepository=bikeTestResultRepository;
     }
 
     @GetMapping("/main-page")
@@ -50,9 +40,19 @@ public class TechnicianController {
         return "technician/user";
     }
 
+    @GetMapping("/bike")
+    public String bikePage() {
+        return "technician/add-or-select-bike";
+    }
+
     @GetMapping("/add-user")
-    public String addUsersPage() {
+    public String addUserPage() {
         return "technician/add-user-details";
+    }
+
+    @GetMapping("/add-bike")
+    public String addBikePage() {
+        return "technician/add-bike-details";
     }
 
     @GetMapping("/checklist")
@@ -107,39 +107,6 @@ public class TechnicianController {
     public String showLoadingPage() {
         return "loading-test"; // Returns the HTML page
     }
-
-    /*@GetMapping("/testpage")
-    @Transactional
-    public String showTestPage(Model m) {
-        List<Customer> customers = customerService.getAllCustomers();
-
-        if (!customers.isEmpty()) {
-            Customer customer = customers.getLast();
-            Bike latestBike = customer.getBikes().get(0);
-            m.addAttribute("customers", customers);
-            m.addAttribute("customer", customer);
-            m.addAttribute("bike", latestBike);
-        }
-
-        return "bt_testPage";
-    }
-
-
-   /* @Transactional
-    @PostMapping("/bt_runTest")
-    public String runTestPage(@RequestParam String customerName,
-                              @RequestParam String customerEmail,
-                              @RequestParam String bikeBrand,
-                              @RequestParam String bikeMotorType,
-                              Model m) {
-
-        Customer customer = new Customer(customerName, customerEmail, "rndom", rrrrrr, "-1");
-        Bike bike = new Bike(bikeBrand, bikeMotorType, "gmod", customer);
-        m.addAttribute("customer", customer);
-        m.addAttribute("bike", bike);
-
-        return "bt_runTest";
-    }*/
 
     //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
     @GetMapping("/filter")
