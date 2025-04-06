@@ -146,6 +146,7 @@ function toggleDetail(section) {
     const detailSection = document.getElementById(section + 'Details');
     const toggleButton = document.getElementById('toggle' + section.charAt(0).toUpperCase() + section.slice(1));
 
+    // Check if details are visible, toggle visibility accordingly
     if (detailSection.classList.contains('show-content')) {
         detailSection.classList.remove('show-content');
         toggleButton.textContent = 'Show ' + (section === 'customer' ? 'Customer' : 'Bike') + ' Details';
@@ -154,6 +155,7 @@ function toggleDetail(section) {
         toggleButton.textContent = 'Hide ' + (section === 'customer' ? 'Customer' : 'Bike') + ' Details';
     }
 }
+
 
 function toggleView() {
     const graphSection = document.getElementById('graphSection');
