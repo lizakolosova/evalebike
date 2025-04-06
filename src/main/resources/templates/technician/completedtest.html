@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Completed Test Result</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Include Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
+    <script th:src="@{/js/completedtest.js}" defer></script>
 </head>
 <body>
+
+<!-- Navbar -->
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="container mt-5">
@@ -36,6 +38,34 @@
     <!-- Test Result Section -->
     <div id="resultSection" style="display: none;">
         <h2 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Test Result Data</h2>
+
+        <!-- Customer and Bike Details -->
+        <div class="mb-4">
+            <button class="btn btn-primary toggle-button" id="toggleCustomer" onclick="toggleDetail('customer')">
+                <i class="fas fa-user me-2"></i> Show Customer Details
+            </button>
+            <div id="customerDetails" class="section-content">
+                <div class="detail-card">
+                    <p class="section-title">Customer Details</p>
+                    <p><b>Name:</b> <span id="customerName"></span></p>
+                    <p><b>Phone:</b> <span id="customerPhone"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <button class="btn btn-primary toggle-button" id="toggleBike" onclick="toggleDetail('bike')">
+                <i class="fas fa-bicycle me-2"></i> Show Bike Details
+            </button>
+            <div id="bikeDetails" class="section-content">
+                <div class="detail-card">
+                    <p class="section-title">Bike Details</p>
+                    <p><b>Brand:</b> <span id="bikeBrand"></span></p>
+                    <p><b>Motor Type:</b> <span id="bikeMotorType"></span></p>
+                    <p><b>Description:</b> <span id="bikeDescription"></span></p>
+                </div>
+            </div>
+        </div>
 
         <!-- Dropdown to Select a Criterion -->
         <div class="mb-3">
@@ -87,160 +117,6 @@
         </a>
     </div>
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const testId = window.location.pathname.split('/').pop();  // Extract testId from URL
-        fetchTestResult(testId);
-
-        // Add event listener to toggle button
-        document.getElementById('toggleViewButton').addEventListener('click', toggleView);
-    });
-
-    function fetchTestResult(testId) {
-        document.getElementById('loadingSpinner').style.display = 'block';
-        document.getElementById('resultSection').style.display = 'none';
-        document.getElementById('errorMessage').style.display = 'none';
-
-        fetch(`/api/techniciantestresult/${testId}`)
-            .then(response => response.json())
-            .then(data => {
-                if (data.error) {
-                    document.getElementById('loadingSpinner').style.display = 'none';
-                    document.getElementById('errorMessage').style.display = 'block';
-                    document.getElementById('errorText').textContent = data.error;
-                } else {
-                    document.getElementById('loadingSpinner').style.display = 'none';
-                    document.getElementById('resultSection').style.display = 'block';
-                    populateResultGraphAndTable(data.resultData);
-                }
-            })
-            .catch(error => {
-                console.error('Error fetching test result:', error);
-                document.getElementById('loadingSpinner').style.display = 'none';
-                document.getElementById('errorMessage').style.display = 'block';
-                document.getElementById('errorText').textContent = 'Error loading test result data.';
-            });
-    }
-
-    function populateResultGraphAndTable(resultData) {
-        const dropdown = document.getElementById('criteriaDropdown');
-        dropdown.innerHTML = '<option value="">-- Select Criterion --</option>';
-
-        const uniqueCriteriaForDropdown = {};
-        const allResults = [];
-        resultData.forEach(result => {
-            allResults.push(result);
-
-            if (!uniqueCriteriaForDropdown[result.column]) {
-                const option = document.createElement('option');
-                option.value = result.column;
-                option.textContent = result.column;
-                dropdown.appendChild(option);
-                uniqueCriteriaForDropdown[result.column] = true;
-            }
-        });
-
-        // Initialize chart
-        const ctx = document.getElementById('resultChart').getContext('2d');
-        let chart = createChart(ctx, 'line', allResults);
-
-        // Handle dropdown selection to filter the graph and table
-        dropdown.addEventListener('change', function() {
-            const selectedCriterion = dropdown.value;
-            if (selectedCriterion) {
-                const filteredResults = allResults.filter(result => result.column === selectedCriterion);
-
-                // Update chart with filtered data
-                chart.data.labels = filteredResults.map(result => result.column);
-                chart.data.datasets[0].data = filteredResults.map(result => result.value);
-                chart.update();
-
-                // Update table with filtered data
-                updateTable(filteredResults);
-            } else {
-                // If no criterion is selected, show all results in both chart and table
-                chart.data.labels = allResults.map(result => result.column);
-                chart.data.datasets[0].data = allResults.map(result => result.value);
-                chart.update();
-
-                // Show all results in the table
-                updateTable(allResults);
-            }
-        });
-
-        // Handle chart type selection
-        const chartTypeDropdown = document.getElementById('chartTypeDropdown');
-        chartTypeDropdown.addEventListener('change', function() {
-            const selectedChartType = chartTypeDropdown.value;
-            chart.destroy();
-            chart = createChart(ctx, selectedChartType, allResults);
-        });
-
-        // Populate the table with the same data
-        updateTable(allResults);
-    }
-
-    // Function to update the table content
-    function updateTable(data) {
-        const tableBody = document.getElementById('tableBody');
-        tableBody.innerHTML = '';
-        data.forEach(result => {
-            const row = document.createElement('tr');
-            const columnCell = document.createElement('td');
-            columnCell.textContent = result.column;
-            const valueCell = document.createElement('td');
-            valueCell.textContent = result.value;
-            row.appendChild(columnCell);
-            row.appendChild(valueCell);
-            tableBody.appendChild(row);
-        });
-    }
-
-    // Function to create the chart
-    function createChart(ctx, chartType, resultData) {
-        return new Chart(ctx, {
-            type: chartType, // dynamically set the chart type {maybe use scatterplot, generate a bunch of values (0 -> ?) and use that as X values(acting as timestamp) & Y the criteria value}
-            data: {
-                labels: resultData.map(result => result.column), // X-axis labels (Criteria)
-                datasets: [{
-                    label: 'Test Values',
-                    data: resultData.map(result => result.value), // Y-axis values (Values for each criterion)
-                    backgroundColor: 'rgba(54, 162, 235, 0.2)', // Bar color
-                    borderColor: 'rgba(54, 162, 235, 1)', // Bar border color, yes you can change the color here liza...
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    },
-                    x: {
-                        display: false // Hide x-axis labels
-                    }
-                }
-            }
-        });
-    }
-
-    function toggleView() {
-        const graphSection = document.getElementById('graphSection');
-        const tableSection = document.getElementById('tableSection');
-        const isTableVisible = tableSection.style.display !== 'none';
-
-        if (isTableVisible) {
-            graphSection.style.display = 'block';
-            tableSection.style.display = 'none';
-            document.getElementById('toggleViewButton').textContent = 'Show Table';
-        } else {
-            graphSection.style.display = 'none';
-            tableSection.style.display = 'block';
-            document.getElementById('toggleViewButton').textContent = 'Show Graph';
-        }
-    }
-</script>
 
 </body>
 </html>

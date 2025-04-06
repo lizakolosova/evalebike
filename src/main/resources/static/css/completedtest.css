@@ -1,0 +1,30 @@
+.detail-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background-color: #f9f9f9;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.detail-card:hover {
+    transform: scale(1.05);
+    background-color: #eaf1f8;
+}
+
+.toggle-button {
+    margin-top: 10px;
+}
+
+.section-title {
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.section-content {
+    display: none;
+}
+
+.show-content {
+    display: block;
+}

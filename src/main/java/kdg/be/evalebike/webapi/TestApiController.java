@@ -1,8 +1,7 @@
 package kdg.be.evalebike.webapi;
 
-import kdg.be.evalebike.domain.BikeTestCriteria;
-import kdg.be.evalebike.domain.BikeTestExecution;
-import kdg.be.evalebike.domain.BikeTestResult;
+import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.repository.TestCriteriaRepository;
 import kdg.be.evalebike.repository.TestResultRepository;
@@ -29,19 +28,23 @@ public class TestApiController {
     private final AtomicReference<String> testId = new AtomicReference<>(); // Global variable for storing test ID
     //I'm not sure about the mappings here too
     private final AtomicReference<TestRequestDTO> testData = new AtomicReference<>(); // Store test data
+    private final AtomicReference<Long> bikeIdsave = new AtomicReference<>();
+
 
     private final TestExecutionService testExecutionService;
     private final TestResultRepository testResultRepository;
 
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final TestCriteriaRepository bikeTestCriteriaRepository;
+    private final BikeRepository bikeRepository;
 
     public TestApiController(TestExecutionService testExecutionService, TestResultRepository testResultRepository, BikeTestExecutionRepository bikeTestExecutionRepository
-    , TestCriteriaRepository bikeTestCriteriaRepository){
+    , TestCriteriaRepository bikeTestCriteriaRepository, BikeRepository bikeRepository){
         this.testExecutionService=testExecutionService;
         this.testResultRepository=testResultRepository;
         this.bikeTestExecutionRepository=bikeTestExecutionRepository;
         this.bikeTestCriteriaRepository=bikeTestCriteriaRepository;
+        this.bikeRepository=bikeRepository;
     }
 
     // POST method to handle the form submission
@@ -49,6 +52,7 @@ public class TestApiController {
     public ResponseEntity<String> sendDoneRequest(@RequestBody TestRequestDTO testRequest) {
         // Store the test data atomically
         testData.set(testRequest);
+        bikeIdsave.set(testRequest.getBikeId().longValue());
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -86,8 +90,9 @@ public class TestApiController {
     public Map<String, Object> getTechnicianTestResult(@PathVariable Integer id) {
         Map<String, Object> response = new HashMap<>();
 
-        BikeTestExecution testExecution = bikeTestExecutionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Test execution not found"));
+        // Use the custom query to eagerly load the bike and customer
+        BikeTestExecution testExecution = bikeTestExecutionRepository.findByIdWithBikeAndCustomer(id);//elsethrow gone ..
+        if(testExecution == null)return null;
 
         List<BikeTestResult> testResults = testResultRepository.findByBikeTestExecutionFetch(testExecution);
 
@@ -112,10 +117,27 @@ public class TestApiController {
 
             response.put("testReport", testReport);
             response.put("resultData", resultData);  // Send the structured data
+
+            // Access the eagerly loaded bike and customer details
+            Bike bike = testExecution.getBike();
+            Customer customer = bike.getCustomer();
+
+            response.put("customer", Map.of(
+                    "name", customer.getName() + " " + customer.getSurname(),
+                    "phoneNumber", customer.getPhoneNumber()
+            ));
+
+            response.put("bike", Map.of(
+                    "brand", bike.getBrand(),
+                    "motorType", bike.getMotorType(),
+                    "description", bike.getDescription()
+            ));
+
         }
 
         return response;
     }
+
 
     //ONLY SHOWS LAST ENTRIES
 //    @Transactional
@@ -162,6 +184,7 @@ public class TestApiController {
 
 
     // GET method to retrieve and process the CSV data
+    @Transactional
     @GetMapping("/test-report")
     public ResponseEntity<Map<String, Object>> getTestReport() {
         TestRequestDTO testRequest = testData.get();
@@ -232,10 +255,27 @@ public class TestApiController {
                 testRequest.getEnginePowerMax(), testRequest.getEnginePowerNominal(), testRequest.getEngineTorque()
         );
 
+        Bike bike = bikeRepository.findById(bikeIdsave.get().intValue())
+                .orElseThrow(() -> new RuntimeException("Bike not found for ID: " + bikeIdsave.get()));
+
+        Customer customer = bike.getCustomer();
+
+        String bikeDetails = String.format(
+                "Bike Info:\nBrand: %s\nMotor Type: %s\nDescription: %s\n",
+                bike.getBrand(), bike.getMotorType(), bike.getDescription()
+        );
+
+        String customerDetails = String.format(
+                "Customer Info:\nName: %s %s\nPhone: %s\n",
+                customer.getName(), customer.getSurname(), customer.getPhoneNumber()
+        );
+
         // Prepare the response data
         Map<String, Object> responseData = new HashMap<>();
         responseData.put("testReport", response);
         responseData.put("csvData", csvData);  // Include the raw CSV data in the response
+        responseData.put("bikeInfo", bikeDetails);
+        responseData.put("customerInfo", customerDetails);
         return ResponseEntity.ok(responseData);
     }
 

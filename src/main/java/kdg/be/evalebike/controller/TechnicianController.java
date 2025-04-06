@@ -55,15 +55,16 @@ public class TechnicianController {
         return "technician/add-user-details";
     }
 
-    @GetMapping("/checklist")
+    @GetMapping("/checklist/{id}")
     public String checkListPage() {
         return "technician/checklist";
     }
 
-    @GetMapping("/run-test")
+    @GetMapping("/run-test/{id}")
     public String runTestPage() {
         return "technician/run-test";
     }
+
 
     @GetMapping("/testPage")
     public String showTestPage(Model model) {
@@ -107,6 +108,7 @@ public class TechnicianController {
     public String showLoadingPage() {
         return "loading-test"; // Returns the HTML page
     }
+
 
     /*@GetMapping("/testpage")
     @Transactional

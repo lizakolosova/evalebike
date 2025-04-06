@@ -14,3 +14,9 @@ function toggleCheckboxes(checkState) {
 
     validateChecklist();
 }
+
+function initiate(){
+    const bikeId = window.location.pathname.split('/').pop();
+    window.location.href="/technicians/run-test/"+bikeId;
+
+}
