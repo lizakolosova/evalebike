@@ -1,3 +1,5 @@
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+
 const form = document.querySelector('#add-location-form');
 form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -9,6 +11,7 @@ form.addEventListener('submit', async e => {
         headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
+            [csrfHeaderName]: csrfToken
         },
         method: 'POST',
         body: JSON.stringify({

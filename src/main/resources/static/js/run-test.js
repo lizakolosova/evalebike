@@ -1,4 +1,5 @@
-// Fetch available (inactive) benches and populate the bench selection dropdown
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+
 function fetchAvailableBenches() {
     fetch('/api/benches/get-available-benches')
         .then(response => {
@@ -75,7 +76,11 @@ function sendDoneRequest() {
 
             return fetch('/api/send-done', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    [csrfHeaderName]: csrfToken
+                },
                 body: JSON.stringify(data)
             }).then(response => {
                 if (response.ok) {

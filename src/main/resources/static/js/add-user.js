@@ -1,3 +1,5 @@
+import { csrfToken, csrfHeaderName } from "./util/csrf.js";
+
 function showCustomerDetails() {
     document.getElementById('summaryDetails').style.display = 'none';
     document.getElementById('customerDetails').style.display = 'block';
@@ -12,23 +14,24 @@ function showSummary() {
     document.getElementById('summaryEmail').innerText = document.getElementById('customerEmail').value;
     document.getElementById('summaryPhone').innerText = document.getElementById('customerPhone').value;
 }
+
 function submitForm(event) {
     event.preventDefault();
 
-    // Collect customer data
-    var customerData = {
+    const customerData = {
         name: document.getElementById("customerName").value,
         surname: document.getElementById("customerSurname").value,
         email: document.getElementById("customerEmail").value,
         phoneNumber: document.getElementById("customerPhone").value,
-        password: document.getElementById("customerPassword").value,
+        password: document.getElementById("customerPassword").value
     };
 
-    // Send customer data to REST API
     fetch("/api/customers", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            [csrfHeaderName]: csrfToken
         },
         body: JSON.stringify(customerData)
     })
@@ -40,7 +43,7 @@ function submitForm(event) {
         })
         .then(customer => {
             console.log("Customer created successfully:", customer);
-            localStorage.setItem("customerId", customer.id);
+            sessionStorage.setItem("customerId", customer.id);
             alert("Customer saved successfully!");
             window.location.href = "/technicians/bike";
         })
@@ -49,3 +52,7 @@ function submitForm(event) {
             alert("An error occurred while saving the details. Please try again.");
         });
 }
+
+window.showCustomerDetails = showCustomerDetails;
+window.showSummary = showSummary;
+window.submitForm = submitForm;

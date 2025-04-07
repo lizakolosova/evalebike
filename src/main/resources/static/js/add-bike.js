@@ -1,3 +1,4 @@
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 function showBikeDetails() {
     document.getElementById('summaryDetails').style.display = 'none';
     document.getElementById('bikeDetails').style.display = 'block';
@@ -14,7 +15,7 @@ function showSummary() {
 function submitForm(event) {
     event.preventDefault();
 
-    var customerId = localStorage.getItem("customerId");
+    var customerId = sessionStorage.getItem("customerId");
     if (!customerId) {
         alert("Customer ID not found. Please save the customer details first.");
         return;
@@ -30,7 +31,9 @@ function submitForm(event) {
     return fetch("/api/bikes", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    'Accept': 'application/json',
+                    [csrfHeaderName]: csrfToken
                 },
                 body: JSON.stringify(bikeData)
             })
@@ -49,3 +52,7 @@ function submitForm(event) {
             alert("An error occurred while saving the details. Please try again.");
         });
 }
+
+window.showBikeDetails = showBikeDetails;
+window.showSummary = showSummary;
+window.submitForm = submitForm;

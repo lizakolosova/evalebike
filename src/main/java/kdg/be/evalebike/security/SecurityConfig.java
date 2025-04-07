@@ -3,9 +3,7 @@ package kdg.be.evalebike.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -36,7 +34,6 @@ public class SecurityConfig {
                                 antMatcher("/images/**"),
                                 antMatcher("/webjars/**")).permitAll()
                         .anyRequest().authenticated())
-                .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(login -> login
                                 .loginPage("/login")
                                 .permitAll()
@@ -45,7 +42,7 @@ public class SecurityConfig {
                                     String redirectUrl = "/";
 
                                     if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
-                                        redirectUrl = "/admins"; // here also idk
+                                        redirectUrl = "/admins";
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
                                         redirectUrl = "/admins/dashboard";
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {

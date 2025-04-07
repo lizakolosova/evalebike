@@ -54,15 +54,13 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer save(Customer customer, Integer technicianId) {
+    public Customer save(Customer customer) {
         logger.info("Create new customer");
-        Technician technician = technicianRepository.findById(technicianId).orElseThrow(() -> new RuntimeException("Technician not found"));
         try {
             if (customer.getName() == null || customer.getName().isEmpty()) {
                 logger.error("Customer name is invalid: {}", customer.getName());
                 throw new RuntimeException();
             }
-            customer.setTechnician(technician);
             return customerRepository.save(customer);
         } catch (RuntimeException e) {
             logger.error(e.getMessage());
