@@ -1,3 +1,5 @@
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+
 document.getElementById('register-technician-form').addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -17,7 +19,9 @@ document.getElementById('register-technician-form').addEventListener('submit', a
     fetch("/api/technician", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            'Accept': 'application/json',
+            [csrfHeaderName]: csrfToken
         },
         body: JSON.stringify(technicianData)
     })

@@ -33,11 +33,10 @@ public class CustomerApiController {
     }
 
     @PostMapping
-    public ResponseEntity<CustomerResponseDTO> addCustomer(@Valid @RequestBody CustomerAddedDTO customerDTO,
-                                                           @AuthenticationPrincipal final CustomUserDetails userDetails) {
+    public ResponseEntity<CustomerResponseDTO> addCustomer(@Valid @RequestBody CustomerAddedDTO customerDTO) {
         logger.info("Adding customer {}", customerDTO);
         Customer customer = customerMapper.toEntity(customerDTO);
-        Customer savedCustomer = customerService.save(customer, userDetails.getId());
+        Customer savedCustomer = customerService.save(customer);
         CustomerResponseDTO responseDTO = customerMapper.toDto(savedCustomer);
         logger.info("Customer added with id {}", savedCustomer.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);

@@ -1,7 +1,12 @@
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+
 async function deleteTechnician(id){
 
     const response = await fetch(`/api/technician/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: {
+            [csrfHeaderName]: csrfToken
+        }
     })
 
     if (response.ok) {

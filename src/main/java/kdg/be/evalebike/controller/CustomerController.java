@@ -5,6 +5,7 @@ import kdg.be.evalebike.controller.viewmodel.CustomerViewModel;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TechnicianService;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
@@ -22,8 +23,11 @@ public class CustomerController {
 
     private final CustomerService customerService;
 
-    public CustomerController(CustomerService customerService) {
+    private final TechnicianService technicianService;
+
+    public CustomerController(CustomerService customerService, TechnicianService technicianService) {
         this.customerService = customerService;
+        this.technicianService = technicianService;
     }
 
     @GetMapping("/addUser")
@@ -32,7 +36,8 @@ public class CustomerController {
     }
 
     @GetMapping("/register")
-    public String showRegisterPage() {
+    public String showRegisterPage(Model model) {
+        model.addAttribute("technicians", technicianService.getAllTechnicians());
         return "register-customer";
     }
 

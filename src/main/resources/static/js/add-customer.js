@@ -1,3 +1,5 @@
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+
 document.getElementById('register-customer-form').addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -7,7 +9,7 @@ document.getElementById('register-customer-form').addEventListener('submit', asy
         surname: document.getElementById("surname").value,
         email: document.getElementById("email").value,
         phoneNumber: document.getElementById("phone").value,
-        password: document.getElementById("password").value
+        password: document.getElementById("password").value,
     };
 
     console.log("Sending data:", customerData);
@@ -16,7 +18,8 @@ document.getElementById('register-customer-form').addEventListener('submit', asy
     fetch("/api/customers", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            [csrfHeaderName]: csrfToken
         },
         body: JSON.stringify(customerData)
     })

@@ -1,6 +1,5 @@
 package kdg.be.evalebike.service;
 
-import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
 
@@ -10,7 +9,7 @@ import java.util.Optional;
 public interface CustomerService {
 
     void remove(Integer customerId);
-    Customer save(Customer customer, Integer technicianId);
+    Customer save(Customer customer);
     Customer getByID(Integer id);
     List<Customer> getAllCustomers();
     List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId);
