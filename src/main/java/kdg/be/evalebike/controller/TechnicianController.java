@@ -3,6 +3,7 @@ package kdg.be.evalebike.controller;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
@@ -24,10 +25,12 @@ public class TechnicianController {
     private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
+    private final BikeService bikeService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService) {
         this.customerService = customerService;
         this.bikeTestExecutionRepository=bikeTestExecutionRepository;
+        this.bikeService=bikeService;
     }
 
     @GetMapping("/main-page")
@@ -40,10 +43,12 @@ public class TechnicianController {
         return "technician/user";
     }
 
-    @GetMapping("/bike")
-    public String bikePage() {
+    @GetMapping("/{customerId}/bike")
+    public String bikePage(@PathVariable Integer customerId, Model model) {
+        model.addAttribute("bikes", bikeService.getBikesByCustomerId(customerId));
         return "technician/add-or-select-bike";
     }
+
 
     @GetMapping("/add-user")
     public String addUserPage() {
