@@ -2,10 +2,8 @@ package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.repository.CustomerRepository;
-import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.CustomerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,12 +25,10 @@ public class CustomerServiceImpl implements CustomerService {
     private final BikeRepository bikeRepository;
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
     );
-    private final TechnicianRepository technicianRepository;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, TechnicianRepository technicianRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository) {
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
-        this.technicianRepository = technicianRepository;
     }
 
     @Override
@@ -93,6 +89,23 @@ public class CustomerServiceImpl implements CustomerService {
         return bikeRepository.findByCustomerId(customerId);
     }
 
+    @Override
+    public Customer patch(Integer customerId, String email, String name, String surname, String phoneNumber) {
+        final Customer customer = getByID(customerId);
+        if (email != null && !email.isEmpty()) {
+            customer.setEmail(email);
+        }
+        if (name != null && !name.isEmpty()) {
+            customer.setName(name);
+        }
+        if (surname != null && !surname.isEmpty()) {
+            customer.setSurname(surname);
+        }
+        if (phoneNumber != null && !phoneNumber.isEmpty()) {
+            customer.setPhoneNumber(phoneNumber);
+        }
+        return customer;
+    }
 
     @Override
     public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
@@ -133,4 +146,6 @@ public class CustomerServiceImpl implements CustomerService {
         // Remove duplicates (if any)
         return customers.stream().distinct().collect(Collectors.toList());
     }
+
+
 }
