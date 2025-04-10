@@ -7,13 +7,17 @@ import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.webapi.dto.customer.CustomerAddedDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
+import kdg.be.evalebike.webapi.dto.customer.CustomerPatchDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerResponseDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 
@@ -50,5 +54,16 @@ public class CustomerApiController {
         customerService.remove(customerId);
         return ResponseEntity.noContent().build();
     }
-
+    @PatchMapping("/{id}")
+    public ResponseEntity<CustomerResponseDTO> patch(@PathVariable("id") final Integer id,
+                                                     @RequestBody @Valid final CustomerPatchDTO patchCustomerDto, BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid customer data");
+        } else {
+            final Customer customer =
+                    customerService.patch(id, patchCustomerDto.email(), patchCustomerDto.name(), patchCustomerDto.surname(), patchCustomerDto.phoneNumber());
+            return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                    .body(customerMapper.toDto(customer));
+        }
+    }
 }

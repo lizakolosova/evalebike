@@ -85,3 +85,14 @@ Content-Type: application/json
   "password": "SecurePassword1!",
   "phoneNumber": "+1234567890"
 }
+
+###
+
+PATCH http://localhost:8080/api/customers/6
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Ben",
+  "surname": "Kolosov"
+}
