@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.BikeTestCriteria;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.BikeTestResult;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 @Service
+@Transactional
 public class TestExecutionServiceImpl implements TestExecutionService {
 
     private final BikeTestExecutionRepository testExecutionRepository;

@@ -16,4 +16,5 @@ public interface CustomerService {
     List<Customer> findAll();
     Optional<Customer> getCustomerByEmail(String email);
     Optional<Bike> getBikesForCustomer(Integer customerId);
+    Customer patch(final Integer customerId, final String email, final String name, final String surname, final String phoneNumber);
 }

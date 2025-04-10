@@ -1,5 +1,7 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 
+document.getElementById('doneBtn').addEventListener('click', sendDoneRequest);
+
 function fetchAvailableBenches() {
     fetch('/api/benches/get-available-benches')
         .then(response => {
@@ -65,7 +67,11 @@ function sendDoneRequest() {
 
     fetch('/api/benches/occupy-bench', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            [csrfHeaderName]: csrfToken
+        },
         body: JSON.stringify({ id: benchId })
     })
         .then(response => {

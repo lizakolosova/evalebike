@@ -58,7 +58,6 @@ public class BenchApiController {
         return ResponseEntity.ok(occupiedBench);
     }
 
-    @Transactional
     @PostMapping("/release-bench/{id}")
     public ResponseEntity<String> releaseBench(@PathVariable Long id) {
         boolean resp = benchService.releaseBench(id);
