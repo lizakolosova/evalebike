@@ -1,7 +1,7 @@
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 
-
-const approveButton = document.querySelector(".approve-btn")
-const rejectButton = document.querySelector(".reject-btn")
+const approveButton = document.querySelectorAll(".approve-btn")
+const rejectButton = document.querySelectorAll(".reject-btn")
 
 
 // Function to handle approve action
@@ -15,6 +15,11 @@ approveButton.forEach(button => {
         try {
             const response = await fetch(`/api/superAdmin/approve/${userId}`, {
                 method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    [csrfHeaderName]: csrfToken
+                }
+
             });
 
             if (response.ok) {
@@ -42,6 +47,11 @@ rejectButton.forEach(button => {
         try {
             const response = await fetch(`/api/superAdmin/reject/${userId}`, {
                 method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    [csrfHeaderName]: csrfToken
+                }
+
             });
 
             if (response.ok) {

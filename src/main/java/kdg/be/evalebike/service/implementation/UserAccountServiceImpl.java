@@ -28,6 +28,9 @@ public class UserAccountServiceImpl implements UserAccountService {
     public boolean approveUser(Integer id) {
         UserAccount userAccount = userAccountRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
         if(userAccount instanceof Admin || userAccount instanceof Technician) {
+            if(userAccount.getStatus() != UserStatus.PENDING && userAccount.getStatus() != UserStatus.REJECTED) {
+                return false;
+            }
             userAccount.setStatus(UserStatus.APPROVED);
             userAccountRepository.save(userAccount);
             return true;
@@ -39,6 +42,9 @@ public class UserAccountServiceImpl implements UserAccountService {
     public boolean rejectUser(Integer id) {
         UserAccount userAccount = userAccountRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
         if(userAccount instanceof Admin || userAccount instanceof Technician) {
+            if(userAccount.getStatus() != UserStatus.PENDING && userAccount.getStatus() != UserStatus.APPROVED) {
+                return false;
+            }
             userAccount.setStatus(UserStatus.REJECTED);
             userAccountRepository.save(userAccount);
             return true;
