@@ -43,6 +43,7 @@
             <td th:text="${customer.surname}"></td>
             <td th:text="${customer.phoneNumber}"></td>
             <td th:text="${customer.role}"></td>
+            <td th:text="${customer.getStatus()}"></td>
             <td>
                 <button th:attr="onclick=|deleteCustomer(${customer.id})|" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</button>
             </td>
@@ -53,6 +54,23 @@
             <td th:text="${admin.surname}"></td>
             <td th:text="${admin.phoneNumber}"></td>
             <td th:text="${admin.role}"></td>
+            <td th:text="${admin.getStatus()}"></td>
+
+            <td>
+                <!-- Approve Button for Admin -->
+                <button class="btn btn-success btn-sm approve-btn"
+                        th:attr="data-id=${admin.id}">
+                    <i class="fas fa-check me-1"></i>Approve
+                </button>
+            </td>
+            <td>
+                <!-- Reject Button for Admin -->
+                <button class="btn btn-danger btn-sm reject-btn"
+                        th:attr="data-id=${admin.id}">
+                    <i class="fas fa-ban me-1"></i>Reject
+                </button>
+            </td>
+
             <td>
                 <a th:href="@{/admins/delete(id=${admin.id})}" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</a>
             </td>
@@ -63,6 +81,23 @@
             <td th:text="${technician.surname}"></td>
             <td th:text="${technician.phoneNumber}"></td>
             <td th:text="${technician.role}"></td>
+            <td th:text="${technician.getStatus()}"></td>
+
+            <td>
+                <!-- Approve Button for Technician -->
+                <button class="btn btn-success btn-sm approve-btn"
+                        th:attr="data-id=${technician.id}">
+                    <i class="fas fa-check me-1"></i>Approve
+                </button>
+            </td>
+            <td>
+                <!-- Reject Button for Technician -->
+                <button class="btn btn-danger btn-sm reject-btn"
+                        th:attr="data-id=${technician.id}">
+                    <i class="fas fa-ban me-1"></i>Reject
+                </button>
+            </td>
+
             <td>
                 <button th:attr="onclick=|deleteCustomer(${technician.id})|" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</button>
             </td>

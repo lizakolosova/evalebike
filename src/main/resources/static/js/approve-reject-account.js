@@ -1,0 +1,59 @@
+
+
+const approveButton = document.querySelector(".approve-btn")
+const rejectButton = document.querySelector(".reject-btn")
+
+
+// Function to handle approve action
+approveButton.forEach(button => {
+    button.addEventListener('click', async (evt) => {
+        evt.preventDefault();  // Prevent default action (if any)
+
+        // Get the user ID from the data-id attribute
+        const userId = button.getAttribute('data-id');
+
+        try {
+            const response = await fetch(`/api/superAdmin/approve/${userId}`, {
+                method: "POST",
+            });
+
+            if (response.ok) {
+                alert('User approved successfully');
+                // Update status in the UI without reload
+                button.closest('tr').querySelector('td:nth-child(5)').innerText = 'APPROVED';
+            } else {
+                alert('Error: User could not be approved.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error: Could not approve the user.');
+        }
+    });
+});
+
+// Function to handle reject action
+rejectButton.forEach(button => {
+    button.addEventListener('click', async (evt) => {
+        evt.preventDefault();  // Prevent default action (if any)
+
+        // Get the user ID from the data-id attribute
+        const userId = button.getAttribute('data-id');
+
+        try {
+            const response = await fetch(`/api/superAdmin/reject/${userId}`, {
+                method: "POST",
+            });
+
+            if (response.ok) {
+                alert('User rejected successfully');
+                // Update status in the UI without reload
+                button.closest('tr').querySelector('td:nth-child(5)').innerText = 'REJECTED';
+            } else {
+                alert('Error: User could not be rejected.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error: Could not reject the user.');
+        }
+    });
+});
