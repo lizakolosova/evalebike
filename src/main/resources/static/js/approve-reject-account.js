@@ -25,7 +25,13 @@ approveButton.forEach(button => {
             if (response.ok) {
                 alert('User approved successfully');
                 // Update status in the UI without reload
-                button.closest('tr').querySelector('td:nth-child(5)').innerText = 'APPROVED';
+                const row = button.closest('tr');
+                row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
+
+                // Hide approve and reject buttons after approval
+                row.querySelectorAll(".approve-btn, .reject-btn").forEach(btn => {
+                    btn.style.display = 'none';  // Hide the buttons
+                });
             } else {
                 alert('Error: User could not be approved.');
             }
@@ -55,9 +61,17 @@ rejectButton.forEach(button => {
             });
 
             if (response.ok) {
-                alert('User rejected successfully');
+
+                alert('User approved successfully');
                 // Update status in the UI without reload
-                button.closest('tr').querySelector('td:nth-child(5)').innerText = 'REJECTED';
+                const row = button.closest('tr');
+                row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
+
+                // Hide approve and reject buttons after approval
+                row.querySelectorAll(".approve-btn, .reject-btn").forEach(btn => {
+                    btn.style.display = 'none';  // Hide the buttons
+                });
+
             } else {
                 alert('Error: User could not be rejected.');
             }
