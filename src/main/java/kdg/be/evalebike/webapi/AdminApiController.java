@@ -2,9 +2,8 @@ package kdg.be.evalebike.webapi;
 
 
 import jakarta.validation.Valid;
-import kdg.be.evalebike.domain.Admin;
-import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.Location;
+import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.LocationService;
 import kdg.be.evalebike.webapi.dto.admin.AddAdminDTO;
@@ -22,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.Authentication;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -38,14 +38,49 @@ public class AdminApiController {
     private final LocationMapper locationMapper;
 
     @PostMapping()
-    public ResponseEntity<AdminDTO> add(@RequestBody @Valid final AddAdminDTO addAdminDto, BindingResult bindingResult) {
+    public ResponseEntity<AdminDTO> add(@RequestBody @Valid final AddAdminDTO addAdminDto,
+                                        BindingResult bindingResult,
+                                        Authentication authentication) {
         if (bindingResult.hasErrors()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid admin data");
         }
-        final Admin admin = adminService.add(addAdminDto.name(), addAdminDto.surname(), addAdminDto.email(), addAdminDto.phoneNumber(), addAdminDto.password());
+
+        // Get current user details from the authentication object
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        // Retrieve the actual User object (Admin, SuperAdmin, etc.)
+        Object currentUser = customUserDetails.getUser();
+
+        UserStatus status;
+
+        // Check if the current user is a SuperAdmin
+        if (currentUser instanceof SuperAdmin) {
+            status = UserStatus.APPROVED; // SuperAdmin adds Admin -> APPROVED
+        } else if (currentUser instanceof Admin currentAdmin) {
+            // Determine if the admin is adding themselves or another admin
+            status = UserStatus.PENDING;
+        } else {
+            // Unauthorized user type
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
+        }
+
+        // Now create the new admin with the determined status
+        Admin admin = adminService.add(
+                addAdminDto.name(),
+                addAdminDto.surname(),
+                addAdminDto.email(),
+                addAdminDto.phoneNumber(),
+                addAdminDto.password(),
+                status
+        );
+
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(adminMapper.toAdminDto(admin));
     }
+
+
+
+
+
 
     @PostMapping("/{id}/locations")
     public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id, BindingResult bindingResult) {

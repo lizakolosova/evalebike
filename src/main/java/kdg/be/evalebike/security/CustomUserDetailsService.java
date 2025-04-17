@@ -90,8 +90,9 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
 
-        return new CustomUserDetails(id, username, password, Collections.singletonList(authority));
+        return new CustomUserDetails(id, username, password, Collections.singletonList(authority), user);
     }
+
 }
 
 
