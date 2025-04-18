@@ -68,7 +68,10 @@ function sendDoneRequest() {
 
     fetch('/api/benches/occupy-bench', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            [csrfHeaderName]: csrfToken
+        },
         body: JSON.stringify({ id: benchId })
     })
         .then(response => {
@@ -99,3 +102,4 @@ function sendDoneRequest() {
             console.error('Error:', error);
         });
 }
+window.sendDoneRequest = sendDoneRequest;
