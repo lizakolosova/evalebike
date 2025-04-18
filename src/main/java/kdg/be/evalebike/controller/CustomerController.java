@@ -5,6 +5,7 @@ import kdg.be.evalebike.controller.viewmodel.CustomerViewModel;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.service.CustomerService;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Controller
@@ -21,7 +23,6 @@ import java.util.Optional;
 public class CustomerController {
 
     private final CustomerService customerService;
-
     public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }
@@ -67,7 +68,10 @@ public class CustomerController {
     }
 
     @GetMapping("/history-test")
-    public String getAllTestResults() {
+    public String viewTestHistory(Authentication authentication, Model model) {
+        String username = authentication.getName(); // customer's email
+        List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(username);
+        model.addAttribute("testHistory", history);
         return "customer/history-testResults";
     }
 
