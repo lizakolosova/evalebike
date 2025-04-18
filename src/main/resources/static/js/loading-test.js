@@ -1,3 +1,5 @@
+import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+
 function checkStatus() {
     fetch('/api/test-status')
         .then(response => response.json())
@@ -15,7 +17,11 @@ function checkStatus() {
 
                 fetch(`/api/benches/release-bench/${benchId}`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        [csrfHeaderName]: csrfToken
+                    },
                 })
                     .then(response => {
                         if (response.ok) {
