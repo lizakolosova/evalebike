@@ -23,6 +23,10 @@ public class BikeTestExecution {
     @JoinColumn(name = "test_type_id", referencedColumnName = "id")
     private BikeTestType testType;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bike_id", referencedColumnName = "id")
+    private Bike bike;
+
     @OneToMany(mappedBy = "bikeTestExecution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<BikeTestResult> testResults;
 

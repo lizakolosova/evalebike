@@ -16,8 +16,6 @@
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
-
-
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -30,25 +28,24 @@
             <h1>Test History</h1>
         </div>
 
-        <!-- Test Results -->
+        <!-- Dynamic Test Cards -->
         <div class="row g-4 center">
-
-            <div class="col-md-6 col-lg-4">
+            <div class="col-md-6 col-lg-4" th:each="test : ${testHistory}">
                 <div class="customer-card-side">
                     <div class="customer-card-header-side"></div>
                     <div class="customer-content-side">
-                        <h3 class="mb-0">Stress Test</h3>
-                        <p>Name: Ervin</p>
-                        <p>Bike: BMW</p>
-                        <a th:href="@{/customers/latest-test}" class="btn btn-primary">
+                        <h3 class="mb-0" th:text="${test.testType}">Test Type</h3>
+                        <p th:text="'Bike: ' + ${test.bikeBrand}">Bike Brand</p>
+                        <!-- Optionally more info -->
+                        <a th:href="@{'/customers/test-detail/' + ${test.testExecutionId}}" class="btn btn-primary">
                             Select <i class="fas fa-arrow-right ms-2"></i>
                         </a>
                     </div>
                 </div>
-
             </div>
-
         </div>
 
     </div>
 </div>
+</body>
+</html>

@@ -1,19 +1,20 @@
 package kdg.be.evalebike.service.implementation;
 
+import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
 import kdg.be.evalebike.domain.Bike;
+import kdg.be.evalebike.domain.BikeTestExecution;
+import kdg.be.evalebike.domain.BikeTestResult;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.repository.BikeRepository;
-import kdg.be.evalebike.repository.CustomerRepository;
+import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.CustomerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
 
-import java.util.ArrayList;
-import java.util.Optional;
+import java.util.List;
 import java.util.stream.Collectors;
 
 
@@ -23,10 +24,15 @@ public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
     private final BikeRepository bikeRepository;
+    private final BikeTestExecutionRepository testExecutionRepository;
+    private final TestResultRepository testResultRepository;
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
     );
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository,BikeTestExecutionRepository testExecutionRepository,
+                               TestResultRepository testResultRepository) {
+        this.testExecutionRepository = testExecutionRepository;
+        this.testResultRepository = testResultRepository;
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
     }
@@ -66,7 +72,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public Customer getByID(Integer id) {
-        return customerRepository.findById(id).orElseThrow(() -> new RuntimeException("Customer not found"));
+        return customerRepository.findById(id).get();
     }
 
     @Override
@@ -89,23 +95,6 @@ public class CustomerServiceImpl implements CustomerService {
         return bikeRepository.findByCustomerId(customerId);
     }
 
-    @Override
-    public Customer patch(Integer customerId, String email, String name, String surname, String phoneNumber) {
-        final Customer customer = getByID(customerId);
-        if (email != null && !email.isEmpty()) {
-            customer.setEmail(email);
-        }
-        if (name != null && !name.isEmpty()) {
-            customer.setName(name);
-        }
-        if (surname != null && !surname.isEmpty()) {
-            customer.setSurname(surname);
-        }
-        if (phoneNumber != null && !phoneNumber.isEmpty()) {
-            customer.setPhoneNumber(phoneNumber);
-        }
-        return customer;
-    }
 
     @Override
     public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
@@ -147,5 +136,86 @@ public class CustomerServiceImpl implements CustomerService {
         return customers.stream().distinct().collect(Collectors.toList());
     }
 
+
+    @Override
+    public Map<String, Object> getTestResultForCustomer(Integer id) {
+        Map<String, Object> response = new HashMap<>();
+
+        BikeTestExecution testExecution = testExecutionRepository.findByIdWithBikeAndCustomer(id);
+        if (testExecution == null) return null;
+
+        List<BikeTestResult> testResults = testResultRepository.findByBikeTestExecutionFetch(testExecution);
+
+        String testReport = String.format(
+                "Test Type: %s\nExecution ID: %d\n",
+                testExecution.getTestType().getTestName(),
+                testExecution.getId()
+        );
+
+        List<Map<String, String>> resultData = new ArrayList<>();
+        for (BikeTestResult result : testResults) {
+            Map<String, String> resultMap = new HashMap<>();
+            resultMap.put("column", result.getBikeTestCriteria().getCriteria());
+            resultMap.put("value", String.valueOf(result.getValue()));
+            resultData.add(resultMap);
+        }
+
+        Bike bike = testExecution.getBike();
+        Customer customer = bike.getCustomer();
+
+        response.put("testReport", testReport);
+        response.put("resultData", resultData);
+        response.put("customer", Map.of(
+                "name", customer.getName() + " " + customer.getSurname(),
+                "phoneNumber", customer.getPhoneNumber()
+        ));
+        response.put("bike", Map.of(
+                "brand", bike.getBrand(),
+                "motorType", bike.getMotorType(),
+                "description", bike.getDescription()
+        ));
+
+        return response;
+    }
+
+    @Override
+    public List<Map<String, Object>> getTestHistoryForCustomer(String username) {
+        Customer customer = customerRepository.findByEmail(username)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        List<Map<String, Object>> history = new ArrayList<>();
+        List<Bike> bikes = customer.getBikes();
+
+        for (Bike bike : bikes) {
+            for (BikeTestExecution execution : testExecutionRepository.findByBikeIdWithTestType(bike.getId())) {
+                Map<String, Object> entry = new HashMap<>();
+                entry.put("testExecutionId", execution.getId());
+                entry.put("testType", execution.getTestType().getTestName());
+                entry.put("bikeBrand", bike.getBrand());
+                entry.put("bikeId", bike.getId());
+                history.add(entry);
+            }
+        }
+
+        return history;
+    }
+
+    @Override
+    public Customer patch(Integer customerId, String email, String name, String surname, String phoneNumber) {
+        final Customer customer = getByID(customerId);
+        if (email != null && !email.isEmpty()) {
+            customer.setEmail(email);
+        }
+        if (name != null && !name.isEmpty()) {
+            customer.setName(name);
+        }
+        if (surname != null && !surname.isEmpty()) {
+            customer.setSurname(surname);
+        }
+        if (phoneNumber != null && !phoneNumber.isEmpty()) {
+            customer.setPhoneNumber(phoneNumber);
+        }
+        return customer;
+    }
 
 }

@@ -108,7 +108,7 @@ INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES
 -- Insert into test_executions first to ensure ID 5 exists
 INSERT INTO test_executions (id, test_type_id) VALUES (5, 1);
 
-INSERT INTO test_executions (id, test_type_id) VALUES (3, 2); --for ccustomer becaus e i'm way
+INSERT INTO test_executions (id, test_type_id) VALUES (3, 2);
 
 
 
@@ -118,7 +118,7 @@ INSERT INTO test_results (value, test_criteria_id, test_execution_id) VALUES
                                                                           ('200', 2, 5);
 -- Insert into test_types (for the STRESS test type)
 INSERT INTO test_types (test_name) VALUES
-    ('STRESS');
+    ('STRESS'),('FAST'),('EFFICIENT'),('MANUAL');
 
 -- Insert into test_criterias
 INSERT INTO test_criterias (criteria, units) VALUES

@@ -7,7 +7,6 @@ function fetchTestReport() {
         .then(response => response.json())  // Get the response as JSON
         .then(data => {
             if (data.error) {
-
                 document.getElementById('loadingSpinner').style.display = 'none';
                 document.getElementById('reportSection').style.display = 'block';
                 document.getElementById('testReport').textContent = data.error;
@@ -16,8 +15,18 @@ function fetchTestReport() {
 
             const testReport = data.testReport;
             const csvData = data.csvData;
+            const bikeInfo = data.bikeInfo;
+            const customerInfo = data.customerInfo;
 
+            // Display Bike Info
+            document.getElementById('bikeInfo').textContent = bikeInfo;
+
+            // Display Customer Info
+            document.getElementById('customerInfo').textContent = customerInfo;
+
+            // Display the Test Report
             document.getElementById('testReport').textContent = testReport;
+
             processCSVData(csvData);
 
             // Show the content after processing

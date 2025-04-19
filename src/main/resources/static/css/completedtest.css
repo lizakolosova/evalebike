@@ -1,0 +1,58 @@
+/* General Styling */
+.section-content {
+    display: none;
+}
+
+.section-content.show-content {
+    display: block;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.detail-card {
+    margin-bottom: 15px;
+}
+
+.detail-card p {
+    font-size: 1.1rem;
+}
+
+.btn-primary.toggle-button {
+    margin-bottom: 15px;
+}
+
+.table th, .table td {
+    vertical-align: middle;
+}
+
+#graphSection {
+    margin-top: 30px;
+}
+
+.header h1 {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.header p {
+    font-size: 1.2rem;
+}
+
+.btn {
+    transition: background-color 0.3s;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
+
+.btn-secondary {
+    transition: background-color 0.3s;
+}
+
+.btn-secondary:hover {
+    background-color: #6c757d;
+}
