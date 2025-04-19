@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 @Service
+@Transactional
 public class TestExecutionServiceImpl implements TestExecutionService {
 
     private final BikeTestExecutionRepository testExecutionRepository;
@@ -19,7 +20,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     private final BikeRepository bikeRepository;
 
     public TestExecutionServiceImpl(BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, BikeTestTypeRepository testTypeRepository
-    , BikeRepository bikeRepository) {
+            , BikeRepository bikeRepository) {
         this.testExecutionRepository = testExecutionRepository;
         this.testResultRepository = testResultRepository;
         this.testCriteriaRepository = testCriteriaRepository;
@@ -27,7 +28,6 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         this.bikeRepository=bikeRepository;
     }
 
-    @Transactional
     @Override
     public BikeTestExecution saveTestExecution(TestRequestDTO testRequest) {
         BikeTestType testType = testTypeRepository.findByTestName(testRequest.getTestType().toUpperCase())

@@ -1,5 +1,7 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 
+document.getElementById('doneBtn').addEventListener('click', sendDoneRequest);
+
 function fetchAvailableBenches() {
     fetch('/api/benches/get-available-benches')
         .then(response => {

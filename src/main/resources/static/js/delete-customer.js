@@ -16,3 +16,5 @@ async function deleteCustomer(id){
         throw new Error("Error: " + response.statusText);
     }
 }
+
+window.deleteCustomer = deleteCustomer;

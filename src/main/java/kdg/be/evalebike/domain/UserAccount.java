@@ -23,6 +23,9 @@ public class UserAccount {
     @Transient
     private String Role;
 
+    @Enumerated(EnumType.STRING)
+    private UserStatus status;
+
     public String getRole() {
         // Default role or determine based on class name
         return this.getClass().getSimpleName().toUpperCase();

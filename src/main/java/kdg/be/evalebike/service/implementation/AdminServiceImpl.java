@@ -2,6 +2,7 @@ package kdg.be.evalebike.service.implementation;
 
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.domain.UserStatus;
 import kdg.be.evalebike.repository.AdminRepository;
 import kdg.be.evalebike.service.AdminService;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +27,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public Admin add(String name, String surname, String email, String phoneNumber, String password) {
+    public Admin add(String name, String surname, String email, String phoneNumber, String password, UserStatus status) {
         final Admin admin = new Admin();
         admin.setName(name);
         admin.setSurname(surname);
@@ -34,6 +35,7 @@ public class AdminServiceImpl implements AdminService {
         admin.setPhoneNumber(phoneNumber);
         admin.setPassword(passwordEncoder.encode(password));
         admin.setCreatedDate(LocalDate.now());
+        admin.setStatus(status);
         log.info("Admin added: {}", admin.getEmail());
         return adminRepository.save(admin);
     }

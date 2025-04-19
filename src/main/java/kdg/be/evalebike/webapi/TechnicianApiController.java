@@ -2,14 +2,17 @@ package kdg.be.evalebike.webapi;
 
 
 import jakarta.validation.Valid;
-import kdg.be.evalebike.domain.Technician;
+import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianAddedDTO;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianMapper;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianResponseDTO;
+import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/technician")
@@ -23,10 +26,30 @@ public class TechnicianApiController {
     }
 
     @PostMapping()
-    public ResponseEntity<TechnicianResponseDTO> technicianRegister(@Valid @RequestBody TechnicianAddedDTO technicianDTO) {
+    public ResponseEntity<TechnicianResponseDTO> technicianRegister(@Valid @RequestBody TechnicianAddedDTO technicianDTO,
+                                                                    Authentication authentication) {
+        // // Get the current user's details from authentication
+
+        // Get current user details from the authentication object
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        // Retrieve the actual User object (Admin, SuperAdmin, etc.)
+        Object currentUser = customUserDetails.getUser();
+
+        UserStatus status;
+
         Technician technician = technicianMapper.toEntity(technicianDTO); // Convert DTO to Entity
+        if (currentUser instanceof SuperAdmin) {
+            status = UserStatus.APPROVED; // SuperAdmin adds Admin -> APPROVED
+        } else if (currentUser instanceof Technician) {
+            status = UserStatus.PENDING;
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
+        }
+
+        technician.setStatus(status);
         Technician savedTechnician = technicianService.addTechnician(technician); // Save Technician
         TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
+
 }
