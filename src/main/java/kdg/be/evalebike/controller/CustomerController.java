@@ -3,9 +3,12 @@ package kdg.be.evalebike.controller;
 import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
 import kdg.be.evalebike.controller.viewmodel.CustomerViewModel;
 import kdg.be.evalebike.domain.Bike;
+import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
@@ -13,23 +16,29 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 @Controller
 @RequestMapping("/customers")
+@Transactional
 public class CustomerController {
 
     private final CustomerService customerService;
 
     private final TechnicianService technicianService;
+    private final BikeTestExecutionRepository bikeTestExecutionRepository;
 
-    public CustomerController(CustomerService customerService, TechnicianService technicianService) {
+    public CustomerController(CustomerService customerService, TechnicianService technicianService, BikeTestExecutionRepository bikeTestExecutionRepository) {
         this.customerService = customerService;
         this.technicianService = technicianService;
+        this.bikeTestExecutionRepository=bikeTestExecutionRepository;
     }
 
     @GetMapping("/addUser")
@@ -43,7 +52,6 @@ public class CustomerController {
         return "register-customer";
     }
 
-    @Transactional
     @GetMapping("/main-page")
     public ModelAndView homePage() {
         var mav = new ModelAndView("customer/customer-dashboard");
@@ -73,6 +81,49 @@ public class CustomerController {
         return "customer/latest-testResult";
     }
 
+    @GetMapping("/test-detail")
+    public String getLatestTest(){
+        System.out.println("CALLLLLLL");
+            String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
+            List<BikeTestExecution> ex = bikeTestExecutionRepository.findExecutions();
+            BikeTestExecution latest = null;
+            for (BikeTestExecution exec : ex) {
+                if (exec.getBike() != null && exec.getBike().getCustomer().getEmail().equals(username)) {
+                    System.out.println("COMPARATOR: " + exec.getBike().getCustomer().getEmail() + " / " + username);
+                    if (latest == null || exec.getExecutedAt().isAfter(latest.getExecutedAt())) {
+                        latest = exec;
+                    }
+                }
+            }
+            System.out.println("SOX :" + latest==null );
+            System.out.println("SOX2 : " + latest.getId());
+        return latest==null ? "redirect:/customers/customer-dashboard" : "redirect:/customers/test-detail/" + latest.getId();
+    }
+
+    @GetMapping("/test-detail/{id}")
+    public String getTest(@PathVariable(required = false) Integer id, Model m) {
+        BikeTestExecution execution = bikeTestExecutionRepository.findByIdWithDetails(id);
+
+        if (execution == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found for ID: " + id);
+        }
+        Bike bike = execution.getBike();
+        m.addAttribute("bikeBrand",bike.getBrand());
+        m.addAttribute("bikeType",bike.getMotorType());
+        String formattedDate = execution.getExecutedAt().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+        m.addAttribute("date", formattedDate);
+        //hardcoded stuff here(once we get more clarifications that's when we'll dynamically determine the rating etcetc)
+        m.addAttribute("rating", "A");
+        Map<String, Boolean> testResults = new LinkedHashMap<>();
+        testResults.put("Battery Capacity Test", true);
+        testResults.put("Brake Test", false);
+        testResults.put("Lighting Test", true);
+        testResults.put("Tire Quality Test", true);
+        testResults.put("Full Power Test", false);
+        m.addAttribute("testResults", testResults);
+        return "customer/test-details";
+    }
+
     @GetMapping("/history-test")
     public String viewTestHistory(Authentication authentication, Model model) {
         String username = authentication.getName(); // customer's email
@@ -81,7 +132,6 @@ public class CustomerController {
         return "customer/history-testResults";
     }
 
-    @Transactional
     @GetMapping("/account")
     public ModelAndView getAccount() {
 

@@ -35,7 +35,7 @@
                     <div class="customer-card-header-side"></div>
                     <div class="customer-content-side">
                         <h3 class="mb-0" th:text="${test.bikeBrand}">Bike Brand</h3>
-                        <p th:text="${#temporals.format(test.date, 'dd MMM yyyy HH:mm')}">Date</p>
+                        <p th:text="${#temporals.format(test.date, 'dd MMM yyyy')}">Date</p>
                         <!-- Optionally more info -->
                         <a th:href="@{'/customers/test-detail/' + ${test.testExecutionId}}" class="btn btn-primary">
                             Select <i class="fas fa-arrow-right ms-2"></i>
