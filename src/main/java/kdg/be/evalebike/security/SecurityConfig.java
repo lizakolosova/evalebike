@@ -17,7 +17,11 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(final HttpSecurity security) throws Exception {
         return security
+
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(
+                                antMatcher("/users/set-password"),
+                                antMatcher("/api/users/*/password")).permitAll()
                         .requestMatchers("/login", "/register").permitAll()
                         .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
@@ -59,7 +63,6 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        return passwordEncoder;
+        return new BCryptPasswordEncoder();
     }
 }

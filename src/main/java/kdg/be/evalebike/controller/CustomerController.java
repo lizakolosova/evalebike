@@ -49,7 +49,7 @@ public class CustomerController {
     @GetMapping("/register")
     public String showRegisterPage(Model model) {
         model.addAttribute("technicians", technicianService.getAllTechnicians());
-        return "register-customer";
+        return "technician/register-customer";
     }
 
     @GetMapping("/main-page")
@@ -83,16 +83,16 @@ public class CustomerController {
 
     @GetMapping("/test-detail")
     public String getLatestTest(){
-            String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
-            List<BikeTestExecution> ex = bikeTestExecutionRepository.findExecutions();
-            BikeTestExecution latest = null;
-            for (BikeTestExecution exec : ex) {
-                if (exec.getBike() != null && exec.getBike().getCustomer().getEmail().equals(username)) {
-                    if (latest == null || exec.getExecutedAt().isAfter(latest.getExecutedAt())) {
-                        latest = exec;
-                    }
+        String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
+        List<BikeTestExecution> ex = bikeTestExecutionRepository.findExecutions();
+        BikeTestExecution latest = null;
+        for (BikeTestExecution exec : ex) {
+            if (exec.getBike() != null && exec.getBike().getCustomer().getEmail().equals(username)) {
+                if (latest == null || exec.getExecutedAt().isAfter(latest.getExecutedAt())) {
+                    latest = exec;
                 }
             }
+        }
         return latest==null ? "redirect:/customers/customer-dashboard" : "redirect:/customers/test-detail/" + latest.getId();
     }
 
@@ -164,10 +164,6 @@ public class CustomerController {
             mav.setViewName("error");
             mav.addObject("errorMessage", "Error loading customer details.");
         }
-
         return mav;
-
     }
-
-
 }

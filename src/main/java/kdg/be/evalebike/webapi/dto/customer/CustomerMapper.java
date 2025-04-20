@@ -17,7 +17,6 @@ public interface CustomerMapper {
     CustomerFilterDTO toFilterDTO(Customer customer);
 
     @Mapping(target = "id", ignore = true) // ID is auto-generated
-    @Mapping(target = "password", source = "password", qualifiedByName = "encodePassword") // Hash password
     @Mapping(target = "technician", source = "technicianId", qualifiedByName = "mapTechnicianId") // ✅ Convert technicianId to Technician
     @Mapping(target = "bikes", ignore = true) // Ignoring bikes mapping
     Customer toEntity(CustomerAddedDTO dto);
