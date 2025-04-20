@@ -2,7 +2,6 @@ package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
 import kdg.be.evalebike.controller.viewmodel.CustomerViewModel;
-import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
@@ -40,7 +39,7 @@ public class CustomerController {
     @GetMapping("/register")
     public String showRegisterPage(Model model) {
         model.addAttribute("technicians", technicianService.getAllTechnicians());
-        return "register-customer";
+        return "technician/register-customer";
     }
 
     @Transactional

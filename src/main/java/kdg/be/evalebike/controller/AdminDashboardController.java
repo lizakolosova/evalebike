@@ -26,7 +26,7 @@ public class AdminDashboardController {
         model.addAttribute("totalBenches", adminDashboardServiceImpl.getTotalBenches());
         model.addAttribute("recentErrors", adminDashboardServiceImpl.getRecentErrors());
         model.addAttribute("recentActivities", adminDashboardServiceImpl.getRecentActivityLogs());
-        return "admin-dashboard";
+        return "admin/admin-dashboard";
     }
 
     @GetMapping("/searchBench")
@@ -42,6 +42,6 @@ public class AdminDashboardController {
         model.addAttribute("benches", benches);
         model.addAttribute("status", status);
 
-        return "benches";
+        return "admin/benches";
     }
 }
