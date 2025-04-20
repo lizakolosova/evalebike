@@ -104,6 +104,11 @@ public class CustomerController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found for ID: " + id);
         }
         Bike bike = execution.getBike();
+        String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
+        if(!bike.getCustomer().getEmail().equals(username)){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Access not allowed");
+        }
+
         m.addAttribute("bikeBrand",bike.getBrand());
         m.addAttribute("bikeType",bike.getMotorType());
         String formattedDate = execution.getExecutedAt().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
