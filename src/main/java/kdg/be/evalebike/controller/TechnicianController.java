@@ -95,17 +95,17 @@ public class TechnicianController {
             } else {
                 model.addAttribute("error", "Failed to get test ID.");
             }
-            return "test-page"; // Render the HTML page
+            return "technician/test-page"; // Render the HTML page
         } catch (Exception e) {
             model.addAttribute("error", "Error fetching the data: " + e.getMessage());
-            return "test-page"; // Render the page with an error message
+            return "technician/test-page"; // Render the page with an error message
         }
-    }
+    } //Yiannis and Ervin should change itttttt
 
 
     @GetMapping("/loading")
     public String showLoadingPage() {
-        return "loading-test"; // Returns the HTML page
+        return "technician/loading-test"; // Returns the HTML page
     }
 
     //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
