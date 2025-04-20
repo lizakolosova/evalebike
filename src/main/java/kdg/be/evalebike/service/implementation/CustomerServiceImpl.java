@@ -7,6 +7,7 @@ import kdg.be.evalebike.domain.BikeTestResult;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.UserAccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -26,15 +27,16 @@ public class CustomerServiceImpl implements CustomerService {
     private final BikeRepository bikeRepository;
     private final BikeTestExecutionRepository testExecutionRepository;
     private final TestResultRepository testResultRepository;
+    private final UserAccountService userAccountService;
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
     );
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository,BikeTestExecutionRepository testExecutionRepository,
-                               TestResultRepository testResultRepository) {
-        this.testExecutionRepository = testExecutionRepository;
-        this.testResultRepository = testResultRepository;
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService) {
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
+        this.testExecutionRepository = testExecutionRepository;
+        this.testResultRepository = testResultRepository;
+        this.userAccountService = userAccountService;
     }
 
     @Override
@@ -63,7 +65,9 @@ public class CustomerServiceImpl implements CustomerService {
                 logger.error("Customer name is invalid: {}", customer.getName());
                 throw new RuntimeException();
             }
-            return customerRepository.save(customer);
+            customerRepository.save(customer);
+            userAccountService.sendPasswordSetupEmail(customer);
+            return customer;
         } catch (RuntimeException e) {
             logger.error(e.getMessage());
             throw e;

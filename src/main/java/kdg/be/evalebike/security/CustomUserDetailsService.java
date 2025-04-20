@@ -65,7 +65,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
 
-    private CustomUserDetails createUserDetails(Object user, String role) {
+    private CustomUserDetails createUserDetails(UserAccount user, String role) {
         String username;
         String password;
         Integer id;

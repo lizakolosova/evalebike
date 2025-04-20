@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 @ToString
@@ -25,6 +28,9 @@ public class UserAccount {
 
     @Enumerated(EnumType.STRING)
     private UserStatus status;
+
+    @OneToMany(mappedBy = "user", orphanRemoval = true)
+    private List<PasswordResetToken> tokens;
 
     public String getRole() {
         // Default role or determine based on class name
