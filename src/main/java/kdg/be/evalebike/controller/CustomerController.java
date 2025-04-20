@@ -83,20 +83,16 @@ public class CustomerController {
 
     @GetMapping("/test-detail")
     public String getLatestTest(){
-        System.out.println("CALLLLLLL");
             String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
             List<BikeTestExecution> ex = bikeTestExecutionRepository.findExecutions();
             BikeTestExecution latest = null;
             for (BikeTestExecution exec : ex) {
                 if (exec.getBike() != null && exec.getBike().getCustomer().getEmail().equals(username)) {
-                    System.out.println("COMPARATOR: " + exec.getBike().getCustomer().getEmail() + " / " + username);
                     if (latest == null || exec.getExecutedAt().isAfter(latest.getExecutedAt())) {
                         latest = exec;
                     }
                 }
             }
-            System.out.println("SOX :" + latest==null );
-            System.out.println("SOX2 : " + latest.getId());
         return latest==null ? "redirect:/customers/customer-dashboard" : "redirect:/customers/test-detail/" + latest.getId();
     }
 
@@ -150,7 +146,7 @@ public class CustomerController {
                         .toList();
 
                 if (!bikes.isEmpty()) {
-                    mav.addObject("bike", bikes.getLast());
+                    mav.addObject("bike", bikes.getLast()); //continue edo
                 } else {
                     mav.addObject("bike", null);
                 }
