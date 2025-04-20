@@ -193,6 +193,8 @@ public class CustomerServiceImpl implements CustomerService {
                 entry.put("testType", execution.getTestType().getTestName());
                 entry.put("bikeBrand", bike.getBrand());
                 entry.put("bikeId", bike.getId());
+                entry.put("bikeType",bike.getMotorType());
+                entry.put("date",execution.getExecutedAt());
                 history.add(entry);
             }
         }

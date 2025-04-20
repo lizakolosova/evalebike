@@ -1,226 +1,262 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Customer - eVALeBike</title>
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap & Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
 
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+
     <style>
-        /* Animated Horizontal Bar */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to right, #f0f8ff, #e6f0ff);
+            color: #333;
+            padding-bottom: 50px;
+        }
+
+        h1, h3 {
+            color: #004080;
+            font-weight: 600;
+            transition: 0.3s ease-in-out;
+        }
+
+        h1:hover, h3:hover {
+            text-shadow: 0 0 8px rgba(0, 64, 128, 0.4);
+            color: #002244;
+        }
+
+        .dashboard-container {
+            padding-top: 20px;
+        }
+
         .rating-bar-container {
             width: 100%;
-            height: 50px;
+            height: 30px;
             background: linear-gradient(to right,
-            #ff0000 0%,       /* F */
-            #ff6600 14%,      /* D */
-            #ffcc00 28%,      /* C */
-            #ff9900 42%,      /* B */
-            #66cc66 57%,      /* B+ */
-            #66ff66 71%,      /* A */
-            #33cc33 85%,      /* A+ */
-            #00ff00 100%      /* Excellent */
-            );
+            #ff4d4d 0%, #ff944d 14%, #ffc107 28%, #ffcc80 42%,
+            #a8e6cf 57%, #66ff99 71%, #33cc66 85%, #00e676 100%);
+            border-radius: 15px;
             position: relative;
-            border-radius: 25px;
-            margin-top: 20px;
-            border: 2px solid #000;
+            border: 1px solid #ccc;
+            overflow: hidden;
         }
 
-        /* The arrow itself */
         .rating-arrow {
             position: absolute;
-            top: -15px;
-            left: 0;
-            transform: translateX(-50%);
-            font-size: 2rem;
-            color: #fff;
-            transition: left 2s ease;
-        }
-
-        /* The text that will show the rating description */
-        .rating-text {
-            text-align: center;
+            top: -12px;
             font-size: 1.5rem;
-            margin-top: 20px;
-            opacity: 0;
-            transition: opacity 1s ease;
+            color: #004080;
         }
 
-        /* To style the grades below the rating bar */
         .grade-labels {
             display: flex;
             justify-content: space-between;
-            font-size: 1rem;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .rating-text, .rating-description {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
             margin-top: 10px;
         }
 
-        .grade-labels span {
-            color: #000;
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 50, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 100, 0.1);
+        }
+
+        .list-group-item {
+            background: #ffffff;
+            transition: background 0.2s ease;
+        }
+
+        .list-group-item:hover {
+            background: #f2f9ff;
         }
     </style>
-
 </head>
 <body>
+
+<!-- NAVBAR -->
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
+<!-- CONTENT -->
 <div class="dashboard-container">
     <div class="container py-4">
 
         <!-- Header -->
-        <div class="dashboard-header mb-4">
-            <h1>This is your Latest Test</h1>
+        <div class="text-center mb-5">
+            <h1>Your Latest eBike Test</h1>
+            <p class="text-muted">Below is a detailed breakdown of your bike’s current condition.</p>
         </div>
 
-        <div class="row">
-            <!-- Bike Details Section -->
+        <div class="row g-4">
+            <!-- Bike Details -->
             <div class="col-md-6">
-                <h3>Bike Details</h3>
-                <ul class="list-group">
-                    <li class="list-group-item"><strong>Bike Name:</strong> eVALeBike X200</li>
-                    <li class="list-group-item"><strong>Model:</strong> 2024</li>
-                    <li class="list-group-item"><strong>Serial Number:</strong> 9876543210</li>
-                    <li class="list-group-item"><strong>Battery Capacity:</strong> 500 Wh</li>
-                    <li class="list-group-item"><strong>Motor Power:</strong> 750 W</li>
-                    <li class="list-group-item"><strong>Weight:</strong> 24 kg</li>
-                </ul>
+                <div class="card p-4">
+                    <h3 class="mb-3">Bike Details</h3>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><strong>Bike Name:</strong> eVALeBike X200</li>
+                        <li class="list-group-item"><strong>Model:</strong> 2024</li>
+                        <li class="list-group-item"><strong>Serial Number:</strong> 9876543210</li>
+                        <li class="list-group-item"><strong>Battery Capacity:</strong> 500 Wh</li>
+                        <li class="list-group-item"><strong>Motor Power:</strong> 750 W</li>
+                        <li class="list-group-item"><strong>Weight:</strong> 24 kg</li>
+                    </ul>
+                </div>
             </div>
 
-            <!-- Bike Quality Rating Section -->
+            <!-- Rating -->
             <div class="col-md-6">
-                <h3>Bike Quality Rating</h3>
+                <div class="card p-4">
+                    <h3 class="mb-3">Bike Quality Rating</h3>
 
-                <!-- Animated Rating Bar -->
-                <div class="rating-bar-container">
-                    <div class="rating-arrow">
-                        <i class="fas fa-arrow-circle-right"></i>
+                    <!-- Rating Bar -->
+                    <div class="rating-bar-container">
+                        <div class="rating-arrow" id="rating-arrow">
+                            <i class="fas fa-caret-down"></i>
+                        </div>
                     </div>
+
+                    <!-- Grade Labels -->
+                    <div class="grade-labels">
+                        <span>F</span><span>D</span><span>C</span><span>B</span><span>A</span><span>A+</span>
+                    </div>
+
+                    <!-- Rating Text -->
+                    <div class="rating-text text-center fw-bold" id="rating-text"></div>
+                    <div class="rating-description text-center text-muted" id="rating-description"></div>
                 </div>
-
-                <!-- Grade Labels -->
-                <div class="grade-labels">
-                    <span>F</span>
-                    <span>D</span>
-                    <span>C</span>
-                    <span>B</span>
-                    <span>A</span>
-                    <span>A+</span>
-                </div>
-
-                <!-- Text Description (Will be displayed after the animation) -->
-                <div class="rating-text" id="rating-text"></div>
-                <div class="rating-description" id="rating-description"></div>
-
             </div>
         </div>
 
-        <!-- Test Results Section -->
-        <div class="row mt-4">
+        <!-- Test Results -->
+        <div class="row mt-5">
             <div class="col-md-12">
-                <h3>Test Results</h3>
-                <ul class="list-group">
-                    <li class="list-group-item">
-                        <strong>Battery Capacity Test:</strong>
-                        <i class="fas fa-check-circle text-success"></i> Passed
-                    </li>
-                    <li class="list-group-item">
-                        <strong>Brake Test:</strong>
-                        <i class="fas fa-times-circle text-danger"></i> Failed
-                    </li>
-                    <li class="list-group-item">
-                        <strong>Lighting Test:</strong>
-                        <i class="fas fa-check-circle text-success"></i> Passed
-                    </li>
-                    <li class="list-group-item">
-                        <strong>Tire Quality Test:</strong>
-                        <i class="fas fa-check-circle text-success"></i> Passed
-                    </li>
-                    <li class="list-group-item">
-                        <strong>Full Power Test:</strong>
-                        <i class="fas fa-times-circle text-danger"></i> Failed
-                    </li>
-                </ul>
+                <div class="card p-4">
+                    <h3 class="mb-3">Test Results</h3>
+                    <ul class="list-group">
+                        <li class="list-group-item">
+                            <strong>Battery Capacity Test:</strong> <i class="fas fa-check-circle text-success"></i> Passed
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Brake Test:</strong> <i class="fas fa-times-circle text-danger"></i> Failed
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Lighting Test:</strong> <i class="fas fa-check-circle text-success"></i> Passed
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Tire Quality Test:</strong> <i class="fas fa-check-circle text-success"></i> Passed
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Full Power Test:</strong> <i class="fas fa-times-circle text-danger"></i> Failed
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
 
     </div>
 </div>
 
-<!-- Custom JS to Control Animation -->
+<!-- RATING BAR SCRIPT -->
 <script>
-    // This function will animate the rating bar based on the grade assigned
-    window.onload = function() {
-        // Define the rating
-        let rating = 'A'; // You can change this value dynamically based on test results
+    window.onload = function () {
+        const rating = 'A'; // Change dynamically if needed
+        const arrow = document.getElementById('rating-arrow');
+        const ratingTextEl = document.getElementById('rating-text');
+        const ratingDescEl = document.getElementById('rating-description');
 
-        // Set the position for each grade
-        let gradePosition = 0;
-        let ratingText = '';
-        let ratingDescription = '';
+        const positions = {
+            'F': 5,
+            'D': 28,
+            'C': 42,
+            'B': 57,
+            'A': 71,
+            'A+': 85
+        };
 
-        switch (rating) {
-            case 'A+':
-                gradePosition = 85; // 85% for A+
-                ratingText = 'Excellent';
-                ratingDescription = 'Your bike is in perfect condition! High-end components and excellent performance. Top-notch quality.';
-                break;
-            case 'A':
-                gradePosition = 71; // 71% for A
-                ratingText = 'Very Good';
-                ratingDescription = 'Your bike is in great condition! Performs well and offers excellent value.';
-                break;
-            case 'B':
-                gradePosition = 57; // 57% for B
-                ratingText = 'Good';
-                ratingDescription = 'Your bike is in good condition, with minor areas that could be improved.';
-                break;
-            case 'C':
-                gradePosition = 42; // 42% for C
-                ratingText = 'Fair';
-                ratingDescription = 'Your bike is decent, but it could definitely use improvements in performance and quality.';
-                break;
-            case 'D':
-                gradePosition = 28; // 28% for D
-                ratingText = 'Below Average';
-                ratingDescription = 'Your bike is in below-average condition. Immediate attention is required to avoid serious issues.';
-                break;
-            case 'F':
-                gradePosition = 0; // 0% for F
-                ratingText = 'Poor';
-                ratingDescription = 'Your bike is in poor condition. Urgent repairs are recommended before further use.';
-                break;
-            default:
-                gradePosition = 0;
-                ratingText = 'Unknown';
-                ratingDescription = 'No rating available.';
-        }
+        const texts = {
+            'A+': ['Excellent', 'Top-tier performance and quality. Ready for any ride!'],
+            'A': ['Very Good', 'Great condition with solid performance and features.'],
+            'B': ['Good', 'Reliable with some areas to improve.'],
+            'C': ['Fair', 'Usable but some components may need attention.'],
+            'D': ['Below Average', 'Consider service soon. Safety may be impacted.'],
+            'F': ['Poor', 'Unsafe condition. Do not ride without servicing.']
+        };
 
-        // Apply animation for the arrow
-        document.querySelector('.rating-arrow').style.left = gradePosition + '%';
+        let target = positions[rating] || 5;
+        let current = 0;
 
-        // Show the rating text with a slight delay before showing the description
-        setTimeout(function() {
-            document.getElementById('rating-text').innerText = ratingText;
-            document.getElementById('rating-text').style.opacity = 1;
-        }, 2000); // Delay before showing the rating text
-
-        // Show the description with an additional delay
-        setTimeout(function() {
-            document.getElementById('rating-description').innerText = ratingDescription;
-            document.getElementById('rating-description').style.opacity = 1;
-        }, 3000); // Delay before showing the description
+        const interval = setInterval(() => {
+            if (current >= target) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    ratingTextEl.textContent = texts[rating][0];
+                    ratingDescEl.textContent = texts[rating][1];
+                    ratingTextEl.style.opacity = 1;
+                    ratingTextEl.style.transform = 'translateY(0)';
+                    ratingDescEl.style.opacity = 1;
+                    ratingDescEl.style.transform = 'translateY(0)';
+                }, 300);
+            } else {
+                current += 1;
+                arrow.style.left = current + '%';
+            }
+        }, 15); // controls speed
     };
 </script>
+
+<div class="text-center mt-4">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
+        <i class="fas fa-qrcode me-2"></i> Show QR Code
+    </button>
+</div>
+
+<div class="modal fade" id="qrCodeModal" tabindex="-1" aria-labelledby="qrCodeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title" id="qrCodeModalLabel">Scan to View This Page</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <img id="qrCodeImage" src="" alt="QR Code" class="img-fluid" style="max-width: 250px;" />
+                <p class="text-muted mt-3" style="font-size: 0.9rem;">Scan with your phone to open this page.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const qrImage = document.getElementById("qrCodeImage");
+        const currentURL = window.location.href;
+        const qrAPI = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(currentURL)}&size=250x250`;
+
+        qrImage.src = qrAPI;
+    });
+</script>
+
 
 </body>
 </html>

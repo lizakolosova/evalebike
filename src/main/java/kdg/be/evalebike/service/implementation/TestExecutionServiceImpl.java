@@ -7,6 +7,7 @@ import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 @Service
@@ -39,6 +40,9 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         BikeTestExecution execution = new BikeTestExecution();
         execution.setTestType(testType);
         execution.setBike(bike);
+        execution.setExecutedAt(LocalDate.now().atStartOfDay());
+        //using the expected values from testrequestdto(torque etc etc) to determine pass/fail?
+
         return testExecutionRepository.save(execution);
     }
 
