@@ -67,7 +67,7 @@
                                 <small th:text="'Description: ' + ${bike.description}"></small>
                                 <small th:text="'Motor type: ' + ${bike.motorType}"></small>
                             </div>
-                            <a th:href="@{/technicians/checklist}" class="btn btn-outline-primary">
+                            <a th:href="@{/technicians/checklist/{id}(id=${bike.id})}" class="btn btn-outline-primary">
                                 Select
                             </a>
                         </div>
