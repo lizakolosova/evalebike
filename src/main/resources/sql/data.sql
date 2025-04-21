@@ -82,15 +82,15 @@ INSERT INTO bikes ( brand, description, motor_type, bench_id, customer_id) VALUE
                                                                                   ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 11),
                                                                                   ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 12);
 
--- Insert into bikes
-INSERT INTO bikes ( brand, description, motor_type, bench_id, customer_id) VALUES
-                                                                               ( 'Yamaha', 'Sport Bike', 'Motorcycle', 1, 17),
-                                                                               ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
-                                                                               ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
-                                                                               ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
-                                                                               ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
-                                                                               ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
-                                                                               ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17);
+-- -- Insert into bikes
+-- INSERT INTO bikes ( brand, description, motor_type, bench_id, customer_id) VALUES
+--                                                                                ( 'Yamaha', 'Sport Bike', 'Motorcycle', 1, 17),
+--                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
+--                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
+--                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
+--                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
+--                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
+--                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17);
 
 -- Insert into test_types
 INSERT INTO test_types (test_name) VALUES
