@@ -1,5 +1,6 @@
 package kdg.be.evalebike.controller;
 
+import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
@@ -44,9 +46,10 @@ public class TechnicianController {
     }
 
     @GetMapping("/{customerId}/bike")
-    public String bikePage(@PathVariable Integer customerId, Model model) {
-        model.addAttribute("bikes", bikeService.getBikesByCustomerId(customerId));
-        return "technician/add-or-select-bike";
+    public ModelAndView bikePage(@PathVariable Integer customerId) {
+        final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-bike");
+        modelAndView.addObject("bikes", BikesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
+        return modelAndView;
     }
 
 
