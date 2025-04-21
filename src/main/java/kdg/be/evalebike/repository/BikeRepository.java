@@ -20,4 +20,8 @@ public interface BikeRepository extends JpaRepository<Bike, Integer> {
     @Modifying
     @Query("DELETE FROM Bike b WHERE b.customer.id = :customerId")
     void deleteByCustomerId(@Param("customerId") Integer customerId);
+
+
+    @Query("SELECT b FROM Bike b WHERE b.customer.id = :customerId")
+    List<Bike> selectByCustomerId(@Param("customerId") Integer customerId);
 }

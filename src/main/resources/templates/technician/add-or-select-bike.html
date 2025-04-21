@@ -23,10 +23,13 @@
                 <div class="card-body text-center">
                     <h5 class="card-title">Search Bike</h5>
                     <p class="card-text">Search an already created bike.</p>
-                    <a href="/technicians/add-bike" class="btn btn-primary">Search</a>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#searchBikeModal">
+                        Search
+                    </button>
                 </div>
             </div>
         </div>
+
 
         <!-- Card 2: Create Bike -->
         <div class="col-md-4 mb-4">
@@ -36,6 +39,39 @@
                     <h5 class="card-title">Create Bike</h5>
                     <p class="card-text">Create a new bike.</p>
                     <a href="/technicians/add-bike" class="btn btn-primary">Create</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Bike Modal -->
+<div class="modal fade" id="searchBikeModal" tabindex="-1" aria-labelledby="searchBikeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="searchBikeModalLabel">Select a Bike</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div th:if="${#lists.isEmpty(bikes)}">
+                    <p class="text-center text-muted">This customer has no bikes yet.</p>
+                </div>
+
+                <div th:if="${not #lists.isEmpty(bikes)}">
+                    <div class="list-group">
+                        <div th:each="bike : ${bikes.bikes()}" class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 th:text="${bike.brand}">Bike Name</h6>
+                                <small th:text="'Description: ' + ${bike.description}"></small>
+                                <small th:text="'Motor type: ' + ${bike.motorType}"></small>
+                            </div>
+                            <a th:href="@{/technicians/checklist/{id}(id=${bike.id})}" class="btn btn-outline-primary">
+                                Select
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

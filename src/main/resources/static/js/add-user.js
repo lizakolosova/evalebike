@@ -44,7 +44,7 @@ function submitForm(event) {
             console.log("Customer created successfully:", customer);
             sessionStorage.setItem("customerId", customer.id);
             alert("Customer saved successfully!");
-            window.location.href = "/technicians/bike";
+            window.location.href = `/technicians/${customer.id}/bike`;
         })
         .catch(error => {
             console.error("Error:", error);

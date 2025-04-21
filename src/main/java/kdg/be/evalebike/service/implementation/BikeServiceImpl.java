@@ -38,4 +38,9 @@ public class BikeServiceImpl implements BikeService {
     public List<Bike> getAllBikes() {
         return bikeRepository.findAll();
     }
+
+    @Override
+    public List<Bike> getBikesByCustomerId(Integer customerId) {
+        return bikeRepository.selectByCustomerId(customerId);
+    }
 }

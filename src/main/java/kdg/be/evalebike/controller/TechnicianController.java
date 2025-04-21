@@ -1,8 +1,10 @@
 package kdg.be.evalebike.controller;
 
+import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
@@ -24,10 +27,12 @@ public class TechnicianController {
     private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
+    private final BikeService bikeService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService) {
         this.customerService = customerService;
         this.bikeTestExecutionRepository=bikeTestExecutionRepository;
+        this.bikeService=bikeService;
     }
 
     @GetMapping("/main-page")
@@ -40,10 +45,13 @@ public class TechnicianController {
         return "technician/user";
     }
 
-    @GetMapping("/bike")
-    public String bikePage() {
-        return "technician/add-or-select-bike";
+    @GetMapping("/{customerId}/bike")
+    public ModelAndView bikePage(@PathVariable Integer customerId) {
+        final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-bike");
+        modelAndView.addObject("bikes", BikesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
+        return modelAndView;
     }
+
 
     @GetMapping("/add-user")
     public String addUserPage() {
