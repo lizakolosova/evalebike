@@ -1,21 +1,22 @@
 -- Insert into user_accounts
-INSERT INTO user_accounts (email, password) VALUES
-                                                ('geetika@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('admin@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('admin2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('tech1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('tech2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer3@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer4@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer5@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer6@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer7@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer8@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer9@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer10@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui'),
-                                                ('customer11@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui');
+INSERT INTO user_accounts (email, password, status) VALUES
+                                                ('geetika@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui','APPROVED'),
+                                                ('admin@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui','APPROVED'),
+                                                ('admin2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'PENDING'),
+                                                ('tech1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'),
+                                                ('tech2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'PENDING'),
+                                                ('customer1@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer2@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer3@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer4@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer5@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer6@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer7@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer8@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer9@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer10@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED'), -- Customer
+                                                ('customer11@kdg.be', '$2a$12$SkMa5XxydmIJIeTw6N3SHuQt7N64eXgXJNWpImMa4dbcXKPRbj4ui', 'APPROVED');
+
 -- the password for every account is test
 
 -- Insert into super_admins (using user_id from user_accounts)
@@ -116,7 +117,7 @@ INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES
 -- Insert into test_executions first to ensure ID 5 exists
 INSERT INTO test_executions (id, test_type_id) VALUES (5, 1);
 
-INSERT INTO test_executions (id, test_type_id) VALUES (3, 2); --for ccustomer becaus e i'm way
+INSERT INTO test_executions (id, test_type_id) VALUES (3, 2);
 
 
 
@@ -126,7 +127,7 @@ INSERT INTO test_results (value, test_criteria_id, test_execution_id) VALUES
                                                                           ('200', 2, 5);
 -- Insert into test_types (for the STRESS test type)
 INSERT INTO test_types (test_name) VALUES
-    ('STRESS');
+    ('STRESS'),('FAST'),('EFFICIENT'),('MANUAL');
 
 -- Insert into test_criterias
 INSERT INTO test_criterias (criteria, units) VALUES

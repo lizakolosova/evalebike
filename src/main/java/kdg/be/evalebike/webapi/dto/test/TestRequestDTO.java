@@ -11,12 +11,21 @@ public class TestRequestDTO {
 
     private Long benchId;
 
+    private Integer bikeId;
+
     public Long getBenchId() {
         return benchId;
     }
 
     public void setBenchId(Long benchId) {
         this.benchId = benchId;
+    }
+
+    public Integer getBikeId(){
+        return this.bikeId;
+    }
+    public void setBikeId(Integer id){
+        this.bikeId=id;
     }
 
     // Getters and setters

@@ -1,5 +1,14 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".delete-customer-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-id");
+            deleteCustomer(id);
+        });
+    });
+});
+
 async function deleteTechnician(id){
 
     const response = await fetch(`/api/technician/${id}`, {
@@ -16,3 +25,5 @@ async function deleteTechnician(id){
         throw new Error("Error: " + response.statusText);
     }
 }
+
+window.deleteTechnician = deleteTechnician;

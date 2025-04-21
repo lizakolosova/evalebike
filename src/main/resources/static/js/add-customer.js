@@ -8,8 +8,7 @@ document.getElementById('register-customer-form').addEventListener('submit', asy
         name: document.getElementById("name").value,
         surname: document.getElementById("surname").value,
         email: document.getElementById("email").value,
-        phoneNumber: document.getElementById("phone").value,
-        password: document.getElementById("password").value,
+        phoneNumber: document.getElementById("phone").value
     };
 
     console.log("Sending data:", customerData);

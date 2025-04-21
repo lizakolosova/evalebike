@@ -41,9 +41,7 @@ dependencies {
     implementation("org.springframework.security:spring-security-crypto")
     implementation ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-
-
-
+    implementation ("org.springframework.boot:spring-boot-starter-mail")
 }
 
 tasks.withType<Test> {

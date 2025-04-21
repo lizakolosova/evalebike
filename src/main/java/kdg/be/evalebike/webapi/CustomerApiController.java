@@ -3,7 +3,6 @@ package kdg.be.evalebike.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.webapi.dto.customer.CustomerAddedDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
@@ -13,13 +12,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.security.Principal;
 
 
 @RestController

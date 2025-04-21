@@ -1,13 +1,11 @@
 package kdg.be.evalebike.security;
 
-import kdg.be.evalebike.domain.Admin;
-import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.SuperAdmin;
-import kdg.be.evalebike.domain.Technician;
+import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.repository.AdminRepository;
 import kdg.be.evalebike.repository.CustomerRepository;
 import kdg.be.evalebike.repository.SuperAdminRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -44,7 +42,18 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         Optional<Admin> admin = adminRepository.findByEmail(username);
         if (admin.isPresent()) {
+            if (admin.get().getStatus() != UserStatus.APPROVED) {
+                throw new DisabledException("Your Admin account is not approved yet.");
+            }
             return createUserDetails(admin.get(), admin.get().getRole());
+        }
+
+        Optional<Technician> technician = technicianRepository.findByEmail(username);
+        if (technician.isPresent()) {
+            if (technician.get().getStatus() != UserStatus.APPROVED) {
+                throw new DisabledException("Your Technician account is not approved yet.");
+            }
+            return createUserDetails(technician.get(), technician.get().getRole());
         }
 
         Optional<Customer> customer = customerRepository.findByEmail(username);
@@ -52,14 +61,11 @@ public class CustomUserDetailsService implements UserDetailsService {
             return createUserDetails(customer.get(), customer.get().getRole());
         }
 
-        Optional<Technician> technician = technicianRepository.findByEmail(username);
-        if (technician.isPresent()) {
-            return createUserDetails(technician.get(), technician.get().getRole());
-        }
         throw new UsernameNotFoundException("UserAccount not found with username: " + username);
     }
 
-    private CustomUserDetails createUserDetails(Object user, String role) {
+
+    private CustomUserDetails createUserDetails(UserAccount user, String role) {
         String username;
         String password;
         Integer id;
@@ -90,8 +96,9 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
 
-        return new CustomUserDetails(id, username, password, Collections.singletonList(authority));
+        return new CustomUserDetails(id, username, password, Collections.singletonList(authority), user);
     }
+
 }
 
 

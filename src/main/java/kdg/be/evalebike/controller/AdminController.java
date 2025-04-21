@@ -36,13 +36,13 @@ public class AdminController {
         model.addAttribute("admins", admins);
         model.addAttribute("customers", customers);
         model.addAttribute("technicians", technicians);
-        return "users-list";
+        return "superadmin/users-list";
     }
 
     @GetMapping("/add-location")
     public String showAddLocationForm(Model model, Principal principal) {
         Admin admin = adminService.find(principal.getName());
         model.addAttribute("adminId", admin.getId());
-        return "/admin/add-location";
+        return "admin/add-location";
     }
 }

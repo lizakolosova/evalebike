@@ -55,6 +55,8 @@ function sendDoneRequest() {
         return;
     }
 
+    const bikeId = window.location.pathname.split('/').pop();
+
     const data = {
         testType,
         batteryCapacity,
@@ -62,13 +64,13 @@ function sendDoneRequest() {
         enginePowerMax,
         enginePowerNominal,
         engineTorque,
-        benchId  // Add the selected benchId to the request data
+        benchId,
+        bikeId
     };
 
     fetch('/api/benches/occupy-bench', {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
+        headers: { 'Content-Type': 'application/json',
             'Accept': 'application/json',
             [csrfHeaderName]: csrfToken
         },
@@ -102,3 +104,4 @@ function sendDoneRequest() {
             console.error('Error:', error);
         });
 }
+window.sendDoneRequest = sendDoneRequest;
