@@ -38,4 +38,3 @@ public class UserApiController {
         return ResponseEntity.noContent().build();
     }
 }
-

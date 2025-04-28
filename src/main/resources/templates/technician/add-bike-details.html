@@ -64,7 +64,7 @@
               <i class="fas fa-arrow-left me-2"></i>Back
             </button>
 
-            <button type="button" class="btn btn-success" onclick="submitForm(event)">
+            <button type="button" class="btn btn-success data-customer-id" onclick="submitForm(event)" th:attr="data-customer-id=${customerId}">
               <i class="fas fa-arrow-right me-2"></i>Submit
             </button>
           </div>
