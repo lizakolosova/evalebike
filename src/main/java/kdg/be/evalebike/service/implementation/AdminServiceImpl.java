@@ -46,7 +46,7 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public void removeAdmin(int id) {
+    public void remove(int id) {
         adminRepository.deleteById(id);
     }
 

@@ -71,6 +71,11 @@ public class TechnicianServiceImpl implements TechnicianService {
         return technician;
     }
 
+    @Override
+    public void remove(int id) {
+        adminRepository.deleteById(id);
+    }
+
 
     @Override
     public List<Technician> getAllTechnicians() {

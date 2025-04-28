@@ -41,14 +41,10 @@ function submitForm(event) {
             return response.json();
         })
         .then(customer => {
-            console.log("Customer created successfully:", customer);
-            sessionStorage.setItem("customerId", customer.id);
-            alert("Customer saved successfully!");
             window.location.href = `/technicians/${customer.id}/bike`;
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("An error occurred while saving the details. Please try again.");
         });
 }
 
