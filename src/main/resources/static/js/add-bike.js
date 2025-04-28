@@ -17,11 +17,8 @@ function showSummary() {
 function submitForm(event) {
     event.preventDefault();
 
-    const customerId = sessionStorage.getItem("customerId");
-    if (!customerId) {
-        alert("Customer ID not found. Please save the customer details first.");
-        return;
-    }
+    const customerElement = document.querySelector(`.data-customer-id`);
+    const customerId = customerElement ? customerElement.dataset.customerId : null;
 
     const bikeData = {
         brand: document.getElementById("bikeBrand").value,

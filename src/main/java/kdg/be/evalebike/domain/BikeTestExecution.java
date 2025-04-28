@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -29,5 +30,8 @@ public class BikeTestExecution {
 
     @OneToMany(mappedBy = "bikeTestExecution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<BikeTestResult> testResults;
+
+    @Column(name = "executed_at")
+    private LocalDateTime executedAt;
 
 }

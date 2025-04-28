@@ -38,7 +38,7 @@
                 <div class="card-body text-center">
                     <h5 class="card-title">Create Bike</h5>
                     <p class="card-text">Create a new bike.</p>
-                    <a href="/technicians/add-bike" class="btn btn-primary">Create</a>
+                <a th:href="@{/technicians/customers/{id}/add-bike(id=${customerId})}" class="btn btn-primary">Create</a>
                 </div>
             </div>
         </div>

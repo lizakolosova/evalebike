@@ -1,14 +1,18 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
+import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,15 +44,18 @@ public class TechnicianController {
         return "technician/main-page";
     }
 
-    @GetMapping("/user")
-    public String userPage() {
-        return "technician/user";
+    @GetMapping("/customer")
+    public ModelAndView userPage() {
+        final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-customer");
+        modelAndView.addObject("customers", CustomersViewModel.from(customerService.getAllCustomers()));
+        return modelAndView;
     }
 
     @GetMapping("/{customerId}/bike")
     public ModelAndView bikePage(@PathVariable Integer customerId) {
         final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-bike");
         modelAndView.addObject("bikes", BikesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
+        modelAndView.addObject("customerId", customerId);
         return modelAndView;
     }
 
@@ -58,9 +65,12 @@ public class TechnicianController {
         return "technician/add-user-details";
     }
 
-    @GetMapping("/add-bike")
-    public String addBikePage() {
-        return "technician/add-bike-details";
+
+    @GetMapping("/customers/{customerId}/add-bike")
+    public ModelAndView addBikePage(@PathVariable Integer customerId) {
+        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-details");
+        modelAndView.addObject("customerId", customerId);
+        return modelAndView;
     }
 
     @GetMapping("/checklist/{id}")
@@ -144,5 +154,12 @@ public class TechnicianController {
     public String showCompletedTest(@PathVariable Integer id, Model model) {
         model.addAttribute("testId", id);
         return "/technician/completedtest";
+    }
+
+    @GetMapping("/update")
+    public ModelAndView updateUserForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        ModelAndView modelAndView = new ModelAndView("technician/update-technician");
+        modelAndView.addObject("technicianId", userDetails.getId());
+        return modelAndView;
     }
 }
