@@ -1,6 +1,23 @@
-body {
-    background-color: #f8f9fa;
+
+/* MAIN VARIABLES */
+/* Light Colors */
+:root {
+    --background-color: #f8f9fa;
+    --text: #1e293b;
+    --text-two: black;
+    --text-three: #1e293b;
+    --card-header-color: #6CA4D4;
 }
+
+/* Dark Colors */
+body.dark-mode {
+    --background-color: #010101;
+    --text: #d3d3d3;
+    --text-two: #d3d3d3;
+    --text-three: white;
+    --card-header-color: #1e1e1e;
+}
+
 
 .card {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -16,16 +33,18 @@ body {
 }
 
 .card-text {
-    color: #007bff;
+    color: white;
 }
 
-.bg-primary { background-color: #3b82f6; }
+.bg-primary { background-color: white; }
 
 .dashboard-container {
     padding-top: 2rem;
     min-height: calc(100vh - 70px);
+    margin-left: 250px; /* Adjust based on your sidebar width */
+    padding-right: 15px;
    /* background: linear-gradient(135deg, #e8f4ea, #CBDDB5); */
-    background-color: #f8fafc;
+    background-color: var(--background-color);
 }
 
 .dashboard-header {
@@ -36,7 +55,7 @@ body {
 }
 
 .dashboard-header h1 {
-    color: var(--primary);
+    color: var(--text-three) !important;
     font-weight: 600;
     margin: 0;
 }

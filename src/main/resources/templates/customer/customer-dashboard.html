@@ -12,9 +12,10 @@
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
 
@@ -38,7 +39,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="customer-card">
                     <div class="customer-card-header">
-                        <div class="customer-icon bg-primary">
+                        <div class="customer-icon">
                             <i class="fas fa-list-check"></i>
                         </div>
                         <h3 class="mb-0">Your Latest Test</h3>
@@ -56,7 +57,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="customer-card">
                     <div class="customer-card-header">
-                        <div class="customer-icon bg-primary">
+                        <div class="customer-icon">
                             <i class="fas fa-clock-rotate-left"></i>
                         </div>
                         <h3 class="mb-0">Your Test History</h3>
@@ -74,7 +75,7 @@
             <div class="col-md-6 col-lg-4">
                 <div class="customer-card">
                     <div class="customer-card-header">
-                        <div class="customer-icon bg-primary">
+                        <div class="customer-icon">
                             <i class="fas fa-user-tie"></i>
                         </div>
                         <h3 class="mb-0">Account Overview</h3>

@@ -1,5 +1,28 @@
+
+/* MAIN VARIABLES */
+/*Light Colors */
+:root {
+    --background-color: #f8f9fa;
+    --text: white;
+    --text-two: black;
+    --text-three: #1e293b;
+    --card-header-color: #6CA4D4;
+}
+
+/* Dark Colors */
+body.dark-mode {
+    --background-color: #010101;
+    --text: #d3d3d3;
+    --text-two: #d3d3d3;
+    --text-three: #ffffff;
+    --card-header-color: #1e1e1e;
+}
+
+/* ALL OF THIS IS DARK MODE */
+
+/* Normal Card */
 .customer-card {
-    background: white;
+    background: var(--text);
     border-radius: 12px;
     padding: 1.5rem;
     height: 100%;
@@ -13,13 +36,14 @@
 
 .customer-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 30px rgba(14, 165, 233, 1);
+    transition: all 0.3s ease; /* Smooth animation */
 }
 
 .customer-card-header {
     display: flex;
     align-items: center;
-    background-color: #6CA4D4;
+    background-color: var(--card-header-color);
     padding: 1rem;
     border-radius: 12px 12px 0 0;
     width: calc(100% + 3rem);
@@ -27,11 +51,13 @@
 }
 
 .customer-card-header h3 {
-    color: black;
+    color: var(--text);
     font-weight: 600;
     font-size: 1.2rem;
     margin: 0;
 }
+
+/* For the side card in the Test History*/
 
 .customer-card-side {
     background: white;
@@ -77,7 +103,7 @@
     color: var(--text-secondary);
 }
 
-
+/* Icon for the customer */
 .customer-icon {
     width: 40px;
     height: 40px;
@@ -90,22 +116,16 @@
 
 .customer-icon i {
     font-size: 1.3rem;
-    color: white;
+    color: var(--text);
 }
 
+/* Customer card content */
 .customer-content {
     flex: 1;
 }
 
-.customer-content h3 {
-    color: var(--text-primary);
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin: 0 0 0.5rem 0;
-}
-
 .customer-content p {
-    color: var(--text-secondary);
+    color: black;
     font-size: 1.1rem;
     font-weight: 500;
     margin: 0 0 1rem 0;
@@ -178,6 +198,8 @@
         height: 40px;
     }
 }
+
+/* ALL OF THIS IS LIGHT MODE */
 
 
 
