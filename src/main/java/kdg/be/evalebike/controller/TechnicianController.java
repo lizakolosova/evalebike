@@ -1,6 +1,7 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
+import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,9 +44,11 @@ public class TechnicianController {
         return "technician/main-page";
     }
 
-    @GetMapping("/user")
-    public String userPage() {
-        return "technician/user";
+    @GetMapping("/customer")
+    public ModelAndView userPage() {
+        final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-customer");
+        modelAndView.addObject("customers", CustomersViewModel.from(customerService.getAllCustomers()));
+        return modelAndView;
     }
 
     @GetMapping("/{customerId}/bike")
@@ -60,6 +64,7 @@ public class TechnicianController {
     public String addUserPage() {
         return "technician/add-user-details";
     }
+
 
     @GetMapping("/customers/{customerId}/add-bike")
     public ModelAndView addBikePage(@PathVariable Integer customerId) {
