@@ -28,6 +28,8 @@ public class Bike {
     @Column(name = "description")
     private String description;
 
+
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     private Customer customer;
