@@ -3,6 +3,7 @@ package kdg.be.evalebike.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.webapi.dto.customer.CustomerPatchDTO;
@@ -11,6 +12,7 @@ import kdg.be.evalebike.webapi.dto.technician.TechnicianAddedDTO;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianMapper;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianPatchDTO;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianResponseDTO;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -54,6 +56,17 @@ public class TechnicianApiController {
         Technician savedTechnician = technicianService.addTechnician(technician); // Save Technician
         TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> remove(
+            @PathVariable("id") final Integer id) {
+        try {
+            technicianService.remove(id);
+            return ResponseEntity.noContent().build();
+        } catch (NotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @PatchMapping("/{id}")
