@@ -5,9 +5,9 @@ import kdg.be.evalebike.controller.viewmodel.CustomerViewModel;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
+import kdg.be.evalebike.service.TestExecutionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,12 +33,13 @@ public class CustomerController {
     private final CustomerService customerService;
 
     private final TechnicianService technicianService;
-    private final BikeTestExecutionRepository bikeTestExecutionRepository;
 
-    public CustomerController(CustomerService customerService, TechnicianService technicianService, BikeTestExecutionRepository bikeTestExecutionRepository) {
+    private final TestExecutionService testExecutionService;
+
+    public CustomerController(CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService) {
         this.customerService = customerService;
         this.technicianService = technicianService;
-        this.bikeTestExecutionRepository=bikeTestExecutionRepository;
+        this.testExecutionService=testExecutionService;
     }
 
     @GetMapping("/addUser")
@@ -83,22 +84,13 @@ public class CustomerController {
 
     @GetMapping("/test-detail")
     public String getLatestTest(){
-        String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
-        List<BikeTestExecution> ex = bikeTestExecutionRepository.findExecutions();
-        BikeTestExecution latest = null;
-        for (BikeTestExecution exec : ex) {
-            if (exec.getBike() != null && exec.getBike().getCustomer().getEmail().equals(username)) {
-                if (latest == null || exec.getExecutedAt().isAfter(latest.getExecutedAt())) {
-                    latest = exec;
-                }
-            }
-        }
+        BikeTestExecution latest = testExecutionService.getLatestTest();
         return latest==null ? "redirect:/customers/customer-dashboard" : "redirect:/customers/test-detail/" + latest.getId();
     }
 
     @GetMapping("/test-detail/{id}")
     public String getTest(@PathVariable(required = false) Integer id, Model m) {
-        BikeTestExecution execution = bikeTestExecutionRepository.findByIdWithDetails(id);
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
         if (execution == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found for ID: " + id);

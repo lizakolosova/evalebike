@@ -5,9 +5,12 @@ import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -63,4 +66,31 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         }
         return result;
     }
+
+    @Override
+    public List<BikeTestExecution> findExecutions() {
+        return testExecutionRepository.findExecutions();
+    }
+
+    @Override
+    public BikeTestExecution findByIdWithDetails(Integer id) {
+        return testExecutionRepository.findByIdWithDetails(id);
+    }
+
+    @Override
+    public BikeTestExecution getLatestTest() {
+        String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
+        List<BikeTestExecution> ex = this.findExecutions();
+        BikeTestExecution latest = null;
+        for (BikeTestExecution exec : ex) {
+            if (exec.getBike() != null && exec.getBike().getCustomer().getEmail().equals(username)) {
+                if (latest == null || exec.getExecutedAt().isAfter(latest.getExecutedAt())) {
+                    latest = exec;
+                }
+            }
+        }
+        return latest;
+    }
+
+
 }
