@@ -49,6 +49,7 @@ public class CustomerApiController {
         customerService.remove(customerId);
         return ResponseEntity.noContent().build();
     }
+
     @PatchMapping("/{id}")
     public ResponseEntity<CustomerResponseDTO> patch(@PathVariable("id") final Integer id,
                                                      @RequestBody @Valid final CustomerPatchDTO patchCustomerDto, BindingResult bindingResult) {

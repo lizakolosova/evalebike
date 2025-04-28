@@ -94,7 +94,7 @@ window.deleteTechnician = async function() {
     try {
         let endpoint;
         if (userType === 'technician') {
-            endpoint = `/api/technician/${userId}`;
+            endpoint = `/api/technicians/${userId}`;
         } else if (userType === 'customer') {
             endpoint = `/api/customers/${userId}`;
         } else {
