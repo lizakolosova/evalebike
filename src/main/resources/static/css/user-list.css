@@ -25,4 +25,20 @@
     background-color: #dc3545;
 }
 
+.btn-warm-blue {
+    background-color: #4a90e2; /* Warm blue */
+    color: white;
+    border: none;
+}
+
+.btn-warm-blue:hover {
+    background-color: #357ABD; /* Slightly darker blue on hover */
+    color: white;
+}
+
+
+.modal-content {
+    color: black; /* Makes all text inside modal black */
+}
+
 
