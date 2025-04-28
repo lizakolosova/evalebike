@@ -10,6 +10,7 @@ public record CustomerViewModel(
         String name,
         String surname,
         String phoneNumber,
+        String email,
         List<Integer> bikesIds
 ) {
     public static CustomerViewModel fromCustomer(Customer customer) {
@@ -18,6 +19,7 @@ public record CustomerViewModel(
                 customer.getName(),
                 customer.getSurname(),
                 customer.getPhoneNumber(),
+                customer.getEmail(),
                 customer.getBikes().stream()
                         .map(Bike::getId)
                         .toList()
