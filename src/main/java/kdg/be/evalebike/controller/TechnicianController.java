@@ -49,6 +49,7 @@ public class TechnicianController {
     public ModelAndView bikePage(@PathVariable Integer customerId) {
         final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-bike");
         modelAndView.addObject("bikes", BikesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
+        modelAndView.addObject("customerId", customerId);
         return modelAndView;
     }
 
@@ -58,9 +59,11 @@ public class TechnicianController {
         return "technician/add-user-details";
     }
 
-    @GetMapping("/add-bike")
-    public String addBikePage() {
-        return "technician/add-bike-details";
+    @GetMapping("/customers/{customerId}/add-bike")
+    public ModelAndView addBikePage(@PathVariable Integer customerId) {
+        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-details");
+        modelAndView.addObject("customerId", customerId);
+        return modelAndView;
     }
 
     @GetMapping("/checklist/{id}")

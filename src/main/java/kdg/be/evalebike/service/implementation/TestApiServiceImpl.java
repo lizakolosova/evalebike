@@ -16,6 +16,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
+@Transactional
 public class TestApiServiceImpl implements TestApiService {
 
     private final RestTemplate restTemplate = new RestTemplate();
@@ -82,7 +83,6 @@ public class TestApiServiceImpl implements TestApiService {
     }
 
     @Override
-    @Transactional
     public Map<String, Object> getTechnicianTestResult(Integer id) {
         Map<String, Object> response = new HashMap<>();
         BikeTestExecution testExecution = bikeTestExecutionRepository.findByIdWithBikeAndCustomer(id);
@@ -128,7 +128,6 @@ public class TestApiServiceImpl implements TestApiService {
     }
 
     @Override
-    @Transactional
     public ResponseEntity<Map<String, Object>> getTestReport() {
         TestRequestDTO testRequest = testData.get();
         String id = testId.get();
