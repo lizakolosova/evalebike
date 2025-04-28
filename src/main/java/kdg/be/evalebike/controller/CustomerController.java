@@ -5,11 +5,13 @@ import kdg.be.evalebike.controller.viewmodel.CustomerViewModel;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.service.TestExecutionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
@@ -157,5 +159,12 @@ public class CustomerController {
             mav.addObject("errorMessage", "Error loading customer details.");
         }
         return mav;
+    }
+
+    @GetMapping("/update")
+    public ModelAndView updateUserForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        ModelAndView modelAndView = new ModelAndView("customer/update-customer");
+        modelAndView.addObject("customerId", userDetails.getId());
+        return modelAndView;
     }
 }

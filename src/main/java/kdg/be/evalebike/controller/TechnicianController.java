@@ -5,10 +5,12 @@ import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -152,5 +154,12 @@ public class TechnicianController {
     public String showCompletedTest(@PathVariable Integer id, Model model) {
         model.addAttribute("testId", id);
         return "/technician/completedtest";
+    }
+
+    @GetMapping("/update")
+    public ModelAndView updateUserForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        ModelAndView modelAndView = new ModelAndView("technician/update-technician");
+        modelAndView.addObject("technicianId", userDetails.getId());
+        return modelAndView;
     }
 }
