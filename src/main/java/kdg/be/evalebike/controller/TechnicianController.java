@@ -8,16 +8,15 @@ import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.service.implementation.MailService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -32,11 +31,15 @@ public class TechnicianController {
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final BikeService bikeService;
+    private final TestExecutionService testExecutionService;
+    private final MailService mailService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService, MailService mailService) {
         this.customerService = customerService;
-        this.bikeTestExecutionRepository=bikeTestExecutionRepository;
-        this.bikeService=bikeService;
+        this.bikeTestExecutionRepository = bikeTestExecutionRepository;
+        this.bikeService = bikeService;
+        this.testExecutionService = testExecutionService;
+        this.mailService = mailService;
     }
 
     @GetMapping("/main-page")
@@ -107,6 +110,7 @@ public class TechnicianController {
                 if (csvResponse.getStatusCode() == HttpStatus.OK) {
                     String csvData = csvResponse.getBody();
                     model.addAttribute("csvData", csvData); // Pass CSV data to the view
+                    model.addAttribute("testId", testId);
                 } else {
                     model.addAttribute("error", "Failed to fetch the CSV report.");
                 }
@@ -161,5 +165,17 @@ public class TechnicianController {
         ModelAndView modelAndView = new ModelAndView("technician/update-technician");
         modelAndView.addObject("technicianId", userDetails.getId());
         return modelAndView;
+    }
+
+    @PostMapping("/send-test-report/{id}")
+    public ResponseEntity<?> sendTestReport(@PathVariable Integer id) {
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
+        if (execution == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Test execution not found");
+        }
+
+        String email = execution.getBike().getCustomer().getEmail();
+        mailService.sendTestResultEmail(email, execution);
+        return ResponseEntity.ok("Email sent successfully");
     }
 }

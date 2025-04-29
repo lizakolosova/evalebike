@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f4f4; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 10px; }
+        h2 { color: #004080; }
+        ul { list-style: none; padding: 0; }
+        li { padding: 8px 0; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Bike Test Report</h2>
+    <p><strong>Brand:</strong> <span th:text="${bikeBrand}">Bike Brand</span></p>
+    <p><strong>Motor Type:</strong> <span th:text="${bikeType}">Motor Type</span></p>
+    <p><strong>Date:</strong> <span th:text="${date}">Test Date</span></p>
+
+    <h3>Test Results:</h3>
+    <ul>
+        <li th:each="entry : ${testResults}">
+            <strong th:text="${entry.key}">Test Name</strong>:
+            <span th:if="${entry.value}" style="color:green;">Passed</span>
+            <span th:if="${!entry.value}" style="color:red;">Failed</span>
+        </li>
+    </ul>
+
+    <p><strong>Overall Rating:</strong> <span th:text="${rating}">A</span></p>
+</div>
+</body>
+</html>
