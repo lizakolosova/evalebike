@@ -28,8 +28,6 @@ public class Bike {
     @Column(name = "description")
     private String description;
 
-
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     private Customer customer;
@@ -38,6 +36,20 @@ public class Bike {
     @JoinColumn(name = "bench_id", referencedColumnName = "id")
     private Bench bench;
 
+    @Column(name = "battery_capacity")
+    private Double batteryCapacity;
+
+    @Column(name = "max_support")
+    private Double maxSupport;
+
+    @Column(name = "engine_power_max")
+    private Double enginePowerMax;
+
+    @Column(name = "engine_power_nominal")
+    private Double enginePowerNominal;
+
+    @Column(name = "engine_torque")
+    private Double engineTorque;
 
     @Override
     public String toString() {
