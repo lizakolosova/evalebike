@@ -17,17 +17,17 @@ build:
   stage: build
   script:
     - ./gradlew build
-    - sudo docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
-    - sudo docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
+    - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
+    - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
 
 # Test stage (optional for your Spring Boot application)
 test:
   stage: test
   script:
-    - sudo docker-compose -f docker-compose.yml up -d  # Start both app and db services
-    - sudo ./gradlew test  # Run your tests (adjust depending on your build system)
-    - sudo ./gradlew jacocoTestReport  # Generate test coverage report (optional)
-    - sudo docker-compose down  # Tear down the containers after testing
+    - docker-compose -f docker-compose.yml up -d  # Start both app and db services
+    - ./gradlew test  # Run your tests (adjust depending on your build system)
+    - ./gradlew jacocoTestReport  # Generate test coverage report (optional)
+    - docker-compose down  # Tear down the containers after testing
   only:
     - main  
 
@@ -37,13 +37,13 @@ deploy:
   stage: deploy
   script:
     - echo "Logging into Azure VM..."
-    - sudo ssh -o StrictHostKeyChecking=no azureuser@$VM_PUBLIC_IP 'bash -s' <<'EOF'
+    - ssh -o StrictHostKeyChecking=no azureuser@$VM_PUBLIC_IP 'bash -s' <<'EOF'
         # Update the system and install GitLab Runner
         # sudo apt-get update
         # sudo apt-get install -y gitlab-runner
 
         # Register the GitLab runner with Docker
-    - sudo docker run --rm -v /config:/etc/gitlab-runner gitlab-runner register \
+    - docker run --rm -v /config:/etc/gitlab-runner gitlab-runner register \
           --non-interactive \
           --url https://gitlab.com/ \
           --token gg1rt-dxIupziBvcFua-2CAeZuim86Mqpw0jEzdmsyMAp00jMKdTpiNQG5MRg.01.1j1n2u2a9 \
