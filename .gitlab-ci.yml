@@ -1,12 +1,26 @@
 stages:
-    - build
-    - deploy
-    - checklog
+  - build
+  - test
+  - deploy
 
 build:
-    stage: build
-    script:
-        - whoami
-        - pwd
+  stage: build
+  script:
+    - echo "Building application..."
+    - docker-compose -f docker-compose.yml build
 
+test:
+  stage: test
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker-compose -f docker-compose.yml up -d  # Start services in detached mode
+    - docker-compose -f docker-compose.yml exec app ./gradlew test  # Run Gradle tests
+    - docker-compose -f docker-compose.yml down  # Tear down the services after testing
 
+deploy:
+  stage: deploy
+  script:
+    - echo "Deploying to Azure..."
+    - ./deploy.sh
