@@ -24,7 +24,6 @@ import java.util.List;
 @Controller
 @Slf4j
 @RequestMapping("/technicians")
-@Transactional
 public class TechnicianController {
 
     private final RestTemplate restTemplate = new RestTemplate();
