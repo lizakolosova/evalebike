@@ -42,6 +42,9 @@ deploy:
         # Update the system and install GitLab Runner
         # sudo apt-get update
         # sudo apt-get install -y gitlab-runner
+       # Set JAVA_HOME for Java 21
+    - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+    - export PATH=$JAVA_HOME/bin:$PATH
 
         # Register the GitLab runner with Docker
     - docker run --rm -v /config:/etc/gitlab-runner gitlab-runner register \
