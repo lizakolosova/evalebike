@@ -91,30 +91,43 @@
           </button>
         </div>
 
-        <!-- Summary -->
+        <!-- Summary Step 1 -->
         <div id="summaryDetails" style="display: none;">
           <h1 class="text-center mb-4">Bike Details Summary</h1>
-          <div class="row">
+
+          <div id="summaryStep1">
             <p><strong>Bike Brand:</strong> <span id="summaryBikeBrand"></span></p>
             <p><strong>Motor Type:</strong> <span id="summaryMotorType"></span></p>
             <p><strong>Visual Inspection:</strong> <span id="summaryVisualInspection"></span></p>
+
+            <div class="d-flex justify-content-between mt-3">
+              <button type="button" class="btn btn-secondary" onclick="showOtherDetails()">
+                <i class="fas fa-arrow-left me-2"></i>Back
+              </button>
+              <button type="button" class="btn btn-primary" onclick="goToSummaryStep2()">
+                <i class="fas fa-arrow-right me-2"></i>Next
+              </button>
+            </div>
+          </div>
+
+          <div id="summaryStep2" style="display: none;">
             <p><strong>Battery Capacity (Wh):</strong> <span id="summaryBatteryCapacity"></span></p>
             <p><strong>Max Support (kg):</strong> <span id="summaryMaxSupport"></span></p>
             <p><strong>Engine Power Max (W):</strong> <span id="summaryEnginePowerMax"></span></p>
             <p><strong>Engine Power Nominal (W):</strong> <span id="summaryEnginePowerNominal"></span></p>
             <p><strong>Engine Torque (Nm):</strong> <span id="summaryEngineTorque"></span></p>
-          </div>
 
-          <div class="d-flex justify-content-between mt-3">
-            <button type="button" class="btn btn-secondary" onclick="showOtherDetails()">
-              <i class="fas fa-arrow-left me-2"></i>Back
-            </button>
-
-            <button type="button" class="btn btn-success" onclick="submitForm(event)" th:data-customer-id="${customerId}">
-              <i class="fas fa-arrow-right me-2"></i>Submit
-            </button>
+            <div class="d-flex justify-content-between mt-3">
+              <button type="button" class="btn btn-secondary" onclick="goToSummaryStep1()">
+                <i class="fas fa-arrow-left me-2"></i>Back
+              </button>
+              <button type="button" class="btn btn-success" onclick="submitForm(event)" th:data-customer-id="${customerId}">
+                <i class="fas fa-check me-2"></i>Submit
+              </button>
+            </div>
           </div>
         </div>
+
 
       </form>
     </div>

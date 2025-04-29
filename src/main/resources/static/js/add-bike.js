@@ -1,25 +1,26 @@
 import { csrfToken, csrfHeaderName } from "./util/csrf.js";
 
-// Show Other Details
-function showOtherDetails() {
-    document.getElementById('bikeDetails').style.display = 'none';
-    document.getElementById('otherDetails').style.display = 'block';
-    document.getElementById('summaryDetails').style.display = 'none';
-}
-
-// Show Bike Details
+// Show Bike Details section
 function showBikeDetails() {
     document.getElementById('bikeDetails').style.display = 'block';
     document.getElementById('otherDetails').style.display = 'none';
     document.getElementById('summaryDetails').style.display = 'none';
 }
 
-// Show Summary
+// Show Other Details section
+function showOtherDetails() {
+    document.getElementById('bikeDetails').style.display = 'none';
+    document.getElementById('otherDetails').style.display = 'block';
+    document.getElementById('summaryDetails').style.display = 'none';
+}
+
+// Show Summary (Step 1)
 function showSummary() {
     document.getElementById('bikeDetails').style.display = 'none';
     document.getElementById('otherDetails').style.display = 'none';
     document.getElementById('summaryDetails').style.display = 'block';
 
+    // Set values
     document.getElementById('summaryBikeBrand').innerText = document.getElementById('bikeBrand').value;
     document.getElementById('summaryMotorType').innerText = document.getElementById('motorType').value;
     document.getElementById('summaryVisualInspection').innerText = document.getElementById('visualInspection').value;
@@ -28,6 +29,20 @@ function showSummary() {
     document.getElementById('summaryEnginePowerMax').innerText = document.getElementById('enginePowerMax').value;
     document.getElementById('summaryEnginePowerNominal').innerText = document.getElementById('enginePowerNominal').value;
     document.getElementById('summaryEngineTorque').innerText = document.getElementById('engineTorque').value;
+
+    // Show summary step 1 initially
+    goToSummaryStep1();
+}
+
+// Summary navigation
+function goToSummaryStep1() {
+    document.getElementById('summaryStep1').style.display = 'block';
+    document.getElementById('summaryStep2').style.display = 'none';
+}
+
+function goToSummaryStep2() {
+    document.getElementById('summaryStep1').style.display = 'none';
+    document.getElementById('summaryStep2').style.display = 'block';
 }
 
 // Submit form
@@ -44,6 +59,7 @@ function submitForm(event) {
     const customerElement = document.querySelector('[data-customer-id]');
     const customerId = customerElement ? customerElement.dataset.customerId : null;
     console.log(customerId);
+
     // Build the bike object
     const bikeData = {
         brand: document.getElementById("bikeBrand").value.trim(),
@@ -83,9 +99,10 @@ function submitForm(event) {
         });
 }
 
-
-// Expose to window
-window.showOtherDetails = showOtherDetails;
+// Expose to window (so buttons can call them)
 window.showBikeDetails = showBikeDetails;
+window.showOtherDetails = showOtherDetails;
 window.showSummary = showSummary;
+window.goToSummaryStep1 = goToSummaryStep1;
+window.goToSummaryStep2 = goToSummaryStep2;
 window.submitForm = submitForm;
