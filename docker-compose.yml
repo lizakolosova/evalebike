@@ -10,5 +10,19 @@ services:
       - '6789:5432'
     volumes:
       - db-data:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile 
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/eVaLeBike
+      SPRING_DATASOURCE_USERNAME: spring
+      SPRING_DATASOURCE_PASSWORD: spring
+    ports:
+      - '8080:8080'
+    depends_on:
+      - db
+
 volumes:
   db-data:
