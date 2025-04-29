@@ -2,7 +2,7 @@ stages:
   - build
   - test
   - deploy
-  - destroy
+  # - destroy
 
 variables:
   DOCKER_REGISTRY: "docker.io"
