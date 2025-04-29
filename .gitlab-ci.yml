@@ -16,7 +16,7 @@ variables:
 build:
   stage: build
   script:
-    - sudo ./gradlew build
+    - ./gradlew build
     - sudo docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
     - sudo docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
 
