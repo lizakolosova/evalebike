@@ -1,12 +1,13 @@
 package kdg.be.evalebike.service;
 
+import kdg.be.evalebike.webapi.dto.test.MinimalTestRequestDTO;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.util.Map;
 
 public interface TestApiService {
-    ResponseEntity<String> sendDoneRequest(TestRequestDTO testRequest);
+    ResponseEntity<String> sendDoneRequest(MinimalTestRequestDTO testRequest);
 
     Map<String, Object> getTechnicianTestResult(Integer id);
 

@@ -141,22 +141,6 @@ function createChart(ctx, chartType, resultData) {
     });
 }
 
-// Toggle the visibility of the details
-function toggleDetail(section) {
-    const detailSection = document.getElementById(section + 'Details');
-    const toggleButton = document.getElementById('toggle' + section.charAt(0).toUpperCase() + section.slice(1));
-
-    // Check if details are visible, toggle visibility accordingly
-    if (detailSection.classList.contains('show-content')) {
-        detailSection.classList.remove('show-content');
-        toggleButton.textContent = 'Show ' + (section === 'customer' ? 'Customer' : 'Bike') + ' Details';
-    } else {
-        detailSection.classList.add('show-content');
-        toggleButton.textContent = 'Hide ' + (section === 'customer' ? 'Customer' : 'Bike') + ' Details';
-    }
-}
-
-
 function toggleView() {
     const graphSection = document.getElementById('graphSection');
     const tableSection = document.getElementById('tableSection');

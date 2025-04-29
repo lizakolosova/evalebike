@@ -9,19 +9,23 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
     <script src="/js/run-test.js" type="module"></script>
     <link rel="stylesheet" th:href="@{/css/run-test.css}">
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+
 <main class="main-content">
     <div class="container text-center mt-5 form-container">
         <h1>Automated Test</h1>
         <p>Test Configuration</p>
 
+        <!-- Test Type Selection -->
         <div class="mb-3">
             <label for="testType" class="form-label">Test Type</label>
             <select class="form-select" id="testType">
@@ -32,35 +36,18 @@
             </select>
         </div>
 
-        <div class="mb-3">
-            <label for="batteryCapacity" class="form-label">Battery Capacity</label>
-            <input type="number" class="form-control" id="batteryCapacity">
-        </div>
-        <div class="mb-3">
-            <label for="maxSupport" class="form-label">Max Support</label>
-            <input type="number" class="form-control" id="maxSupport">
-        </div>
-        <div class="mb-3">
-            <label for="enginePowerMax" class="form-label">Engine Power Max</label>
-            <input type="number" class="form-control" id="enginePowerMax">
-        </div>
-        <div class="mb-3">
-            <label for="enginePowerNominal" class="form-label">Engine Power Nominal</label>
-            <input type="number" class="form-control" id="enginePowerNominal">
-        </div>
-        <div class="mb-3">
-            <label for="engineTorque" class="form-label">Engine Torque</label>
-            <input type="number" class="form-control" id="engineTorque">
-        </div>
-
+        <!-- Bench Selection -->
         <div class="mb-3">
             <label for="benchSelect" class="form-label">Select Bench</label>
             <select class="form-select" id="benchSelect">
+                <!-- Options to be populated by JS -->
             </select>
         </div>
+
         <button class="btn btn-success" id="doneBtn">Done</button>
     </div>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
