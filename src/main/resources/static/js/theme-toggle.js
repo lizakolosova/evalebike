@@ -1,47 +1,44 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Theme toggle script loaded');
 
-    const toggleButton = document.getElementById('theme-toggle');
-    if (!toggleButton) {
-        console.error('Theme toggle button not found');
+    const lightModeBtn = document.getElementById('light-mode');
+    const darkModeBtn = document.getElementById('dark-mode');
+    const body = document.body;
+
+    if (!lightModeBtn || !darkModeBtn) {
+        console.error('Theme toggle buttons not found');
         return;
     }
-
-    const toggleIcon = toggleButton.querySelector('i');
-    const body = document.body;
 
     // Function to set theme
     function setTheme(theme) {
         if (theme === 'dark') {
             body.classList.add('dark-mode');
-            if (toggleIcon) {
-                toggleIcon.classList.remove('fa-moon');
-                toggleIcon.classList.add('fa-sun');
-            }
+            darkModeBtn.classList.add('active');
+            lightModeBtn.classList.remove('active');
         } else {
             body.classList.remove('dark-mode');
-            if (toggleIcon) {
-                toggleIcon.classList.remove('fa-sun');
-                toggleIcon.classList.add('fa-moon');
-            }
+            lightModeBtn.classList.add('active');
+            darkModeBtn.classList.remove('active');
         }
     }
 
-    // Set dark mode as default
+    // Set theme from localStorage (default to dark)
     let currentTheme = localStorage.getItem('theme') || 'dark';
     setTheme(currentTheme);
 
-    // Toggle theme on button click
-    toggleButton.addEventListener('click', function() {
-        console.log('Toggle button clicked');
+    // Light mode button click
+    lightModeBtn.addEventListener('click', function() {
+        console.log('Light mode button clicked');
+        currentTheme = 'light';
+        localStorage.setItem('theme', currentTheme);
+        setTheme(currentTheme);
+    });
 
-        // Toggle the theme
-        if (body.classList.contains('dark-mode')) {
-            currentTheme = 'light';
-        } else {
-            currentTheme = 'dark';
-        }
-
+    // Dark mode button click
+    darkModeBtn.addEventListener('click', function() {
+        console.log('Dark mode button clicked');
+        currentTheme = 'dark';
         localStorage.setItem('theme', currentTheme);
         setTheme(currentTheme);
     });

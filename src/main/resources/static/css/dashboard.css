@@ -18,6 +18,15 @@ body.dark-mode {
     --card-header-color: #1e1e1e;
 }
 
+html, body {
+    height: 100%;
+    margin: 0;
+    background-color: var(--background-color); /* or whatever your page bg color is */
+}
+
+main {
+    min-height: calc(100vh - 70px); /* adjust 70px to your navbar height */
+}
 
 .card {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
