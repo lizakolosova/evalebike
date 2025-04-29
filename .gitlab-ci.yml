@@ -16,9 +16,7 @@ variables:
 build:
   stage: build
   script:
-    - uname -a  # Get the system information
-    - lsb_release -a  # Get detailed Linux distribution info (if available)
-    - printenv  # List all environment variables
+    - ssh azureuser@20.56.28.123 'uname -a && lsb_release -a && printenv'  
     - env  # Another way to list environment variables
     - java -version  # Check Java version
     - echo $JAVA_HOME  # Print the JAVA_HOME variable
