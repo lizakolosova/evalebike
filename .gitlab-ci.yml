@@ -2,25 +2,66 @@ stages:
   - build
   - test
   - deploy
+  - destroy
+
+variables:
+  DOCKER_REGISTRY: "docker.io"
+  IMAGE_NAME: "postgres:17.2-alpine"
+  DEPLOY_SERVER: "team3.westeurope.cloudapp.azure.com"
+  POSTGRES_PASSWORD: spring
+  DB_USER: spring
+  DB_NAME: eVaLeBike
+  VM_PUBLIC_IP: 20.56.28.123
 
 build:
   stage: build
   script:
-    - echo "Building application..."
-    - docker-compose -f docker-compose.yml build
+    - ./gradlew build
+    - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
+    - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
 
+# Test stage (optional for your Spring Boot application)
 test:
   stage: test
-  image: docker:latest
-  services:
-    - docker:dind
   script:
-    - docker-compose -f docker-compose.yml up -d  # Start services in detached mode
-    - docker-compose -f docker-compose.yml exec app ./gradlew test  # Run Gradle tests
-    - docker-compose -f docker-compose.yml down  # Tear down the services after testing
+    - docker-compose -f docker-compose.yml up -d  # Start both app and db services
+    - ./gradlew test  # Run your tests (adjust depending on your build system)
+    - ./gradlew jacocoTestReport  # Generate test coverage report (optional)
+    - docker-compose down  # Tear down the containers after testing
+  only:
+    - main  
+
+
 
 deploy:
   stage: deploy
   script:
-    - echo "Deploying to Azure..."
-    - ./deploy.sh
+    - echo "Logging into Azure VM..."
+    - ssh -o StrictHostKeyChecking=no azureuser@$VM_PUBLIC_IP 'bash -s' <<'EOF'
+        # Update the system and install GitLab Runner
+        # sudo apt-get update
+        # sudo apt-get install -y gitlab-runner
+
+        # Register the GitLab runner with Docker
+    - docker run --rm -v /config:/etc/gitlab-runner gitlab-runner register \
+          --non-interactive \
+          --url https://gitlab.com/ \
+          --token gg1rt-dxIupziBvcFua-2CAeZuim86Mqpw0jEzdmsyMAp00jMKdTpiNQG5MRg.01.1j1n2u2a9 \
+          --executor "docker" \
+          --docker-image postgres:17.2-alpine \
+          --docker-privileged \
+          --description "Docker Runner"
+    # EOF
+  only:
+    - main
+
+
+
+
+# destroy:
+#   stage: destroy
+#   script:
+#     - az webapp delete --name $DEPLOY_SERVER --resource-group your-rg
+#     - docker stop your-container && docker rm your-container
+#   only:
+#     - master
