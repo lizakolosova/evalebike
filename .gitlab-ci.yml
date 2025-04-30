@@ -1,5 +1,3 @@
-image: ubuntu:latest
-
 stages:
   - build
   - test
@@ -15,53 +13,66 @@ variables:
   DB_NAME: eVaLeBike
   VM_PUBLIC_IP: 20.56.28.123
 
-build:
+
+# Job cho JavaScript (cài đặt và kiểm tra JS)
+build_js:
   stage: build
+  image: node:latest  # Sử dụng Docker image với Node.js cho JS và CSS/HTML
   script:
-    # - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-    # - export PATH=$JAVA_HOME/bin:$PATH
-    # - docker --version  # Check if Docker is installed
-    # - gradle -v  # Check if Gradle is installed
-    #        # Set JAVA_HOME for Java 21
-    # - java -version  # Check Java version
-    # - echo $JAVA_HOME  # Print the JAVA_HOME variable
-    # - echo "Building the project..."
-    # - env  # Another way to list environment variables
+    - node -v  # Kiểm tra Node.js
+    - npm install  # Cài đặt các phụ thuộc JS
+    - npm run build  # Chạy build JS (nếu có)
+    - npm test  # Chạy các bài kiểm tra JS
 
-
-
-    - chmod +x gradlew  # Ensure gradlew has execute permissions
-    - ./gradlew build
-    - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
-    - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
+# Job cho CSS và HTML (xử lý CSS và HTML)
+build_html_css:
+  stage: build
+  image: node:latest  # Sử dụng Docker image với Node.js để build CSS/HTML
+  script:
+    - npm install -g webpack-cli  # Cài đặt webpack nếu cần
+    - npm run build:css  # Xây dựng CSS nếu cần
+    - npm run build:html  # Xây dựng HTML nếu cần
   tags:
     - team3-gitlab-runner-huhu
-# Test stage (optional for your Spring Boot application)
+
+
+# Job cho Java (sử dụng Docker image với Java)
+build_java:
+  stage: build
+  image: openjdk:21-jdk  # Docker image với Java
+  script:
+    - java -version  # Kiểm tra phiên bản Java
+    - gradle -v  # Kiểm tra Gradle
+    - echo "Building the Java project..."
+    - chmod +x gradlew  # Đảm bảo gradlew có quyền thực thi
+    - ./gradlew build  # Build với Gradle
+    - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .  # Xây dựng Docker image
+    - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA  # Đẩy image lên Docker registry
+  tags:
+    - team3-gitlab-runner-huhu
+
+
+
+# Job để kiểm tra ứng dụng
 test:
   stage: test
   script:
-    - docker-compose -f docker-compose.yml up -d  # Start both app and db services
-    - ./gradlew test  # Run your tests (adjust depending on your build system)
-    - ./gradlew jacocoTestReport  # Generate test coverage report (optional)
-    - docker-compose down  # Tear down the containers after testing
+    - docker-compose -f docker-compose.yml up -d  # Khởi động cả ứng dụng và db
+    - ./gradlew test  # Kiểm tra Java
+    - npm test  # Kiểm tra JS
+    - docker-compose down  # Dừng và xóa các container sau khi kiểm tra xong
   only:
     - main  
   tags:
     - team3-gitlab-runner-huhu  
 
-
-
+# Job để deploy ứng dụng lên Azure VM
 deploy:
   stage: deploy
   script:
     - echo "Logging into Azure VM..."
     - ssh -o StrictHostKeyChecking=no azureuser@$VM_PUBLIC_IP 'bash -s' <<'EOF'
-        # Update the system and install GitLab Runner
-        # sudo apt-get update
-        # sudo apt-get install -y gitlab-runner
-
-
-        # Register the GitLab runner with Docker
+        # Đăng nhập vào Azure VM và thực hiện các lệnh deploy
     - docker run --rm -v /config:/etc/gitlab-runner gitlab-runner register \
           --non-interactive \
           --url https://gitlab.com/ \
@@ -70,14 +81,11 @@ deploy:
           --docker-image postgres:17.2-alpine \
           --docker-privileged \
           --description "Docker Runner"
-    # EOF
+    - EOF
   only:
     - main
   tags:
-    - team3-gitlab-runner-huhu  
-
-
-
+    - team3-gitlab-runner-huhu
 
 # destroy:
 #   stage: destroy
