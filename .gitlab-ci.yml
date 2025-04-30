@@ -20,14 +20,15 @@ build:
   script:
     - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
     - export PATH=$JAVA_HOME/bin:$PATH
+    - docker --version  # Check if Docker is installed
+    - gradle -v  # Check if Gradle is installed
+           # Set JAVA_HOME for Java 21
     - java -version  # Check Java version
     - echo $JAVA_HOME  # Print the JAVA_HOME variable
     - echo "Building the project..."
     - env  # Another way to list environment variables
 
-    - docker --version  # Check if Docker is installed
-    - gradle -v  # Check if Gradle is installed
-           # Set JAVA_HOME for Java 21
+
 
     - chmod +x gradlew  # Ensure gradlew has execute permissions
     - ./gradlew build
