@@ -34,7 +34,7 @@ build:
     - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
     - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
   tags:
-    - team3-gitlab-runner
+    - team3-gitlab-runner-huhu
 # Test stage (optional for your Spring Boot application)
 test:
   stage: test
@@ -46,7 +46,7 @@ test:
   only:
     - main  
   tags:
-    - team3-gitlab-runner  
+    - team3-gitlab-runner-huhu  
 
 
 
@@ -73,7 +73,7 @@ deploy:
   only:
     - main
   tags:
-    - team3-gitlab-runner  
+    - team3-gitlab-runner-huhu  
 
 
 
