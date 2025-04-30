@@ -6,6 +6,7 @@ import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.security.CustomUserDetails;
+import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.service.TestExecutionService;
@@ -22,10 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/customers")
@@ -37,11 +36,13 @@ public class CustomerController {
     private final TechnicianService technicianService;
 
     private final TestExecutionService testExecutionService;
+    private final BikeService bikeService;
 
-    public CustomerController(CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService) {
+    public CustomerController(CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService, BikeService bikeService) {
         this.customerService = customerService;
         this.technicianService = technicianService;
         this.testExecutionService=testExecutionService;
+        this.bikeService=bikeService;
     }
 
     @GetMapping("/addUser")
@@ -121,11 +122,23 @@ public class CustomerController {
 
     @GetMapping("/history-test")
     public String viewTestHistory(Authentication authentication, Model model) {
-        String username = authentication.getName(); // customer's email
+        String username = authentication.getName();
+
         List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(username);
+
+        Optional<Customer> customer = customerService.getCustomerByEmail(username);
+        if(customer.isEmpty())return "customer/customer-dashboard";//pretty sure its not necessary because that customer will always exist? but ill put this check anyways
+
+        List<Bike> bikes = bikeService.getBikesByCustomerId(customer.get().getId());
+        Set<String> brands = bikes.stream().map(Bike::getBrand).collect(Collectors.toSet());
+
         model.addAttribute("testHistory", history);
+        model.addAttribute("bikeOptions", bikes);
+        model.addAttribute("brandOptions", brands);
+
         return "customer/history-testResults";
     }
+
 
     @GetMapping("/account")
     public ModelAndView getAccount() {
