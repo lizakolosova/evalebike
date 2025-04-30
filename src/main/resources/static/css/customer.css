@@ -37,7 +37,7 @@ body.dark-mode {
 .customer-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 0 30px rgba(14, 165, 233, 1);
-    transition: all 0.3s ease; /* Smooth animation */
+    transition: all 0.3s ease;
 }
 
 .customer-card-header {
@@ -60,7 +60,7 @@ body.dark-mode {
 /* For the side card in the Test History*/
 
 .customer-card-side {
-    background: white;
+    background: var(--text);
     border-radius: 12px;
     padding: 1.5rem;
     height: 100%;
@@ -74,11 +74,12 @@ body.dark-mode {
 
 .customer-card-side:hover {
     transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 30px rgba(14, 165, 233, 1);
+    transition: all 0.3s ease;
 }
 
 .customer-card-header-side {
-    background-color: #6CA4D4;
+    background-color: var(--card-header-color);
     width: 25px;
     position: absolute;
     left: 0;
@@ -100,7 +101,7 @@ body.dark-mode {
     flex-direction: column;
     justify-content: center;
     padding-left: 1.5rem;
-    color: var(--text-secondary);
+    color: black;
 }
 
 /* Icon for the customer */
