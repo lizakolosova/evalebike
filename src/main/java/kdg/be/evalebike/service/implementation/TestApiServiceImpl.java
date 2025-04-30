@@ -4,6 +4,7 @@ import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.TestApiService;
 import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.webapi.dto.test.MinimalTestRequestDTO;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
@@ -16,6 +17,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
+@Transactional
 public class TestApiServiceImpl implements TestApiService {
 
     private final RestTemplate restTemplate = new RestTemplate();
@@ -43,8 +45,24 @@ public class TestApiServiceImpl implements TestApiService {
         this.bikeRepository = bikeRepository;
     }
 
+    public TestRequestDTO getFullDTO(MinimalTestRequestDTO dto){
+        TestRequestDTO dt = new TestRequestDTO();
+        dt.setBenchId(dto.benchId());
+        dt.setBikeId(dto.bikeId());
+        dt.setTestType(dto.testType());
+
+        Bike bike = bikeRepository.getById(dto.bikeId());
+        dt.setBatteryCapacity(bike.getBatteryCapacity());
+        dt.setEngineTorque(bike.getEngineTorque());
+        dt.setMaxSupport(bike.getMaxSupport());
+        dt.setEnginePowerMax(bike.getEnginePowerMax());
+        dt.setEnginePowerNominal(bike.getEnginePowerNominal());
+        return dt;
+    }
+
     @Override
-    public ResponseEntity<String> sendDoneRequest(TestRequestDTO testRequest) {
+    public ResponseEntity<String> sendDoneRequest(MinimalTestRequestDTO testR) {
+        TestRequestDTO testRequest = getFullDTO(testR);
         testData.set(testRequest);
         bikeIdsave.set(testRequest.getBikeId().longValue());
 
@@ -82,7 +100,6 @@ public class TestApiServiceImpl implements TestApiService {
     }
 
     @Override
-    @Transactional
     public Map<String, Object> getTechnicianTestResult(Integer id) {
         Map<String, Object> response = new HashMap<>();
         BikeTestExecution testExecution = bikeTestExecutionRepository.findByIdWithBikeAndCustomer(id);
@@ -128,7 +145,6 @@ public class TestApiServiceImpl implements TestApiService {
     }
 
     @Override
-    @Transactional
     public ResponseEntity<Map<String, Object>> getTestReport() {
         TestRequestDTO testRequest = testData.get();
         String id = testId.get();

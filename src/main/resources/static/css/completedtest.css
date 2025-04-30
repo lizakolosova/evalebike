@@ -1,9 +1,5 @@
 /* General Styling */
 .section-content {
-    display: none;
-}
-
-.section-content.show-content {
     display: block;
     padding: 15px;
     border: 1px solid #ddd;
@@ -20,8 +16,9 @@
     font-size: 1.1rem;
 }
 
+/* Removing the button-related styling, no need for toggle anymore */
 .btn-primary.toggle-button {
-    margin-bottom: 15px;
+    display: none; /* Hide the button */
 }
 
 .table th, .table td {

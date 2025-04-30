@@ -3,6 +3,7 @@ package kdg.be.evalebike.webapi;
 
 import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.LocationService;
@@ -77,11 +78,6 @@ public class AdminApiController {
                 .body(adminMapper.toAdminDto(admin));
     }
 
-
-
-
-
-
     @PostMapping("/{id}/locations")
     public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
@@ -113,5 +109,16 @@ public class AdminApiController {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(responseDTOs);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> remove(
+            @PathVariable("id") final Integer id) {
+        try {
+            adminService.remove(id);
+            return ResponseEntity.noContent().build();
+        } catch (NotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

@@ -14,10 +14,23 @@ public record BikeAddedDTO(
         String motorType,
 
         @NotBlank(message = "Description is required")
-        @Size(max = 255, message = "Description must be at most 255 characters1")
+        @Size(max = 255, message = "Description must be at most 255 characters!")
         String description,
 
-        @NotNull(message = "Customer ID is required")
-        Integer customerId
-) {
-}
+        Integer customerId,
+
+        @NotNull(message = "Battery capacity is required")
+        Double batteryCapacity,  // added field
+
+        @NotNull(message = "Max support is required")
+        Double maxSupport,  // added field
+
+        @NotNull(message = "Engine power max is required")
+        Double enginePowerMax,  // added field
+
+        @NotNull(message = "Engine power nominal is required")
+        Double enginePowerNominal,  // added field
+
+        @NotNull(message = "Engine torque is required")
+        Double engineTorque  // added field
+) {}

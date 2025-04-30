@@ -2,6 +2,7 @@ package kdg.be.evalebike.service.implementation;
 
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Admin;
+import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.AdminRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
@@ -52,35 +53,28 @@ public class TechnicianServiceImpl implements TechnicianService {
         }
     }
 
-//    @Override
-//    public Technician addTechnician(String name, String surname, String email, String phoneNumber, String password, Integer adminId) {
-//        logger.info("add Technician");
-//        try {
-//            if ( email == null || email.isEmpty()) {
-//                logger.info("technician email is empty");
-//                throw new RuntimeException("Email is empty");
-//            }
-//
-//            Admin admin = adminRepository.findById(adminId)
-//                    .orElseThrow(() -> new RuntimeException("Admin not found"));
-//
-//            final Technician technician = new Technician();
-//
-//            technician.setName(name);
-//            technician.setSurname(surname);
-//            technician.setEmail(email);
-//            technician.setPhoneNumber(phoneNumber);
-//            technician.setPassword(passwordEncoder.encode(password));
-//            technician.setCreatedDate(LocalDate.now());
-//            log.info("Admin added: {}", admin.getEmail());
-//
-//            return technicianRepository.save(technician);
-//
-//        } catch (RuntimeException e) {
-//            logger.error("add Technician failed", e);
-//            throw e;
-//        }
-//    }
+    @Override
+    public Technician patch(final Integer technicianId, final String email, final String name, final String surname, final String phoneNumber){
+        final Technician technician = technicianRepository.getById(technicianId);
+        if (email != null && !email.isEmpty()) {
+            technician.setEmail(email);
+        }
+        if (name != null && !name.isEmpty()) {
+            technician.setName(name);
+        }
+        if (surname != null && !surname.isEmpty()) {
+            technician.setSurname(surname);
+        }
+        if (phoneNumber != null && !phoneNumber.isEmpty()) {
+            technician.setPhoneNumber(phoneNumber);
+        }
+        return technician;
+    }
+
+    @Override
+    public void remove(int id) {
+        adminRepository.deleteById(id);
+    }
 
 
     @Override

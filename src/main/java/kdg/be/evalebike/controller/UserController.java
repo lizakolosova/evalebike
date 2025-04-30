@@ -28,12 +28,11 @@ public class UserController {
         Optional<String> error = userAccountService.validatePasswordSetupToken(token, userId);
         if (error.isPresent()) {
             model.addAttribute("error", error.get());
-            return "password/password-error";
+            return "user/password-error";
         }
 
         model.addAttribute("token", token);
         model.addAttribute("userId", userId);
-        return "password/password-set-form";
+        return "user/password-set-form";
     }
-
 }

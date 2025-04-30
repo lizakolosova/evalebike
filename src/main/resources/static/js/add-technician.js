@@ -16,7 +16,7 @@ document.getElementById('register-technician-form').addEventListener('submit', a
     console.log("Sending data:", technicianData);
 
     // Send data to REST API using Fetch API
-    fetch("/api/technician", {
+    fetch("/api/technicians", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
