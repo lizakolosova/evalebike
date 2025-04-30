@@ -28,7 +28,7 @@ build_java:
     - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .  # Xây dựng Docker image
     - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA  # Đẩy image lên Docker registry
   tags:
-    - team3-gitlab-runner-huhu
+    # - team3-gitlab-runner-huhu
     - docker
 
 
