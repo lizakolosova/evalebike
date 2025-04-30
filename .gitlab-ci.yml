@@ -14,33 +14,12 @@ variables:
   VM_PUBLIC_IP: 20.56.28.123
 
 
-# # Job cho JavaScript (cài đặt và kiểm tra JS)
-# build_js:
-#   stage: build
-#   image: node:latest  # Sử dụng Docker image với Node.js cho JS và CSS/HTML
-#   script:
-#     - node -v  # Kiểm tra Node.js
-#     - npm install  # Cài đặt các phụ thuộc JS
-#     - npm run build  # Chạy build JS (nếu có)
-#     - npm test  # Chạy các bài kiểm tra JS
-
-# # Job cho CSS và HTML (xử lý CSS và HTML)
-# build_html_css:
-#   stage: build
-#   image: node:latest  # Sử dụng Docker image với Node.js để build CSS/HTML
-#   script:
-#     - npm install -g webpack-cli  # Cài đặt webpack nếu cần
-#     - npm run build:css  # Xây dựng CSS nếu cần
-#     - npm run build:html  # Xây dựng HTML nếu cần
-#   tags:
-#     - team3-gitlab-runner-huhu
-
-
 # Job cho Java (sử dụng Docker image với Java)
 build_java:
   stage: build
   image: openjdk:21-jdk  # Docker image với Java
   script:
+    - export PATH=$PATH:/usr/lib/jvm/java-21-openjdk/bin
     - java -version  # Kiểm tra phiên bản Java
     - gradle -v  # Kiểm tra Gradle
     - echo "Building the Java project..."
