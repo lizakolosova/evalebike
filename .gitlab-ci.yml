@@ -18,17 +18,15 @@ variables:
 build:
   stage: build
   script:
-   # - eval $(ssh-agent -s)  # Khởi động SSH agent
-   # - echo "$SSH_PRIVATE_KEY" | ssh-add -
-   # - ssh -o StrictHostKeyChecking=no azureuser@20.56.28.123 "cd /home/team-3-evalebike"  
+    - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+    - export PATH=$JAVA_HOME/bin:$PATH
     - env  # Another way to list environment variables
     - java -version  # Check Java version
     - echo $JAVA_HOME  # Print the JAVA_HOME variable
     - docker --version  # Check if Docker is installed
     - gradle -v  # Check if Gradle is installed
            # Set JAVA_HOME for Java 21
-    - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-    - export PATH=$JAVA_HOME/bin:$PATH
+
     - chmod +x gradlew  # Ensure gradlew has execute permissions
     - ./gradlew build
     - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
