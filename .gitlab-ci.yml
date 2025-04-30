@@ -29,7 +29,6 @@ build:
     - ./gradlew build
     - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
     - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
-
 # Test stage (optional for your Spring Boot application)
 test:
   stage: test
