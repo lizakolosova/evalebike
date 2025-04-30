@@ -43,7 +43,7 @@ public class Technician extends UserAccount {
     private Location location;
 
     @OneToMany(mappedBy = "technician", fetch = FetchType.LAZY)
-    private Set<Customer> customers;
+    private List<Customer> customers;
 
     @OneToMany(mappedBy = "technician", fetch = FetchType.LAZY)
     private List<TechnicianBench> technicianBenches;

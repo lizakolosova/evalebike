@@ -15,5 +15,5 @@ public interface TestExecutionService {
     List<BikeTestExecution> findExecutions();
     BikeTestExecution findByIdWithDetails(Integer id);
     BikeTestExecution getLatestTest();
-    List<BikeTestExecution> getAllExecutionsForTechnician(int technicianId);
+//    List<BikeTestExecution> getAllExecutionsForTechnician(int technicianId);
 }

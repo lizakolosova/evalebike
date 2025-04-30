@@ -1,6 +1,7 @@
 package kdg.be.evalebike.repository;
 
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.domain.Technician;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -46,5 +47,13 @@ SELECT c FROM Customer c WHERE c.technician.id = :technicianId
                                           @Param("surname") String surname,
                                           @Param("email") String email,
                                           @Param("technicianId") Integer technicianId);
+
+    @Query("""
+    SELECT c
+    FROM Customer c
+    LEFT JOIN FETCH c.bikes b
+    WHERE c.id = :id
+""")
+    Technician findByIdWithBikes(Integer id);
 }
 

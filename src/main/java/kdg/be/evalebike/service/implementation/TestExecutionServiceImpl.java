@@ -93,16 +93,16 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return latest;
     }
 
-    public List<BikeTestExecution> getAllExecutionsForTechnician(int technicianId) {
-        Technician technician = technicianRepository.findCustomersByIdWithBikes(technicianId);
-
-        List<Integer> bikeIds = technician.getCustomers().stream()
-                .flatMap(c -> c.getBikes().stream())
-                .map(Bike::getId)
-                .toList();
-
-        return bikeIds.stream()
-                .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
-                .toList();
-    }
+//    public List<BikeTestExecution> getAllExecutionsForTechnician(int technicianId) {
+////        Technician technician = technicianRepository.findCustomersByIdWithBikes(technicianId);
+////
+////        List<Integer> bikeIds = technician.getCustomers().stream()
+////                .flatMap(c -> c.getBikes().stream())
+////                .map(Bike::getId)
+////                .toList();
+////
+////        return bikeIds.stream()
+////                .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
+////                .toList();
+//    }
 }

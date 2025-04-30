@@ -166,10 +166,10 @@ public class TechnicianController {
         return modelAndView;
     }
 
-    @GetMapping("/executions")
-    public String showExecutions(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
-        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForTechnician(userDetails.getId());
-        model.addAttribute("executions", executions);
-        return "technician/executions";
-    }
+//    @GetMapping("/executions")
+//    public String showExecutions(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+//        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForTechnician(userDetails.getId());
+//        model.addAttribute("executions", executions);
+//        return "technician/executions";
+//    }
 }
