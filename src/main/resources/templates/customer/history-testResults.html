@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer - eVALeBike</title>
 
-    <!-- Bootstrap CSS -->
+    <!-- Bootstrap & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -19,51 +19,49 @@
 
 <div class="dashboard-container">
     <div class="container py-4">
-
         <!-- Header -->
         <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center">
-            <h1>Test History</h1>
-            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filterModal">
-                <i class="fas fa-filter me-1"></i> Filter
+            <h1 class="fw-bold">Test History</h1>
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+                <i class="fas fa-filter me-2"></i> Filter
             </button>
         </div>
 
-        <!-- Dynamic Test Cards -->
+        <!-- Test Cards -->
         <div class="row g-4 center">
             <div class="col-md-6 col-lg-4 test-card"
                  th:each="test : ${testHistory}"
                  th:attr="data-bike-id=${test.bikeId}, data-bike-brand=${test.bikeBrand}">
-                <div class="customer-card-side">
-                    <div class="customer-card-header-side"></div>
-                    <div class="customer-content-side">
-                        <h3 class="mb-0" th:text="${test.bikeBrand}">Bike Brand</h3>
-                        <p th:text="${#temporals.format(test.date, 'dd MMM yyyy')}">Date</p>
-                        <a th:href="@{'/customers/test-detail/' + ${test.testExecutionId}}" class="btn btn-primary">
-                            Select <i class="fas fa-arrow-right ms-2"></i>
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-2" th:text="${test.bikeBrand}">Bike Brand</h5>
+                        <p class="text-muted mb-3" th:text="${#temporals.format(test.date, 'dd MMM yyyy')}">Date</p>
+                        <a th:href="@{'/customers/test-detail/' + ${test.testExecutionId}}" class="btn btn-primary w-100">
+                            View Details <i class="fas fa-arrow-right ms-2"></i>
                         </a>
                     </div>
                 </div>
             </div>
         </div>
-
     </div>
 </div>
 
-<!-- Filter Modal -->
+<!-- Filter Modal (Styled) -->
 <div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="filterModalLabel">Filter Tests</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="filterModalLabel"><i class="fas fa-filter me-2"></i>Filter Test History</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
-            <div class="modal-body">
+            <div class="modal-body px-4 py-3">
                 <form id="filterForm">
-                    <div class="row">
+                    <div class="row gy-3">
+                        <!-- Filter by Bike -->
                         <div class="col-md-6">
-                            <label for="bikeFilter" class="form-label">Filter by Bike</label>
-                            <select id="bikeFilter" class="form-select">
+                            <label for="bikeFilter" class="form-label fw-semibold">Bike</label>
+                            <select id="bikeFilter" class="form-select shadow-sm">
                                 <option value="">All Bikes</option>
                                 <option th:each="bike : ${bikeOptions}"
                                         th:value="${bike.id}"
@@ -72,9 +70,10 @@
                             </select>
                         </div>
 
+                        <!-- Filter by Brand -->
                         <div class="col-md-6">
-                            <label for="brandFilter" class="form-label">Filter by Brand</label>
-                            <select id="brandFilter" class="form-select">
+                            <label for="brandFilter" class="form-label fw-semibold">Brand</label>
+                            <select id="brandFilter" class="form-select shadow-sm">
                                 <option value="">All Brands</option>
                                 <option th:each="brand : ${brandOptions}"
                                         th:value="${brand}"
@@ -86,15 +85,20 @@
                 </form>
             </div>
 
-            <div class="modal-footer">
+            <div class="modal-footer bg-light px-4">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                <button type="button" class="btn btn-outline-danger" onclick="resetFilters()">
+                    <i class="fas fa-rotate-left me-1"></i>Reset Filters
+                </button>
+                <button type="button" class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-check me-1"></i>Apply Filters
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- JS -->
+<!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script th:src="@{/js/customer-history.js}"></script>
 </body>

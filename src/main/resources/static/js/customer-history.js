@@ -1,3 +1,18 @@
+function resetFilters() {
+    document.getElementById("bikeFilter").value = "";
+    document.getElementById("brandFilter").value = "";
+    const cards = document.querySelectorAll(".test-card");
+    cards.forEach(card => {
+        card.style.display = "block";
+    });
+
+    // Close modal
+    const modalEl = document.getElementById("filterModal");
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    modal.hide();
+}
+
+
 function applyFilters() {
     const selectedBikeId = document.getElementById("bikeFilter").value;
     const selectedBrand = document.getElementById("brandFilter").value;
