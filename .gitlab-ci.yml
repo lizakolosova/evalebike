@@ -18,9 +18,9 @@ variables:
 build:
   stage: build
   script:
-    - eval $(ssh-agent -s)  # Khởi động SSH agent
-    - echo "$SSH_PRIVATE_KEY" | ssh-add -
-    - ssh -o StrictHostKeyChecking=no azureuser@20.56.28.123 "cd /home/team-3-evalebike"  
+   # - eval $(ssh-agent -s)  # Khởi động SSH agent
+   # - echo "$SSH_PRIVATE_KEY" | ssh-add -
+   # - ssh -o StrictHostKeyChecking=no azureuser@20.56.28.123 "cd /home/team-3-evalebike"  
     - env  # Another way to list environment variables
     - java -version  # Check Java version
     - echo $JAVA_HOME  # Print the JAVA_HOME variable
