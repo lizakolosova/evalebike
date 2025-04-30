@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Setter
 @Getter
 @NoArgsConstructor
@@ -37,6 +39,9 @@ public class Bike {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bench_id", referencedColumnName = "id")
     private Bench bench;
+
+    @OneToMany(mappedBy ="bike", fetch = FetchType.LAZY)
+    private List<BikeTestExecution> executions;
 
 
     @Override

@@ -8,6 +8,7 @@ import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TestExecutionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,11 +33,13 @@ public class TechnicianController {
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final BikeService bikeService;
+    private final TestExecutionService testExecutionService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService) {
         this.customerService = customerService;
-        this.bikeTestExecutionRepository=bikeTestExecutionRepository;
-        this.bikeService=bikeService;
+        this.bikeTestExecutionRepository = bikeTestExecutionRepository;
+        this.bikeService = bikeService;
+        this.testExecutionService = testExecutionService;
     }
 
     @GetMapping("/main-page")
@@ -161,5 +164,12 @@ public class TechnicianController {
         ModelAndView modelAndView = new ModelAndView("technician/update-technician");
         modelAndView.addObject("technicianId", userDetails.getId());
         return modelAndView;
+    }
+
+    @GetMapping("/executions")
+    public String showExecutions(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForTechnician(userDetails.getId());
+        model.addAttribute("executions", executions);
+        return "technician/executions";
     }
 }

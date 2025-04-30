@@ -15,7 +15,8 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
     void removeCustomerById (final int id);
 
     @Query("""
-select c from Customer c where LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%'))
+select c from Customer c where LOWER(c.name)
+ LIKE LOWER(CONCAT('%', :name, '%'))
 """)
     List<Customer> filterCustomerByFirstName(@Param("name") final String name);
 
@@ -45,8 +46,5 @@ SELECT c FROM Customer c WHERE c.technician.id = :technicianId
                                           @Param("surname") String surname,
                                           @Param("email") String email,
                                           @Param("technicianId") Integer technicianId);
-
-
-
-
 }
+

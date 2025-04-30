@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 
 @Getter
@@ -41,8 +42,8 @@ public class Technician extends UserAccount {
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
 
-    @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
-    private List<Customer> customers;
+    @OneToMany(mappedBy = "technician", fetch = FetchType.LAZY)
+    private Set<Customer> customers;
 
     @OneToMany(mappedBy = "technician", fetch = FetchType.LAZY)
     private List<TechnicianBench> technicianBenches;

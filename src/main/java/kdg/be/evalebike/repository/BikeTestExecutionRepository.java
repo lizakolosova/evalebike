@@ -32,6 +32,4 @@ public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecu
             "JOIN FETCH bte.bike b " +
             "WHERE b.id = :bikeId")
     List<BikeTestExecution> findByBikeIdWithTestType(@Param("bikeId") Integer bikeId);
-
-
 }

@@ -12,11 +12,8 @@ public interface TestExecutionService {
 
     BikeTestExecution saveTestExecution(TestRequestDTO testRequest);
     BikeTestResult saveTestResults(BikeTestExecution execution, Map<String, Double> resultValues);
-
     List<BikeTestExecution> findExecutions();
     BikeTestExecution findByIdWithDetails(Integer id);
-
     BikeTestExecution getLatestTest();
-
-
+    List<BikeTestExecution> getAllExecutionsForTechnician(int technicianId);
 }
