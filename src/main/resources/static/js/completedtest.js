@@ -21,7 +21,8 @@ const timeOptions = {
 function getSelectedInterval() {
     const slider = document.getElementById('timeFilterRange');
     const value = parseInt(slider.value);
-    const seconds = timeOptions[value] || 'all';
+    const seconds = timeOptions[value] || 'All';
+    console.log("Chosen: " + seconds + " ( " + timeOptions[value]);
     return seconds;
 }
 
@@ -97,35 +98,41 @@ function updateChartAndTable(data, criterion, ctx) {
     const intervalSec = getSelectedInterval();
     const filteredData = data.filter(result => result.column === criterion);
 
-    let chartData;
-    if (intervalSec > 0) {
-        // Parse timestamps and group by interval
+    let chartData = [];
+    const labels = [];
+    let buckets = {}; // Used for table (interval groupings)
+
+    if (intervalSec === 'All') {
+        chartData = filteredData.map(item => convertToAppropriateType(item.value));
+        labels.push(...filteredData.map((_, index) => `Point ${index + 1}`));  // Label as "Point 1", "Point 2", etc.
+    } else {
+        // Group data by intervals for other selections
         const start = new Date(filteredData[0].timestamp).getTime();
-        const buckets = {};
 
         filteredData.forEach(item => {
             const time = new Date(item.timestamp).getTime();
-            const bucketIndex = Math.floor((time - start) / (intervalSec * 1000));
+            const bucketIndex = Math.floor((time - start) / (intervalSec * 1000)); // Group by interval
             if (!buckets[bucketIndex]) buckets[bucketIndex] = [];
 
-            // Convert the string values to appropriate types
+            // Convert value to appropriate type
             let value = convertToAppropriateType(item.value);
             buckets[bucketIndex].push(value);
         });
 
+        // Calculate the average for each bucket (interval)
         chartData = Object.keys(buckets).map(bucket => {
             const values = buckets[bucket];
-            const avg = values.reduce((a, b) => a + b, 0) / values.length;
+            const avg = values.reduce((a, b) => a + b, 0) / values.length; // Average value for this interval
             return avg;
         });
 
-    } else {
-        // Convert the string values to appropriate types
-        chartData = filteredData.map(result => convertToAppropriateType(result.value));
+        // Label each interval (Interval 1, Interval 2, etc.)
+        for (let i = 0; i < chartData.length; i++) {
+            labels.push(`Interval ${i + 1}`);
+        }
     }
 
-    const labels = chartData.map((_, index) => `Point ${index + 1}`);
-
+    // Create or update the chart
     if (!currentChart) {
         currentChart = new Chart(ctx, {
             type: 'line',
@@ -154,9 +161,48 @@ function updateChartAndTable(data, criterion, ctx) {
         currentChart.update();
     }
 
-    // Update the table with filtered data
-    updateTable(filteredData);
+    // Update the table with the filtered data
+    updateTable(filteredData, buckets, intervalSec);
 }
+
+function updateTable(filteredData, buckets, intervalSec) {
+    const tableBody = document.getElementById('tableBody');
+    tableBody.innerHTML = '';
+
+    if (intervalSec === 'All') {
+        filteredData.forEach(result => {
+            const row = document.createElement('tr');
+            const columnCell = document.createElement('td');
+            columnCell.textContent = result.column;
+            const valueCell = document.createElement('td');
+            let value = result.value;
+
+            // If value is a boolean string, display it as "True" or "False"
+            if (value === 'true' || value === 'false') {
+                value = value === 'true' ? 'True' : 'False';
+            }
+            valueCell.textContent = value;
+            row.appendChild(columnCell);
+            row.appendChild(valueCell);
+            tableBody.appendChild(row);
+        });
+    } else {
+        Object.keys(buckets).forEach(bucketIndex => {
+            const values = buckets[bucketIndex];
+            const avg = values.reduce((a, b) => a + b, 0) / values.length; // Average for this interval
+
+            const row = document.createElement('tr');
+            const columnCell = document.createElement('td');
+            columnCell.textContent = `Interval ${parseInt(bucketIndex) + 1} (${intervalSec}s)`;
+            const valueCell = document.createElement('td');
+            valueCell.textContent = avg.toFixed(2); // Display the average value for this interval
+            row.appendChild(columnCell);
+            row.appendChild(valueCell);
+            tableBody.appendChild(row);
+        });
+    }
+}
+
 
 function convertToAppropriateType(value) {
     if (value === 'true') return 1;
@@ -166,28 +212,6 @@ function convertToAppropriateType(value) {
     if (!isNaN(numValue)) return numValue;
 
     return value;
-}
-
-function updateTable(data) {
-    const tableBody = document.getElementById('tableBody');
-    tableBody.innerHTML = '';
-
-    data.forEach(result => {
-        const row = document.createElement('tr');
-        const columnCell = document.createElement('td');
-        columnCell.textContent = result.column;
-        const valueCell = document.createElement('td');
-
-        let value = result.value;
-        // If value is a boolean string, display it as "True" or "False"
-        if (value === 'true' || value === 'false') {
-            value = value === 'true' ? 'True' : 'False';
-        }
-        valueCell.textContent = value;
-        row.appendChild(columnCell);
-        row.appendChild(valueCell);
-        tableBody.appendChild(row);
-    });
 }
 
 
