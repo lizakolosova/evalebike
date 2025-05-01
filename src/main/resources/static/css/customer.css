@@ -6,7 +6,9 @@
     --text: white;
     --text-two: black;
     --text-three: #1e293b;
+    --text-four: #1e293b;
     --card-header-color: #6CA4D4;
+    --account-card-color: #ECECEC
 }
 
 /* Dark Colors */
@@ -15,10 +17,11 @@ body.dark-mode {
     --text: #d3d3d3;
     --text-two: #d3d3d3;
     --text-three: #ffffff;
+    --text-four: #d3d3d3;
     --card-header-color: #1e1e1e;
+    --account-card-color: #1e1e1e;
 }
 
-/* ALL OF THIS IS DARK MODE */
 
 /* Normal Card */
 .customer-card {
@@ -58,7 +61,6 @@ body.dark-mode {
 }
 
 /* For the side card in the Test History*/
-
 .customer-card-side {
     background: var(--text);
     border-radius: 12px;
@@ -144,12 +146,13 @@ body.dark-mode {
     color: var(--primary-hover);
 }
 
+/* Account page */
 .account-header {
-    color: var(--primary);
+    color: var(--text-three);
     font-weight: 600;
     margin: 0;
-    text-align: center; /* Centers the text horizontally */
-    width: 100%; /* Ensures the header takes full width of its container */
+    text-align: center;
+    width: 100%;
 }
 
 
@@ -167,14 +170,14 @@ body.dark-mode {
 }
 
 .account-info, .account-form {
-    background: white;
+    background: var(--account-card-color);
     padding: 2rem;
     border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .account-info h2, .account-form h2 {
-    color: var(--primary);
+    color: var(--text-four);
     margin-top: 0;
     margin-bottom: 2rem;
 }
@@ -184,10 +187,10 @@ body.dark-mode {
     align-items: center;
     gap: 0.3rem;
     margin-bottom: 0.1rem;
-    color: black;
+    color: var(--text-four);
 }
 
-
+/*Other stuff */
 /* Responsive Design */
 @media (max-width: 768px) {
     .customer-card {
@@ -200,7 +203,6 @@ body.dark-mode {
     }
 }
 
-/* ALL OF THIS IS LIGHT MODE */
 
 
 
