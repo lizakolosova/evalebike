@@ -115,6 +115,7 @@ public class TestApiServiceImpl implements TestApiService {
                 Map<String, String> resultMap = new HashMap<>();
                 resultMap.put("column", result.getBikeTestCriteria().getCriteria());
                 resultMap.put("value", String.valueOf(result.getValue()));
+                System.out.println("CRIIITERA: " + result.getBikeTestCriteria().getCriteria() +   " / " + String.valueOf(result.getValue()));
                 resultData.add(resultMap);
             }
 
@@ -173,11 +174,9 @@ public class TestApiServiceImpl implements TestApiService {
 
         for (int i = 1; i < lines.length; i++) {
             String[] values = lines[i].split(",");
-            for (int j = 1; j < criteriaNames.length; j++) {
-                try {
+            for (int j = 0; j < criteriaNames.length; j++) {
                     String criteriaName = criteriaNames[j];
-                    Double val = Double.parseDouble(values[j]);
-
+                    String rawValue = values[j];
                     BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName).orElseGet(() -> {
                         BikeTestCriteria newCriteria = new BikeTestCriteria();
                         newCriteria.setCriteria(criteriaName);
@@ -187,14 +186,12 @@ public class TestApiServiceImpl implements TestApiService {
                     BikeTestResult result = new BikeTestResult();
                     result.setBikeTestExecution(execution);
                     result.setBikeTestCriteria(criteria);
-                    result.setValue(String.valueOf(val));
+                    result.setValue(rawValue);
                     testResultRepository.save(result);
 
-                } catch (NumberFormatException e) {
-                    log.error("Invalid value for {}: {}", criteriaNames[j], values[j]);
                 }
             }
-        }
+
 
         Bike bike = bikeRepository.findById(bikeIdsave.get().intValue()).orElseThrow();
         Customer customer = bike.getCustomer();
