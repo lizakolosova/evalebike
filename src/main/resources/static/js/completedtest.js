@@ -1,5 +1,7 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const testId = window.location.pathname.split('/').pop();  // Extract testId from URL
+let currentChart = null; // Track the existing chart globally
+
+document.addEventListener('DOMContentLoaded', function () {
+    const testId = window.location.pathname.split('/').pop(); // Extract testId from URL
     fetchTestResult(testId);
 
     // Add event listener to toggle button
@@ -23,7 +25,7 @@ function fetchTestResult(testId) {
                 document.getElementById('resultSection').style.display = 'block';
                 populateResultGraphAndTable(data.resultData);
 
-                // Display customer and bike details
+                // Fill in customer and bike details
                 document.getElementById('customerName').textContent = data.customer.name;
                 document.getElementById('customerPhone').textContent = data.customer.phoneNumber;
                 document.getElementById('bikeBrand').textContent = data.bike.brand;
@@ -41,63 +43,69 @@ function fetchTestResult(testId) {
 
 function populateResultGraphAndTable(resultData) {
     const dropdown = document.getElementById('criteriaDropdown');
-    dropdown.innerHTML = '<option value="">-- Select Criterion --</option>';
 
-    const uniqueCriteriaForDropdown = {};
-    const allResults = [];
-    resultData.forEach(result => {
-        allResults.push(result);
-
-        if (!uniqueCriteriaForDropdown[result.column]) {
-            const option = document.createElement('option');
-            option.value = result.column;
-            option.textContent = result.column;
-            dropdown.appendChild(option);
-            uniqueCriteriaForDropdown[result.column] = true;
-        }
+    const uniqueCriteria = [...new Set(resultData.map(result => result.column))];
+    uniqueCriteria.forEach(criterion => {
+        const option = document.createElement('option');
+        option.value = criterion;
+        option.textContent = criterion;
+        dropdown.appendChild(option);
     });
 
-    // Initialize chart
     const ctx = document.getElementById('resultChart').getContext('2d');
-    let chart = createChart(ctx, 'line', allResults);
 
-    // Handle dropdown selection to filter the graph and table
-    dropdown.addEventListener('change', function() {
+    // Auto-select the first criterion
+    if (uniqueCriteria.length > 0) {
+        dropdown.value = uniqueCriteria[0];
+        updateChartAndTable(resultData, uniqueCriteria[0], ctx);
+    }
+
+    dropdown.addEventListener('change', function () {
         const selectedCriterion = dropdown.value;
-        if (selectedCriterion) {
-            const filteredResults = allResults.filter(result => result.column === selectedCriterion);
-
-            // Update chart with filtered data
-            chart.data.labels = filteredResults.map(result => result.column);
-            chart.data.datasets[0].data = filteredResults.map(result => result.value);
-            chart.update();
-
-            // Update table with filtered data
-            updateTable(filteredResults);
-        } else {
-            // If no criterion is selected, show all results in both chart and table
-            chart.data.labels = allResults.map(result => result.column);
-            chart.data.datasets[0].data = allResults.map(result => result.value);
-            chart.update();
-
-            // Show all results in the table
-            updateTable(allResults);
-        }
+        updateChartAndTable(resultData, selectedCriterion, ctx);
+        //document.getElementById('graphSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-
-    // Handle chart type selection
-    const chartTypeDropdown = document.getElementById('chartTypeDropdown');
-    chartTypeDropdown.addEventListener('change', function() {
-        const selectedChartType = chartTypeDropdown.value;
-        chart.destroy();
-        chart = createChart(ctx, selectedChartType, allResults);
-    });
-
-    // Populate the table with the same data
-    updateTable(allResults);
 }
 
-// Function to update the table content
+function updateChartAndTable(data, criterion, ctx) {
+    const filteredData = data.filter(result => result.column === criterion);
+
+    if (!currentChart) {
+        // Create chart once
+        currentChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: filteredData.map((_, index) => index + 1),
+                datasets: [{
+                    label: criterion,
+                    data: filteredData.map(result => result.value),
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    } else {
+        // ✅ Just update chart data without destroying
+        currentChart.data.labels = filteredData.map((_, index) => index + 1);
+        currentChart.data.datasets[0].label = criterion;
+        currentChart.data.datasets[0].data = filteredData.map(result => result.value);
+        currentChart.update();
+    }
+
+    updateTable(filteredData);
+}
+
 function updateTable(data) {
     const tableBody = document.getElementById('tableBody');
     tableBody.innerHTML = '';
@@ -110,34 +118,6 @@ function updateTable(data) {
         row.appendChild(columnCell);
         row.appendChild(valueCell);
         tableBody.appendChild(row);
-    });
-}
-
-// Function to create the chart
-function createChart(ctx, chartType, resultData) {
-    return new Chart(ctx, {
-        type: chartType,
-        data: {
-            labels: resultData.map(result => result.column),
-            datasets: [{
-                label: 'Test Values',
-                data: resultData.map(result => result.value),
-                backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                borderColor: 'rgba(54, 162, 235, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
-                },
-                x: {
-                    display: false
-                }
-            }
-        }
     });
 }
 
