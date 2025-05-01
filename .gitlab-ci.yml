@@ -1,77 +1,18 @@
+
+
+
+
 stages:
-  - build
-  - test
   - deploy
-  # - destroy
-
-variables:
-  DOCKER_REGISTRY: "docker.io"
-  IMAGE_NAME: "postgres:17.2-alpine"
-  DEPLOY_SERVER: "team3.westeurope.cloudapp.azure.com"
-  POSTGRES_PASSWORD: spring
-  DB_USER: spring
-  DB_NAME: eVaLeBike
-  VM_PUBLIC_IP: 20.56.28.123
 
 
-# Job cho Java (sử dụng Docker image với Java)
-build_java:
-  stage: build
-  image: openjdk:21-jdk  # Docker image với Java
-  script:
-    - export PATH=$PATH:/usr/lib/jvm/java-21-openjdk/bin
-    - java -version  # Kiểm tra phiên bản Java
-    - gradle -v  # Kiểm tra Gradle
-    - echo "Building the Java project..."
-    - chmod +x gradlew  # Đảm bảo gradlew có quyền thực thi
-    - ./gradlew build  # Build với Gradle
-    - docker build -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .  # Xây dựng Docker image
-    - docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA  # Đẩy image lên Docker registry
-  tags:
-    - team3-gitlab-runner-huhu
-
-
-
-
-
-# Job để kiểm tra ứng dụng
-test:
-  stage: test
-  script:
-    - docker-compose -f docker-compose.yml up -d  # Khởi động cả ứng dụng và db
-    - ./gradlew test  # Kiểm tra Java
-    - npm test  # Kiểm tra JS
-    - docker-compose down  # Dừng và xóa các container sau khi kiểm tra xong
-  only:
-    - main  
-  tags:
-    - team3-gitlab-runner-huhu  
-
-# Job để deploy ứng dụng lên Azure VM
 deploy:
+  image: ubuntu:24.04
   stage: deploy
-  script:
-    - echo "Logging into Azure VM..."
-    - ssh -o StrictHostKeyChecking=no azureuser@$VM_PUBLIC_IP 'bash -s' <<'EOF'
-        # Đăng nhập vào Azure VM và thực hiện các lệnh deploy
-    - docker run --rm -v /config:/etc/gitlab-runner gitlab-runner register \
-          --non-interactive \
-          --url https://gitlab.com/ \
-          --token gg1rt-dxIupziBvcFua-2CAeZuim86Mqpw0jEzdmsyMAp00jMKdTpiNQG5MRg.01.1j1n2u2a9 \
-          --executor "docker" \
-          --docker-image postgres:17.2-alpine \
-          --docker-privileged \
-          --description "Docker Runner"
-    - EOF
   only:
     - main
-  tags:
-    - team3-gitlab-runner-huhu
-
-# destroy:
-#   stage: destroy
-#   script:
-#     - az webapp delete --name $DEPLOY_SERVER --resource-group your-rg
-#     - docker stop your-container && docker rm your-container
-#   only:
-#     - master
+  before_script:
+    - install -m 600 -D /dev/null ~/.ssh/id_rsa
+    - ssh-keyscan -H $SSH_HOST > ~/.ssh/known_hosts
+  script:
+      - ssh $SSH_USER$SSH_HOST "cd $WORK_DIR && git checkout @MAIN_BRANCH && git pull & exit"
