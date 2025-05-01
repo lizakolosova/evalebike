@@ -23,19 +23,22 @@
                 <tr>
                     <th>Test ID</th>
                     <th>Test Type</th>
-                    <th>Execution Date</th>
-                    <th>Action</th>
+                    <th>Date</th>
+                    <th>Customer</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="testExecution : ${testExecutions}">
                     <td th:text="${testExecution.id}"></td>
                     <td th:text="${testExecution.testType.testName}"></td>
+                    <td th:text="${testExecution.getExecutedAt() != null ? #temporals.format(testExecution.getExecutedAt(), 'dd/MM/yyyy') : '?'}"></td>
+                    <td th:text="${testExecution.getBike() != null && customers[testExecution.getBike().id] != null  ? customers[testExecution.getBike().id].name + ' ' + customers[testExecution.getBike().id].surname : '?'}"></td>
                     <td>
                         <a th:href="@{'/technicians/completedtest/' + ${testExecution.id}}" class="btn btn-primary">Show Test</a>
                     </td>
                 </tr>
                 </tbody>
+
             </table>
         </div>
     </div>

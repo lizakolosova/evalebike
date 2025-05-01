@@ -2,6 +2,7 @@ package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
 import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
+import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
@@ -21,7 +22,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @Slf4j
@@ -146,9 +150,18 @@ public class TechnicianController {
     @GetMapping("/history")
     public String getTestHistoryPage(Model model) {
         List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
+        Map<Integer, Customer> customerMap = new HashMap<>();
+        for (BikeTestExecution testExecution : testExecutions) {
+            BikeTestExecution alt = bikeTestExecutionRepository.findByIdWithBikeAndCustomer(testExecution.getId());//deep breaths
+            if (alt != null && alt.getBike() != null && alt.getBike().getCustomer() != null) {
+                customerMap.put(alt.getBike().getId(), alt.getBike().getCustomer());
+            }
+        }
         model.addAttribute("testExecutions", testExecutions);
+        model.addAttribute("customers", customerMap);
         return "/technician/test-history";
     }
+
 
     @GetMapping("/completedtest/{id}")
     public String showCompletedTest(@PathVariable Integer id, Model model) {
