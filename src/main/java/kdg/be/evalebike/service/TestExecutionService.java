@@ -18,4 +18,5 @@ public interface TestExecutionService {
     BikeTestExecution getLatestTest();
     List<BikeTestExecution> getAllExecutionsForLocation(int technicianId);
     Map<String, Double> findResultsAndCalculateAvg(Integer id);
+    List<BikeTestResult> getTestResultsForExecution(Integer executionId);
 }

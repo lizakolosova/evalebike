@@ -123,4 +123,10 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
                 ));
     }
+
+    public List<BikeTestResult> getTestResultsForExecution(Integer executionId) {
+        BikeTestExecution execution = testExecutionRepository.findByIdWithTestResults(executionId);
+        return execution.getTestResults();
+    }
+
 }

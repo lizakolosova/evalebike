@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Result Visualization</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="container">
+    <h2>Test Result Timeline</h2>
+    <canvas id="resultChart"></canvas>
+</div>
+
+<script>
+    const executionId = /*[[${executionId}]]*/ 1; // pass this from Thymeleaf
+
+    fetch(`/api/executions/${executionId}/results`)
+        .then(response => response.json())
+        .then(data => {
+            const grouped = {};
+            data.forEach(d => {
+                if (!grouped[d.criteriaName]) grouped[d.criteriaName] = [];
+                grouped[d.criteriaName].push({ x: d.timestamp, y: d.value });
+            });
+
+            const datasets = Object.entries(grouped).map(([name, points]) => ({
+                label: name,
+                data: points,
+                borderWidth: 2,
+                fill: false
+            }));
+
+            new Chart(document.getElementById("resultChart"), {
+                type: 'line',
+                data: {
+                    datasets: datasets
+                },
+                options: {
+                    scales: {
+                        x: { type: 'time', time: { unit: 'minute' } },
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        });
+</script>
+</body>
+</html>
