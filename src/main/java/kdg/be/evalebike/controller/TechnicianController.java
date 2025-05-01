@@ -138,9 +138,10 @@ public class TechnicianController {
         List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
 
         Map<Integer, Customer> customerMap = testExecutionService.getCustomerMapForTestExecutions(testExecutions);
-
+        List<Bike> bikes = testExecutionService.getBikesFromTestExecutions(testExecutions);
         model.addAttribute("testExecutions", testExecutions);
         model.addAttribute("customers", customerMap);
+        model.addAttribute("bikes",bikes); //to be used for filtering
         return "/technician/test-history";
     }
 

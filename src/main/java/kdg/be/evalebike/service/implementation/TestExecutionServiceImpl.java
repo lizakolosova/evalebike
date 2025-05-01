@@ -11,10 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Transactional
@@ -130,6 +127,22 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
         data.put("testResults", testResults);
         return data;
+    }
+
+    @Override
+    public List<Bike> getBikesFromTestExecutions(List<BikeTestExecution> testExecutions) {
+        Set<Integer> seenId = new HashSet<>();
+        List<Bike> bikes = new ArrayList<>();
+
+        for (BikeTestExecution testExecution : testExecutions) {
+            BikeTestExecution full = testExecutionRepository.findByIdWithBikeAndCustomer(testExecution.getId());
+            if (full != null && full.getBike() != null && !seenId.contains(full.getBike().getId())) {
+                bikes.add(full.getBike());
+                seenId.add(full.getBike().getId());
+            }
+        }
+
+        return bikes;
     }
 
 
