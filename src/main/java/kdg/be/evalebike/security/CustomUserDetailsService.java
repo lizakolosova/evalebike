@@ -65,40 +65,76 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
 
-    private CustomUserDetails createUserDetails(UserAccount user, String role) {
-        String username;
-        String password;
-        Integer id;
+//    private CustomUserDetails createUserDetails(UserAccount user, String role) {
+//        String username;
+//        String password;
+//        Integer id;
+//
+//        switch (user) {
+//            case SuperAdmin sa -> {
+//                username = sa.getEmail();
+//                password = sa.getPassword();
+//                id = sa.getId();
+//            }
+//            case Admin a -> {
+//                username = a.getEmail();
+//                password = a.getPassword();
+//                id = a.getId();
+//            }
+//            case Customer c -> {
+//                username = c.getEmail();
+//                password = c.getPassword();
+//                id = c.getId();
+//            }
+//            case Technician t -> {
+//                username = t.getEmail();
+//                password = t.getPassword();
+//                id = t.getId();
+//            }
+//            case null, default -> throw new IllegalArgumentException("Unknown user type");
+//        }
+//
+//        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
+//
+//        return new CustomUserDetails(id, username, password, Collections.singletonList(authority), user);
+//    }
 
-        switch (user) {
-            case SuperAdmin sa -> {
-                username = sa.getEmail();
-                password = sa.getPassword();
-                id = sa.getId();
-            }
-            case Admin a -> {
-                username = a.getEmail();
-                password = a.getPassword();
-                id = a.getId();
-            }
-            case Customer c -> {
-                username = c.getEmail();
-                password = c.getPassword();
-                id = c.getId();
-            }
-            case Technician t -> {
-                username = t.getEmail();
-                password = t.getPassword();
-                id = t.getId();
-            }
-            case null, default -> throw new IllegalArgumentException("Unknown user type");
+
+    private CustomUserDetails createUserDetails(UserAccount user, String role) {
+        String username = null;
+        String password = null;
+        Integer id = null;
+
+        if (user instanceof SuperAdmin) {
+            SuperAdmin sa = (SuperAdmin) user;
+            username = sa.getEmail();
+            password = sa.getPassword();
+            id = sa.getId();
+        } else if (user instanceof Admin) {
+            Admin a = (Admin) user;
+            username = a.getEmail();
+            password = a.getPassword();
+            id = a.getId();
+        } else if (user instanceof Customer) {
+            Customer c = (Customer) user;
+            username = c.getEmail();
+            password = c.getPassword();
+            id = c.getId();
+        } else if (user instanceof Technician) {
+            Technician t = (Technician) user;
+            username = t.getEmail();
+            password = t.getPassword();
+            id = t.getId();
+        } else if (user == null) {
+            throw new IllegalArgumentException("User cannot be null");
+        } else {
+            throw new IllegalArgumentException("Unknown user type: " + user.getClass().getName());
         }
 
         GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
 
         return new CustomUserDetails(id, username, password, Collections.singletonList(authority), user);
     }
-
 }
 
 
