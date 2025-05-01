@@ -72,16 +72,11 @@
 
         <!-- Filter by Time Range -->
         <div class="mb-3">
-            <label for="timeFilterDropdown" class="form-label"><i class="fas fa-clock me-2"></i>Filter by Time Range:</label>
-            <select id="timeFilterDropdown" class="form-select">
-                <option value="all">All</option>
-                <option value="1">1 second</option>
-                <option value="5">5 seconds</option>
-                <option value="10">10 seconds</option>
-                <option value="60">1 minute</option>
-                <option value="300">5 minutes</option>
-                <option value="600">10 minutes</option>
-            </select>
+            <label for="timeFilterRange" class="form-label">
+                <i class="fas fa-clock me-2"></i>Filter by Time Range:
+                <span id="rangeValueLabel">All</span>
+            </label>
+            <input type="range" class="form-range" id="timeFilterRange" min="0" max="5" step="1">
         </div>
 
 

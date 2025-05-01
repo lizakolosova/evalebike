@@ -8,6 +8,23 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('toggleViewButton').addEventListener('click', toggleView);
 });
 
+const timeOptions = {
+    0: 'All',
+    1: 1,
+    2: 5,
+    3: 10,
+    4: 60,
+    5: 300,
+    6: 600
+};
+
+function getSelectedInterval() {
+    const slider = document.getElementById('timeFilterRange');
+    const value = parseInt(slider.value);
+    const seconds = timeOptions[value] || 'all';
+    return seconds;
+}
+
 function fetchTestResult(testId) {
     document.getElementById('loadingSpinner').style.display = 'block';
     document.getElementById('resultSection').style.display = 'none';
@@ -65,7 +82,12 @@ function populateResultGraphAndTable(resultData) {
         updateChartAndTable(resultData, selectedCriterion, ctx);
     });
 
-    document.getElementById('timeFilterDropdown').addEventListener('change', function () {
+
+    document.getElementById('timeFilterRange').addEventListener('input', () => {
+        const seconds = getSelectedInterval();
+        const label = document.getElementById('rangeValueLabel');
+        label.textContent = seconds === 'all' ? 'All' : `${seconds} seconds`;
+
         const selectedCriterion = document.getElementById('criteriaDropdown').value;
         const ctx = document.getElementById('resultChart').getContext('2d');
         updateChartAndTable(resultData, selectedCriterion, ctx);
@@ -75,7 +97,7 @@ function populateResultGraphAndTable(resultData) {
 }
 
 function updateChartAndTable(data, criterion, ctx) {
-    const intervalSec = parseInt(document.getElementById('timeFilterDropdown').value);
+    const intervalSec = getSelectedInterval();
     const filteredData = data.filter(result => result.column === criterion);
 
     let chartData;
