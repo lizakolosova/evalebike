@@ -86,36 +86,49 @@ window.rejectButton = async function() {
     }
 };
 
-window.deleteTechnician = async function() {
+window.deleteUser = async function() {
     const modal = document.getElementById('userModal');
     const userId = modal.dataset.userId;
     const userType = modal.dataset.userType;
 
+    // Get CSRF token dynamically (in case it changes)
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeaderName = document.querySelector('meta[name="_csrf_header"]').content;
+
+    if (!confirm(`Are you sure you want to delete this ${userType}?`)) return;
+
     try {
-        let endpoint;
+        let endpoint, method;
         if (userType === 'technician') {
             endpoint = `/api/technicians/${userId}`;
+            method = "DELETE";
         } else if (userType === 'customer') {
             endpoint = `/api/customers/${userId}`;
-        } else {
+            method = "DELETE";
+        } else if (userType === 'admin') {
             endpoint = `/api/admins/${userId}`;
+            method = "DELETE";
+        } else {
+            throw new Error('Unknown user type');
         }
 
         const response = await fetch(endpoint, {
-            method: "DELETE",
+            method: method,
             headers: {
-                [csrfHeaderName]: csrfToken
+                [csrfHeaderName]: csrfToken,
+                'Content-Type': 'application/json'
             }
         });
 
         if (response.ok) {
-            alert('User deleted successfully');
+            alert(`${userType.charAt(0).toUpperCase() + userType.slice(1)} deleted successfully`);
             window.location.reload();
         } else {
-            alert('Failed to delete user.');
+            const error = await response.text();
+            throw new Error(error || `Failed to delete ${userType}`);
         }
     } catch (error) {
-        console.error('Error:', error);
-        alert('An error occurred while deleting the user.');
+        console.error('Delete error:', error);
+        alert(`Error: ${error.message}`);
     }
 };
