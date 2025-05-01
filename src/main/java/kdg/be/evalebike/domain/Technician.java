@@ -38,7 +38,7 @@ public class Technician extends UserAccount {
     @JoinColumn(name = "admin_id", referencedColumnName = "id")
     private Admin admin;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
 

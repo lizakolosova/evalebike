@@ -4,16 +4,20 @@ import kdg.be.evalebike.domain.Location;
 import kdg.be.evalebike.domain.Technician;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
 public interface LocationRepository extends JpaRepository<Location, Integer> {
 
     @Query("""
-    SELECT t.id FROM Location l
-    JOIN l.technician t
-    WHERE l.id = :locationId
+    SELECT l
+    FROM Location l
+    JOIN FETCH l.technicians t
+    WHERE l.id = :id
 """)
-    List<Integer> findTechnicianIdsByLocationId(Integer locationId);
+    Location findByIdWithTechnicians(@Param("id") Integer id);
+
+
 
 }

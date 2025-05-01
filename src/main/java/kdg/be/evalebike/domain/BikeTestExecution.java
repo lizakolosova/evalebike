@@ -20,6 +20,9 @@ public class BikeTestExecution {
     @Column(name = "id")
     private Integer id;
 
+    @Column(name = "executed_at")
+    private LocalDateTime executedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_type_id", referencedColumnName = "id")
     private BikeTestType testType;
@@ -28,10 +31,7 @@ public class BikeTestExecution {
     @JoinColumn(name = "bike_id", referencedColumnName = "id")
     private Bike bike;
 
-    @OneToMany(mappedBy = "bikeTestExecution", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "bikeTestExecution", fetch = FetchType.LAZY)
     private List<BikeTestResult> testResults;
-
-    @Column(name = "executed_at")
-    private LocalDateTime executedAt;
 
 }

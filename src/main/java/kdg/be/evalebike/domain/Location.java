@@ -31,8 +31,8 @@ public class Location {
     @OneToMany(mappedBy ="location", fetch = FetchType.LAZY)
     private List<Bench> benches;
 
-    @OneToOne(fetch = FetchType.LAZY, mappedBy = "location")
-    private Technician technician;
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "location")
+    private List<Technician> technicians;
 
 
     @OneToMany(mappedBy = "location", fetch = FetchType.LAZY)

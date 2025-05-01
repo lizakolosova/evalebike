@@ -23,6 +23,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @Slf4j
@@ -166,10 +167,25 @@ public class TechnicianController {
         return modelAndView;
     }
 
-//    @GetMapping("/executions")
-//    public String showExecutions(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
-//        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForTechnician(userDetails.getId());
-//        model.addAttribute("executions", executions);
-//        return "technician/executions";
-//    }
+    @GetMapping("/executions")
+    public String showExecutions(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId());
+        model.addAttribute("executions", executions);
+        return "technician/executions";
+    }
+    @GetMapping("/executions/compare")
+    public String compareExecutions(@RequestParam("first") int firstId,
+                                    @RequestParam("second") int secondId,
+                                    Model model) {
+
+        Map<String, Double> firstAverages = testExecutionService.findResultsAndCalculateAvg(firstId);
+        Map<String, Double> secondAverages = testExecutionService.findResultsAndCalculateAvg(secondId);
+
+        model.addAttribute("firstAvg", firstAverages);
+        model.addAttribute("secondAvg", secondAverages);
+
+        return "technician/compare-executions";
+    }
+
+
 }

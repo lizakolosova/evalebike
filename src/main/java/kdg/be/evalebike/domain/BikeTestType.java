@@ -25,7 +25,4 @@ public class BikeTestType {
 
     @OneToMany(mappedBy ="bikeTestType", fetch = FetchType.LAZY)
     private List<TestTypeBench> testTypeBenches;
-
-    @OneToMany(mappedBy ="bikeTestType", fetch = FetchType.LAZY)
-    private List<TestTypeCriteria> testTypeCriteria;
 }

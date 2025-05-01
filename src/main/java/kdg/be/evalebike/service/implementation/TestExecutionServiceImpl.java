@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -23,14 +24,18 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     private final TestCriteriaRepository testCriteriaRepository;
     private final BikeTestTypeRepository testTypeRepository;
     private final BikeRepository bikeRepository;
+    private final LocationRepository locationRepository;
+    private final CustomerRepository customerRepository;
 
-    public TestExecutionServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository) {
+    public TestExecutionServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository, LocationRepository locationRepository, CustomerRepository customerRepository) {
         this.technicianRepository = technicianRepository;
         this.testExecutionRepository = testExecutionRepository;
         this.testResultRepository = testResultRepository;
         this.testCriteriaRepository = testCriteriaRepository;
         this.testTypeRepository = testTypeRepository;
         this.bikeRepository = bikeRepository;
+        this.locationRepository = locationRepository;
+        this.customerRepository = customerRepository;
     }
 
     @Override
@@ -93,16 +98,29 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return latest;
     }
 
-//    public List<BikeTestExecution> getAllExecutionsForTechnician(int technicianId) {
-////        Technician technician = technicianRepository.findCustomersByIdWithBikes(technicianId);
-////
-////        List<Integer> bikeIds = technician.getCustomers().stream()
-////                .flatMap(c -> c.getBikes().stream())
-////                .map(Bike::getId)
-////                .toList();
-////
-////        return bikeIds.stream()
-////                .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
-////                .toList();
-//    }
+    public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId) {
+        Technician technician = technicianRepository.findById(technicianId).orElseThrow(() -> new RuntimeException("Technician not found"));
+        Integer locationId = technician.getLocation().getId();
+        Location location = locationRepository.findByIdWithTechnicians(locationId);
+        List<Customer> customers = customerRepository.findByTechnicianIdWithBikes(technicianId);
+
+        List<Integer> bikeIds = customers.stream()
+                .flatMap(c -> c.getBikes().stream())
+                .map(Bike::getId)
+                .toList();
+
+        return bikeIds.stream()
+                .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
+                .toList();
+    }
+
+    @Override
+    public Map<String, Double> findResultsAndCalculateAvg(Integer id) {
+        return testExecutionRepository.findByIdWithTestResults(id).getTestResults().stream()
+                .collect(Collectors.groupingBy(
+                        tr -> tr.getBikeTestCriteria().getCriteria(),
+                        Collectors.averagingDouble(tr -> Double.parseDouble(tr.getValue()))
+
+                ));
+    }
 }

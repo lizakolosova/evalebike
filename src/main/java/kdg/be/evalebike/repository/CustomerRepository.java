@@ -51,9 +51,10 @@ SELECT c FROM Customer c WHERE c.technician.id = :technicianId
     @Query("""
     SELECT c
     FROM Customer c
-    LEFT JOIN FETCH c.bikes b
-    WHERE c.id = :id
+    JOIN FETCH c.bikes b
+    WHERE c.technician.id = :technicianId
 """)
-    Technician findByIdWithBikes(Integer id);
+    List<Customer> findByTechnicianIdWithBikes(@Param("technicianId") Integer technicianId);
+
 }
 

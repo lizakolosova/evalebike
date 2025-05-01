@@ -28,5 +28,4 @@ public class BikeTestResult {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_execution_id", referencedColumnName = "id", nullable = false)
     private BikeTestExecution bikeTestExecution;
-
 }
