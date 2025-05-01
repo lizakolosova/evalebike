@@ -146,5 +146,104 @@ main {
     color: var(--text-four);
 }
 
+/* Search List and Bar */
+.customer-list .d-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.customer-list .col-4 {
+    flex: 1;
+    text-align: left;
+    color: var(--text-four);
+}
+
+.customer-list .col-3 {
+    flex: 0.75;
+    text-align: left;
+}
+
+.customer-list .fw-bold {
+    font-weight: bold;
+}
+
+.customer-list .py-3 {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.customer-list .fs-5 {
+    font-size: 1rem;
+}
+
+.customer-list .text-muted {
+    color: var(--text-four) !important;
+}
+
+.customer-list .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    margin-left: 1rem;
+}
+
+.search-info-card {
+    background: var(--card-color);
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    margin-top: 0.5rem; /* Adding space from the top */
+}
+
+
+/* Any modal stuff */
+
+.col-md-12 p {
+    display: flex;
+    align-items: baseline;
+    margin-bottom: 10px;
+}
+
+.col-md-12 p strong {
+    min-width: 100px;
+    text-align: right;
+    margin-right: 15px;
+}
+
+.summary-text {
+    flex: 1;
+    color: black !important;
+    padding: 4px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.modal-content,
+.modal-body,
+.modal-text {
+    color: black !important;
+}
+
+.creation-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+.creation-box {
+    background: #FFFFFFF2;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    width: 100%;
+    max-width: 400px;
+    animation: fadeIn 0.5s ease;
+}
+
 
 

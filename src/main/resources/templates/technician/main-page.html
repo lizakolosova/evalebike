@@ -7,49 +7,84 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <!-- Main Content -->
-<div class="container my-5">
-    <div class="row">
-        <!-- Card 1: Run a Test -->
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm">
-                <img src="/images/placeholder.png" class="card-img-top" alt="Run a Test"/>
-                <div class="card-body text-center">
-                    <h5 class="card-title">Run a Test</h5>
-                    <p class="card-text">Run a stress test for your bike.</p>
-                    <a href="/technicians/customer" class="btn btn-primary">Select</a>
-                </div>
-            </div>
+<div class="dashboard-container">
+    <div class="container py-5">
+
+        <!-- Needs to be updated -->
+        <div class="dashboard-header mb-4">
+            <h1>Hello Technician</h1>
         </div>
 
-        <!-- Card 2: Latest Test -->
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm">
-                <img th:src="@{/images/placeholder.png}" class="card-img-top" alt="Latest Test"/>
-                <div class="card-body text-center">
-                    <h5 class="card-title">Latest Test</h5>
-                    <p class="card-text">Check out your latest test.</p>
-                    <a href="/technicians/customer" class="btn btn-primary">Select</a>
+        <div class="row">
+
+            <!-- Card 1: Run a Test -->
+            <div class="col-md-6 col-lg-4">
+                <div class="customer-card">
+                    <div class="customer-card-header">
+                        <div class="customer-icon">
+                            <i class="fas fa-flask me-2"></i>
+                        </div>
+                        <h3 class="mb-0">Run a Test</h3>
+                    </div>
+                    <div class="customer-content">
+                        <p>Run a stress test for your bike.</p>
+                        <a th:href="@{/technicians/customer}" class="btn btn-primary">
+                            Select <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
+
+            <!-- Card 2: Latest Test -->
+            <div class="col-md-6 col-lg-4">
+                <div class="customer-card">
+                    <div class="customer-card-header">
+                        <div class="customer-icon">
+                            <i class="fas fa-list-check"></i>
+                        </div>
+                        <h3 class="mb-0">Latest Test</h3>
+                    </div>
+                    <div class="customer-content">
+                        <p>Check out your latest test.</p>
+                        <a th:href="@{/technicians/customer}" class="btn btn-primary">
+                            Select <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Card 3: History of Test -->
+            <div class="col-md-6 col-lg-4">
+                <div class="customer-card">
+                    <div class="customer-card-header">
+                        <div class="customer-icon">
+                            <i class="fas fa-clock-rotate-left"></i>
+                        </div>
+                        <h3 class="mb-0">History</h3>
+                    </div>
+                    <div class="customer-content">
+                        <p>Check out all the test you did.</p>
+                        <a th:href="@{/technicians/history}" class="btn btn-primary">
+                            Select <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
-        <!-- Card 3: History of Test -->
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm">
-                <img th:src="@{/images/placeholder.png}" class="card-img-top" alt="History"/>
-                <div class="card-body text-center">
-                    <h5 class="card-title">History</h5>
-                    <p class="card-text">Check out all the test you did.</p>
-                    <a href="/technicians/history" class="btn btn-primary">Select</a>
-                </div>
-            </div>
-        </div>
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

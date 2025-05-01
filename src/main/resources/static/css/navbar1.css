@@ -108,13 +108,13 @@ body {
 .offcanvas-body {
     background-color: var(--main-navbar-color);
     color: var(--text-four);
-    padding: 1.5rem 2rem; /* Padding around the text */
-    width: fit-content; /* Shrinks/grows with the content */
-    height: 100vh; /* Stretches the sidebar to the full height of the page */
-    min-width: 200px; /* Ensures it won't be too small */
-    border-radius: 0; /* Removes the rounded corners */
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1); /* Optional: for some subtle shadow */
-    position: fixed; /* Keeps it fixed on the left side */
+    padding: 1.5rem 2rem;
+    width: fit-content;
+    height: 100vh;
+    min-width: 200px;
+    border-radius: 0;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    position: fixed;
     top: 0;
     left: 0;
 }
@@ -129,7 +129,7 @@ body {
 .list-group-item {
     border: none;
     padding: 0.8rem 1rem;
-    color: var(--text-primary);
+    color: var(--text-four);
     background-color: transparent;
     transition: all 0.3s ease;
     border-radius: 10px;

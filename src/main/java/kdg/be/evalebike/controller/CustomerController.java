@@ -46,7 +46,7 @@ public class CustomerController {
 
     @GetMapping("/addUser")
     public String addUsersPage() {
-        return "/technician/add-user-details";
+        return "add-user-detailsX";
     }
 
     @GetMapping("/register")
@@ -81,7 +81,7 @@ public class CustomerController {
 
     @GetMapping("/latest-test")
     public String getTestResult() {
-        return "customer/latest-testResult";
+        return "latest-testResultX";
     }
 
     @GetMapping("/test-detail")
