@@ -200,8 +200,7 @@ public class TestApiServiceImpl implements TestApiService {
         Customer customer = bike.getCustomer();
 
         Map<String, Object> responseData = new HashMap<>();
-        responseData.put("testReport", String.format("Test Data:\nTest Type: %s\nBattery Capacity: %.2f\n...",
-                testRequest.getTestType(), testRequest.getBatteryCapacity()));
+       // responseData.put("testReport", String.format("Test Data:\nTest Type: %s\nBattery Capacity: %.2f\n...", testRequest.getTestType(), testRequest.getBatteryCapacity()));
         responseData.put("csvData", csvData);
         responseData.put("bikeInfo", String.format("Brand: %s\nMotor Type: %s", bike.getBrand(), bike.getMotorType()));
         responseData.put("customerInfo", String.format("Name: %s %s", customer.getName(), customer.getSurname()));
