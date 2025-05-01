@@ -203,6 +203,9 @@ public class TestApiServiceImpl implements TestApiService {
                 if ("timestamp".equalsIgnoreCase(criteriaName)) continue;
 
                 String rawValue = j < values.length ? values[j] : "";
+                if (rawValue == null || rawValue.isBlank()) {
+                    continue;
+                }
 
                 BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName)
                         .orElseGet(() -> {

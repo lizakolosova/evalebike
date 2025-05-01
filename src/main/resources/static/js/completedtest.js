@@ -82,7 +82,6 @@ function populateResultGraphAndTable(resultData) {
         updateChartAndTable(resultData, selectedCriterion, ctx);
     });
 
-
     document.getElementById('timeFilterRange').addEventListener('input', () => {
         const seconds = getSelectedInterval();
         const label = document.getElementById('rangeValueLabel');
@@ -92,8 +91,6 @@ function populateResultGraphAndTable(resultData) {
         const ctx = document.getElementById('resultChart').getContext('2d');
         updateChartAndTable(resultData, selectedCriterion, ctx);
     });
-
-
 }
 
 function updateChartAndTable(data, criterion, ctx) {
@@ -110,7 +107,10 @@ function updateChartAndTable(data, criterion, ctx) {
             const time = new Date(item.timestamp).getTime();
             const bucketIndex = Math.floor((time - start) / (intervalSec * 1000));
             if (!buckets[bucketIndex]) buckets[bucketIndex] = [];
-            buckets[bucketIndex].push(parseFloat(item.value));
+
+            // Convert the string values to appropriate types
+            let value = convertToAppropriateType(item.value);
+            buckets[bucketIndex].push(value);
         });
 
         chartData = Object.keys(buckets).map(bucket => {
@@ -120,8 +120,8 @@ function updateChartAndTable(data, criterion, ctx) {
         });
 
     } else {
-        // No grouping
-        chartData = filteredData.map(result => parseFloat(result.value));
+        // Convert the string values to appropriate types
+        chartData = filteredData.map(result => convertToAppropriateType(result.value));
     }
 
     const labels = chartData.map((_, index) => `Point ${index + 1}`);
@@ -154,23 +154,42 @@ function updateChartAndTable(data, criterion, ctx) {
         currentChart.update();
     }
 
+    // Update the table with filtered data
     updateTable(filteredData);
+}
+
+function convertToAppropriateType(value) {
+    if (value === 'true') return 1;
+    if (value === 'false') return 0;
+
+    const numValue = parseFloat(value);
+    if (!isNaN(numValue)) return numValue;
+
+    return value;
 }
 
 function updateTable(data) {
     const tableBody = document.getElementById('tableBody');
     tableBody.innerHTML = '';
+
     data.forEach(result => {
         const row = document.createElement('tr');
         const columnCell = document.createElement('td');
         columnCell.textContent = result.column;
         const valueCell = document.createElement('td');
-        valueCell.textContent = result.value;
+
+        let value = result.value;
+        // If value is a boolean string, display it as "True" or "False"
+        if (value === 'true' || value === 'false') {
+            value = value === 'true' ? 'True' : 'False';
+        }
+        valueCell.textContent = value;
         row.appendChild(columnCell);
         row.appendChild(valueCell);
         tableBody.appendChild(row);
     });
 }
+
 
 function toggleView() {
     const graphSection = document.getElementById('graphSection');
