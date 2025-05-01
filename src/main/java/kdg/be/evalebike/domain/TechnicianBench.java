@@ -14,7 +14,7 @@ public class TechnicianBench {
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "technician_id", referencedColumnName = "id")
+    @JoinColumn(name = "technician_id", referencedColumnName = "id",foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private Technician technician;
 
     @ManyToOne(fetch = FetchType.LAZY)
