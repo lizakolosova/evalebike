@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
+import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -115,7 +116,7 @@ public class TestApiServiceImpl implements TestApiService {
                 Map<String, String> resultMap = new HashMap<>();
                 resultMap.put("column", result.getBikeTestCriteria().getCriteria());
                 resultMap.put("value", String.valueOf(result.getValue()));
-                System.out.println("CRIIITERA: " + result.getBikeTestCriteria().getCriteria() +   " / " + String.valueOf(result.getValue()));
+                System.out.println("CRIIITERA: " + result.getBikeTestCriteria().getCriteria() +   " / " + String.valueOf(result.getValue()) + "  = " + result.getTimestamp().toString());
                 resultData.add(resultMap);
             }
 
@@ -149,8 +150,10 @@ public class TestApiServiceImpl implements TestApiService {
     public ResponseEntity<Map<String, Object>> getTestReport() {
         TestRequestDTO testRequest = testData.get();
         String id = testId.get();
+
         if (testRequest == null || id == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Test data or Test ID not found."));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Test data or Test ID not found."));
         }
 
         HttpHeaders headers = new HttpHeaders();
@@ -170,37 +173,62 @@ public class TestApiServiceImpl implements TestApiService {
         }
 
         String[] criteriaNames = lines[0].split(",");
+        int timestampIndex = -1;
+
+        for (int i = 0; i < criteriaNames.length; i++) {
+            if ("timestamp".equalsIgnoreCase(criteriaNames[i].trim())) {
+                timestampIndex = i;
+                break;
+            }//find timestamp column
+        }
+
         BikeTestExecution execution = testExecutionService.saveTestExecution(testRequest);
 
         for (int i = 1; i < lines.length; i++) {
             String[] values = lines[i].split(",");
-            for (int j = 0; j < criteriaNames.length; j++) {
-                    String criteriaName = criteriaNames[j];
-                    String rawValue = values[j];
-                    BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName).orElseGet(() -> {
-                        BikeTestCriteria newCriteria = new BikeTestCriteria();
-                        newCriteria.setCriteria(criteriaName);
-                        return testCriteriaRepository.save(newCriteria);
-                    });
 
-                    BikeTestResult result = new BikeTestResult();
-                    result.setBikeTestExecution(execution);
-                    result.setBikeTestCriteria(criteria);
-                    result.setValue(rawValue);
-                    testResultRepository.save(result);
-
+            Date rowTimestamp = null;
+            if (timestampIndex != -1 && timestampIndex < values.length) {
+                try {
+                    rowTimestamp = Timestamp.valueOf(values[timestampIndex].replace("T", " "));
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Invalid timestamp:: " + values[timestampIndex]);
                 }
             }
 
+            for (int j = 0; j < criteriaNames.length; j++) {
+                String criteriaName = criteriaNames[j].trim();
+
+                // Skip the timestamp column from being stored as a criterion
+                if ("timestamp".equalsIgnoreCase(criteriaName)) continue;
+
+                String rawValue = j < values.length ? values[j] : "";
+
+                BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName)
+                        .orElseGet(() -> {
+                            BikeTestCriteria newCriteria = new BikeTestCriteria();
+                            newCriteria.setCriteria(criteriaName);
+                            return testCriteriaRepository.save(newCriteria);
+                        });
+
+                BikeTestResult result = new BikeTestResult();
+                result.setBikeTestExecution(execution);
+                result.setBikeTestCriteria(criteria);
+                result.setValue(rawValue);
+                result.setTimestamp(rowTimestamp);
+
+                testResultRepository.save(result);
+            }
+        }
 
         Bike bike = bikeRepository.findById(bikeIdsave.get().intValue()).orElseThrow();
         Customer customer = bike.getCustomer();
 
         Map<String, Object> responseData = new HashMap<>();
-       // responseData.put("testReport", String.format("Test Data:\nTest Type: %s\nBattery Capacity: %.2f\n...", testRequest.getTestType(), testRequest.getBatteryCapacity()));
         responseData.put("csvData", csvData);
         responseData.put("bikeInfo", String.format("Brand: %s\nMotor Type: %s", bike.getBrand(), bike.getMotorType()));
         responseData.put("customerInfo", String.format("Name: %s %s", customer.getName(), customer.getSurname()));
+
         return ResponseEntity.ok(responseData);
     }
 
