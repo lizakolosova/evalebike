@@ -20,4 +20,6 @@ public interface TestExecutionService {
     BikeTestExecution getLatestTest();
     Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions);
 
-    }
+    Map<String, Object> getCustomerTestDetails(BikeTestExecution execution);
+
+}

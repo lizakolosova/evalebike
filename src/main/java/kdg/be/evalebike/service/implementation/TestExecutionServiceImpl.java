@@ -10,7 +10,9 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -104,5 +106,31 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         }
         return customerMap;
     }
+
+    @Override
+    public Map<String, Object> getCustomerTestDetails(BikeTestExecution execution) {
+        Map<String, Object> data = new HashMap<>();
+        Bike bike = execution.getBike();
+
+        data.put("bikeBrand", bike.getBrand());
+        data.put("bikeType", bike.getMotorType());
+
+        String formattedDate = execution.getExecutedAt().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+        data.put("date", formattedDate);
+
+        // TODO: Replace hardcoded values when test logic is available
+        // i can't use the testresultservice here can i...
+        data.put("rating", "A");
+        Map<String, Boolean> testResults = new LinkedHashMap<>();
+        testResults.put("Battery Capacity Test", true);
+        testResults.put("Brake Test", false);
+        testResults.put("Lighting Test", true);
+        testResults.put("Tire Quality Test", true);
+        testResults.put("Full Power Test", false);
+
+        data.put("testResults", testResults);
+        return data;
+    }
+
 
 }

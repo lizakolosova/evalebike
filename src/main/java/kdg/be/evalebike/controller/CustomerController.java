@@ -92,33 +92,24 @@ public class CustomerController {
     }
 
     @GetMapping("/test-detail/{id}")
-    public String getTest(@PathVariable(required = false) Integer id, Model m) {
+    public String getTest(@PathVariable Integer id, Model model) {
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
         if (execution == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found for ID: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found(id): " + id);
         }
-        Bike bike = execution.getBike();
+
         String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
-        if(!bike.getCustomer().getEmail().equals(username)){
+        if (!execution.getBike().getCustomer().getEmail().equals(username)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Access not allowed");
         }
 
-        m.addAttribute("bikeBrand",bike.getBrand());
-        m.addAttribute("bikeType",bike.getMotorType());
-        String formattedDate = execution.getExecutedAt().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
-        m.addAttribute("date", formattedDate);
-        //hardcoded stuff here(once we get more clarifications that's when we'll dynamically determine the rating etcetc)
-        m.addAttribute("rating", "A");
-        Map<String, Boolean> testResults = new LinkedHashMap<>();
-        testResults.put("Battery Capacity Test", true);
-        testResults.put("Brake Test", false);
-        testResults.put("Lighting Test", true);
-        testResults.put("Tire Quality Test", true);
-        testResults.put("Full Power Test", false);
-        m.addAttribute("testResults", testResults);
+        Map<String, Object> viewData = testExecutionService.getCustomerTestDetails(execution);
+        model.addAllAttributes(viewData);
+
         return "customer/test-details";
     }
+
 
     @GetMapping("/history-test")
     public String viewTestHistory(Authentication authentication, Model model) {
