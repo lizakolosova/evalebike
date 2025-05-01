@@ -63,43 +63,72 @@ function populateResultGraphAndTable(resultData) {
     dropdown.addEventListener('change', function () {
         const selectedCriterion = dropdown.value;
         updateChartAndTable(resultData, selectedCriterion, ctx);
-        //document.getElementById('graphSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+
+    document.getElementById('timeFilterDropdown').addEventListener('change', function () {
+        const selectedCriterion = document.getElementById('criteriaDropdown').value;
+        const ctx = document.getElementById('resultChart').getContext('2d');
+        updateChartAndTable(resultData, selectedCriterion, ctx);
+    });
+
+
 }
 
 function updateChartAndTable(data, criterion, ctx) {
+    const intervalSec = parseInt(document.getElementById('timeFilterDropdown').value);
     const filteredData = data.filter(result => result.column === criterion);
 
+    let chartData;
+    if (intervalSec > 0) {
+        // Parse timestamps and group by interval
+        const start = new Date(filteredData[0].timestamp).getTime();
+        const buckets = {};
+
+        filteredData.forEach(item => {
+            const time = new Date(item.timestamp).getTime();
+            const bucketIndex = Math.floor((time - start) / (intervalSec * 1000));
+            if (!buckets[bucketIndex]) buckets[bucketIndex] = [];
+            buckets[bucketIndex].push(parseFloat(item.value));
+        });
+
+        chartData = Object.keys(buckets).map(bucket => {
+            const values = buckets[bucket];
+            const avg = values.reduce((a, b) => a + b, 0) / values.length;
+            return avg;
+        });
+
+    } else {
+        // No grouping
+        chartData = filteredData.map(result => parseFloat(result.value));
+    }
+
+    const labels = chartData.map((_, index) => `Point ${index + 1}`);
+
     if (!currentChart) {
-        // Create chart once
         currentChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: filteredData.map((_, index) => index + 1),
+                labels: labels,
                 datasets: [{
                     label: criterion,
-                    data: filteredData.map(result => result.value),
-                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    data: chartData,
                     borderColor: 'rgba(54, 162, 235, 1)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
                     borderWidth: 2,
-                    tension: 0.4,
-                    pointRadius: 3
+                    tension: 0.4
                 }]
             },
             options: {
                 responsive: true,
                 scales: {
-                    y: {
-                        beginAtZero: true
-                    }
+                    y: { beginAtZero: true }
                 }
             }
         });
     } else {
-        // ✅ Just update chart data without destroying
-        currentChart.data.labels = filteredData.map((_, index) => index + 1);
+        currentChart.data.labels = labels;
+        currentChart.data.datasets[0].data = chartData;
         currentChart.data.datasets[0].label = criterion;
-        currentChart.data.datasets[0].data = filteredData.map(result => result.value);
         currentChart.update();
     }
 

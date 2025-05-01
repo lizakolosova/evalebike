@@ -116,7 +116,7 @@ public class TestApiServiceImpl implements TestApiService {
                 Map<String, String> resultMap = new HashMap<>();
                 resultMap.put("column", result.getBikeTestCriteria().getCriteria());
                 resultMap.put("value", String.valueOf(result.getValue()));
-                System.out.println("CRIIITERA: " + result.getBikeTestCriteria().getCriteria() +   " / " + String.valueOf(result.getValue()) + "  = " + result.getTimestamp().toString());
+                resultMap.put("timestamp", result.getTimestamp().toString());
                 resultData.add(resultMap);
             }
 
