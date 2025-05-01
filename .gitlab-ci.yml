@@ -13,5 +13,5 @@ deploy:
     - ssh-keyscan -H 20.56.28.123  >> ~/.ssh/known_hosts
   script:
       - ssh $SSH_USER@$SSH_HOST "cd $WORK_DIR && git checkout @MAIN_BRANCH && git pull & exit"
-  after_script:
-    -rm -rf /.ssh    
+  # after_script:
+  #   -rm -rf /.ssh    
