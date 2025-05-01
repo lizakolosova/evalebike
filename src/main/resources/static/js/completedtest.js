@@ -1,10 +1,14 @@
 let currentChart = null; // Track the existing chart globally
 
+// Define a fixed color palette
+const colorPalette = [
+    'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'brown', 'pink', 'gray', 'teal'
+];
+
 document.addEventListener('DOMContentLoaded', function () {
     const testId = window.location.pathname.split('/').pop(); // Extract testId from URL
     fetchTestResult(testId);
 
-    // Add event listener to toggle button
     document.getElementById('toggleViewButton').addEventListener('click', toggleView);
 });
 
@@ -22,7 +26,7 @@ function getSelectedInterval() {
     const slider = document.getElementById('timeFilterRange');
     const value = parseInt(slider.value);
     const seconds = timeOptions[value] || 'All';
-    console.log("Chosen: " + seconds + " ( " + timeOptions[value]);
+    console.log("Chosen: " + seconds);
     return seconds;
 }
 
@@ -43,7 +47,6 @@ function fetchTestResult(testId) {
                 document.getElementById('resultSection').style.display = 'block';
                 populateResultGraphAndTable(data.resultData);
 
-                // Fill in customer and bike details
                 document.getElementById('customerName').textContent = data.customer.name;
                 document.getElementById('customerPhone').textContent = data.customer.phoneNumber;
                 document.getElementById('bikeBrand').textContent = data.bike.brand;
@@ -72,80 +75,83 @@ function populateResultGraphAndTable(resultData) {
 
     const ctx = document.getElementById('resultChart').getContext('2d');
 
-    // Auto-select the first criterion
     if (uniqueCriteria.length > 0) {
-        dropdown.value = uniqueCriteria[0];
-        updateChartAndTable(resultData, uniqueCriteria[0], ctx);
+        dropdown.options[0].selected = true;
+        updateChartAndTable(resultData, [uniqueCriteria[0]], ctx);
     }
 
     dropdown.addEventListener('change', function () {
-        const selectedCriterion = dropdown.value;
-        updateChartAndTable(resultData, selectedCriterion, ctx);
+        const selectedCriteria = Array.from(dropdown.selectedOptions).map(option => option.value);
+        updateChartAndTable(resultData, selectedCriteria, ctx);
     });
 
     document.getElementById('timeFilterRange').addEventListener('input', () => {
         const seconds = getSelectedInterval();
         const label = document.getElementById('rangeValueLabel');
-        label.textContent = seconds === 'all' ? 'All' : `${seconds} seconds`;
+        label.textContent = seconds === 'All' ? 'All' : `${seconds} seconds`;
 
-        const selectedCriterion = document.getElementById('criteriaDropdown').value;
-        const ctx = document.getElementById('resultChart').getContext('2d');
-        updateChartAndTable(resultData, selectedCriterion, ctx);
+        const selectedCriteria = Array.from(document.getElementById('criteriaDropdown').selectedOptions).map(opt => opt.value);
+        updateChartAndTable(resultData, selectedCriteria, ctx);
     });
 }
 
-function updateChartAndTable(data, criterion, ctx) {
+function updateChartAndTable(data, criteria, ctx) {
     const intervalSec = getSelectedInterval();
-    const filteredData = data.filter(result => result.column === criterion);
+    const labels = new Set();
+    const datasets = [];
 
-    let chartData = [];
-    const labels = [];
-    let buckets = {}; // Used for table (interval groupings)
+    const allBuckets = {};
 
-    if (intervalSec === 'All') {
-        chartData = filteredData.map(item => convertToAppropriateType(item.value));
-        labels.push(...filteredData.map((_, index) => `Point ${index + 1}`));  // Label as "Point 1", "Point 2", etc.
-    } else {
-        // Group data by intervals for other selections
-        const start = new Date(filteredData[0].timestamp).getTime();
+    criteria.forEach((criterion, index) => {
+        const filteredData = data.filter(result => result.column === criterion);
+        let chartData = [];
+        let buckets = {};
 
-        filteredData.forEach(item => {
-            const time = new Date(item.timestamp).getTime();
-            const bucketIndex = Math.floor((time - start) / (intervalSec * 1000)); // Group by interval
-            if (!buckets[bucketIndex]) buckets[bucketIndex] = [];
+        if (filteredData.length === 0) return;
 
-            // Convert value to appropriate type
-            let value = convertToAppropriateType(item.value);
-            buckets[bucketIndex].push(value);
-        });
+        if (intervalSec === 'All') {
+            chartData = filteredData.map(item => convertToAppropriateType(item.value));
+            filteredData.forEach((_, i) => labels.add(`Point ${i + 1}`));
+        } else {
+            const start = new Date(filteredData[0].timestamp).getTime();
+            filteredData.forEach(item => {
+                const time = new Date(item.timestamp).getTime();
+                const bucketIndex = Math.floor((time - start) / (intervalSec * 1000));
+                if (!buckets[bucketIndex]) buckets[bucketIndex] = [];
+                buckets[bucketIndex].push(convertToAppropriateType(item.value));
+            });
 
-        // Calculate the average for each bucket (interval)
-        chartData = Object.keys(buckets).map(bucket => {
-            const values = buckets[bucket];
-            const avg = values.reduce((a, b) => a + b, 0) / values.length; // Average value for this interval
-            return avg;
-        });
+            chartData = Object.keys(buckets).map(bucket => {
+                const values = buckets[bucket];
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                return avg;
+            });
 
-        // Label each interval (Interval 1, Interval 2, etc.)
-        for (let i = 0; i < chartData.length; i++) {
-            labels.push(`Interval ${i + 1}`);
+            for (let i = 0; i < chartData.length; i++) {
+                labels.add(`Interval ${i + 1}`);
+            }
+
+            allBuckets[criterion] = buckets;
         }
-    }
 
-    // Create or update the chart
+        datasets.push({
+            label: criterion,
+            data: chartData,
+            borderColor: getColorByIndex(index),
+            backgroundColor: 'rgba(0,0,0,0.1)',
+            borderWidth: 2,
+            tension: 0.4
+        });
+    });
+
+    const finalLabels = Array.from(labels);
+
     if (!currentChart) {
         currentChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: labels,
-                datasets: [{
-                    label: criterion,
-                    data: chartData,
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                    borderWidth: 2,
-                    tension: 0.4
-                }]
+                labels: finalLabels,
+                datasets: datasets
             },
             options: {
                 responsive: true,
@@ -155,65 +161,66 @@ function updateChartAndTable(data, criterion, ctx) {
             }
         });
     } else {
-        currentChart.data.labels = labels;
-        currentChart.data.datasets[0].data = chartData;
-        currentChart.data.datasets[0].label = criterion;
+        currentChart.data.labels = finalLabels;
+        currentChart.data.datasets = datasets;
         currentChart.update();
     }
 
-    // Update the table with the filtered data
-    updateTable(filteredData, buckets, intervalSec);
+    updateTable(data, allBuckets, intervalSec, criteria);
 }
 
-function updateTable(filteredData, buckets, intervalSec) {
+function updateTable(allData, allBuckets, intervalSec, selectedCriteria) {
     const tableBody = document.getElementById('tableBody');
     tableBody.innerHTML = '';
 
     if (intervalSec === 'All') {
-        filteredData.forEach(result => {
-            const row = document.createElement('tr');
-            const columnCell = document.createElement('td');
-            columnCell.textContent = result.column;
-            const valueCell = document.createElement('td');
-            let value = result.value;
-
-            // If value is a boolean string, display it as "True" or "False"
-            if (value === 'true' || value === 'false') {
-                value = value === 'true' ? 'True' : 'False';
-            }
-            valueCell.textContent = value;
-            row.appendChild(columnCell);
-            row.appendChild(valueCell);
-            tableBody.appendChild(row);
-        });
+        allData
+            .filter(result => selectedCriteria.includes(result.column))
+            .forEach(result => {
+                const row = document.createElement('tr');
+                const columnCell = document.createElement('td');
+                columnCell.textContent = result.column;
+                const valueCell = document.createElement('td');
+                let value = result.value;
+                if (value === 'true' || value === 'false') {
+                    value = value === 'true' ? 'True' : 'False';
+                }
+                valueCell.textContent = value;
+                row.appendChild(columnCell);
+                row.appendChild(valueCell);
+                tableBody.appendChild(row);
+            });
     } else {
-        Object.keys(buckets).forEach(bucketIndex => {
-            const values = buckets[bucketIndex];
-            const avg = values.reduce((a, b) => a + b, 0) / values.length; // Average for this interval
+        selectedCriteria.forEach(criterion => {
+            const buckets = allBuckets[criterion] || {};
+            Object.keys(buckets).forEach(bucketIndex => {
+                const values = buckets[bucketIndex];
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
 
-            const row = document.createElement('tr');
-            const columnCell = document.createElement('td');
-            columnCell.textContent = `Interval ${parseInt(bucketIndex) + 1} (${intervalSec}s)`;
-            const valueCell = document.createElement('td');
-            valueCell.textContent = avg.toFixed(2); // Display the average value for this interval
-            row.appendChild(columnCell);
-            row.appendChild(valueCell);
-            tableBody.appendChild(row);
+                const row = document.createElement('tr');
+                const columnCell = document.createElement('td');
+                columnCell.textContent = `${criterion} - Interval ${parseInt(bucketIndex) + 1} (${intervalSec}s)`;
+                const valueCell = document.createElement('td');
+                valueCell.textContent = avg.toFixed(2);
+                row.appendChild(columnCell);
+                row.appendChild(valueCell);
+                tableBody.appendChild(row);
+            });
         });
     }
 }
 
-
 function convertToAppropriateType(value) {
     if (value === 'true') return 1;
     if (value === 'false') return 0;
-
     const numValue = parseFloat(value);
     if (!isNaN(numValue)) return numValue;
-
     return value;
 }
 
+function getColorByIndex(index) {
+    return colorPalette[index % colorPalette.length];
+}
 
 function toggleView() {
     const graphSection = document.getElementById('graphSection');
