@@ -2,6 +2,7 @@ package kdg.be.evalebike.service;
 
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.BikeTestResult;
+import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import org.springframework.data.repository.query.Param;
 
@@ -17,6 +18,6 @@ public interface TestExecutionService {
     BikeTestExecution findByIdWithDetails(Integer id);
 
     BikeTestExecution getLatestTest();
+    Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions);
 
-
-}
+    }

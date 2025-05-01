@@ -233,4 +233,42 @@ public class TestApiServiceImpl implements TestApiService {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
         }
     }
+
+    @Override
+    public Map<String, Object> getTestCsv() {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            // Step 1: Get the test ID
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("X-Api-Key", X_KEY);
+            HttpEntity<Void> request = new HttpEntity<>(headers);
+
+            String testIdUrl = "http://localhost:8080/api/get-test-id";
+            ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
+            log.info("Response from API: {}", response.getBody());
+
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                String testId = response.getBody();
+
+                // Step 2: Fetch the CSV report
+                String url = API_URL + "/" + testId + "/report";
+                ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
+                log.info("Response from API part 2: {}", csvResponse.getBody());
+
+                if (csvResponse.getStatusCode() == HttpStatus.OK) {
+                    result.put("csvData", csvResponse.getBody());
+                } else {
+                    result.put("error", "Failed to fetch the CSV report.");
+                }
+            } else {
+                result.put("error", "Failed to get test ID.");
+            }
+        } catch (Exception e) {
+            result.put("error", "Error fetching the data: " + e.getMessage());
+        }
+
+        return result;
+    }
+
+
 }

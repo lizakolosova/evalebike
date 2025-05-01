@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -92,5 +93,16 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return latest;
     }
 
+    @Override
+    public Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions) {
+        Map<Integer, Customer> customerMap = new HashMap<>();
+        for (BikeTestExecution testExecution : testExecutions) {
+            BikeTestExecution alt = testExecutionRepository.findByIdWithBikeAndCustomer(testExecution.getId());
+            if (alt != null && alt.getBike() != null && alt.getBike().getCustomer() != null) {
+                customerMap.put(alt.getBike().getId(), alt.getBike().getCustomer());
+            }
+        }
+        return customerMap;
+    }
 
 }

@@ -16,4 +16,6 @@ public interface TestApiService {
     ResponseEntity<String> getTestId();
 
     ResponseEntity<Map<String, Object>> checkTestStatus();
+
+    Map<String, Object> getTestCsv();
 }

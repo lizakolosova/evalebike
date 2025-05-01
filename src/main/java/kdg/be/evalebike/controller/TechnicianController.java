@@ -9,6 +9,8 @@ import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TestApiService;
+import kdg.be.evalebike.service.TestExecutionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -35,12 +37,17 @@ public class TechnicianController {
     private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
+    private final TestExecutionService testExecutionService;
     private final BikeService bikeService;
+    private final TestApiService testApiService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService
+                                , TestApiService testApiService) {
         this.customerService = customerService;
         this.bikeTestExecutionRepository=bikeTestExecutionRepository;
         this.bikeService=bikeService;
+        this.testExecutionService=testExecutionService;
+        this.testApiService=testApiService;
     }
 
     @GetMapping("/main-page")
@@ -90,39 +97,17 @@ public class TechnicianController {
     @GetMapping("/testPage")
     public String showTestPage(Model model) {
         try {
-            // Step 1: Get the test ID from the /api/get-test-id endpoint
-            String testIdUrl = "http://localhost:8080/api/get-test-id"; // Replace with actual URL
-            HttpHeaders headers = new HttpHeaders();
-            String x_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
-            headers.set("X-Api-Key", x_KEY); // Set API key in header
-            HttpEntity<Void> request = new HttpEntity<>(headers);
-            ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
-            log.info("Response from API: {}", response.getBody());
-            // Render the page with an error message
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                String testId = response.getBody(); // Extract the test ID
-
-                // Step 2: Fetch the CSV report from GMOD API using the test ID
-                String API_URL = "https://testbench.raoul.dev/api/test";
-                String url = API_URL + "/" + testId + "/report";
-                ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
-                log.info("Response from API part 2: {}", csvResponse.getBody());
-                // Render the page with an error message
-                if (csvResponse.getStatusCode() == HttpStatus.OK) {
-                    String csvData = csvResponse.getBody();
-                    model.addAttribute("csvData", csvData); // Pass CSV data to the view
-                } else {
-                    model.addAttribute("error", "Failed to fetch the CSV report.");
-                }
+            Map<String, Object> result = testApiService.getTestCsv();
+            if (result.containsKey("error")) {
+                model.addAttribute("error", result.get("error"));
             } else {
-                model.addAttribute("error", "Failed to get test ID.");
+                model.addAttribute("csvData", result.get("csvData"));
             }
-            return "technician/test-page"; // Render the HTML page
         } catch (Exception e) {
             model.addAttribute("error", "Error fetching the data: " + e.getMessage());
-            return "technician/test-page"; // Render the page with an error message
         }
-    } //Yiannis and Ervin should change itttttt
+        return "technician/test-page";
+    }
 
 
     @GetMapping("/loading")
@@ -142,6 +127,7 @@ public class TechnicianController {
         model.addAttribute("customers", filteredCustomers);
         return "technician/customer-search";
     }
+
     @GetMapping("/techniciantestresult")
     public String getTechnicianTestResultPage() {
         return "/technician/technician-test-result";
@@ -150,13 +136,9 @@ public class TechnicianController {
     @GetMapping("/history")
     public String getTestHistoryPage(Model model) {
         List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
-        Map<Integer, Customer> customerMap = new HashMap<>();
-        for (BikeTestExecution testExecution : testExecutions) {
-            BikeTestExecution alt = bikeTestExecutionRepository.findByIdWithBikeAndCustomer(testExecution.getId());//deep breaths
-            if (alt != null && alt.getBike() != null && alt.getBike().getCustomer() != null) {
-                customerMap.put(alt.getBike().getId(), alt.getBike().getCustomer());
-            }
-        }
+
+        Map<Integer, Customer> customerMap = testExecutionService.getCustomerMapForTestExecutions(testExecutions);
+
         model.addAttribute("testExecutions", testExecutions);
         model.addAttribute("customers", customerMap);
         return "/technician/test-history";
