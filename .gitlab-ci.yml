@@ -42,7 +42,7 @@ deploy:
 
     - echo "Deploying application using docker-compose..."
 
-    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && sudo docker compose pull && sudo docker-compose up -d --no-deps app"
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && sudo docker compose pull && sudo docker compose up -d --no-deps app"
 
   only:
     - main # Hoặc nhánh bạn muốn deploy từ đó
