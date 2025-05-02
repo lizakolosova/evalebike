@@ -44,7 +44,7 @@
 
         <div class="customer-list-container">
 
-            <!-- Card 1: Search Customer -->
+            <!-- Search Customer -->
             <div class="customer-list mb-4">
                 <div th:if="${#lists.isEmpty(customers.customers())}">
                     <p class="text-center text-muted fs-5">No customers found. Please refine your search criteria.</p>
@@ -77,10 +77,9 @@
     </div>
 </div>
 
-<!-- Include the JavaScript file normally, not as a module -->
 <script th:src="@{/js/add-user.js}"></script>
 
-<!--Add Customer Modal Here -->
+<!--Modal part -->
 <div class="modal fade" id="addCustomerModal" tabindex="-1" aria-labelledby="addCustomerModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
@@ -88,7 +87,7 @@
                 <div class="creation-container">
                     <div class="creation-box">
                         <form id="customerBikeForm">
-                            <!-- Add hidden CSRF token field -->
+
                             <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
 
                             <div id="customerDetails">
@@ -118,11 +117,12 @@
                                     <i class="fas fa-bicycle me-2"></i>Continue
                                 </button>
                             </div>
-                            <!-- Summary Section -->
+
+                            <!-- Summary part -->
                             <div id="summaryDetails" style="display: none;">
                                 <h1 class="text-center mb-4">Customer Details Summary</h1>
                                 <div class="row">
-                                    <!-- Customer Details Column -->
+                                    <!-- customer details columns -->
                                     <div class="col-md-12">
                                         <p><strong>Name:</strong> <span id="summaryName" class="summary-text"></span></p>
                                         <p><strong>Surname:</strong> <span id="summarySurname" class="summary-text"></span></p>
@@ -130,7 +130,7 @@
                                         <p><strong>Phone:</strong> <span id="summaryPhone" class="summary-text"></span></p>
                                     </div>
                                 </div>
-                                <!-- Buttons for Submit and Back -->
+                                <!-- submit and back buttons -->
                                 <div class="d-flex justify-content-between mt-3">
                                     <button type="button" class="btn btn-secondary" onclick="showCustomerDetails()">
                                         <i class="fas fa-arrow-left me-2"></i>Back

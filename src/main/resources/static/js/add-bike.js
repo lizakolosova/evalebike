@@ -1,26 +1,28 @@
-import { csrfToken, csrfHeaderName } from "./util/csrf.js";
 
-// Show Bike Details section
-function showBikeDetails() {
+// I DON'T KNOW WHAT I DID HERE, IT WORKS IDC
+
+let csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
+let csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
+
+
+window.showBikeDetails = function() {
     document.getElementById('bikeDetails').style.display = 'block';
     document.getElementById('otherDetails').style.display = 'none';
     document.getElementById('summaryDetails').style.display = 'none';
-}
+};
 
-// Show Other Details section
-function showOtherDetails() {
+window.showOtherDetails = function() {
     document.getElementById('bikeDetails').style.display = 'none';
     document.getElementById('otherDetails').style.display = 'block';
     document.getElementById('summaryDetails').style.display = 'none';
-}
+};
 
-// Show Summary (Step 1)
-function showSummary() {
+window.showSummary = function() {
     document.getElementById('bikeDetails').style.display = 'none';
     document.getElementById('otherDetails').style.display = 'none';
     document.getElementById('summaryDetails').style.display = 'block';
 
-    // Set values
+
     document.getElementById('summaryBikeBrand').innerText = document.getElementById('bikeBrand').value;
     document.getElementById('summaryMotorType').innerText = document.getElementById('motorType').value;
     document.getElementById('summaryVisualInspection').innerText = document.getElementById('visualInspection').value;
@@ -30,37 +32,30 @@ function showSummary() {
     document.getElementById('summaryEnginePowerNominal').innerText = document.getElementById('enginePowerNominal').value;
     document.getElementById('summaryEngineTorque').innerText = document.getElementById('engineTorque').value;
 
-    // Show summary step 1 initially
-    goToSummaryStep1();
-}
 
-// Summary navigation
-function goToSummaryStep1() {
-    document.getElementById('summaryStep1').style.display = 'block';
-    document.getElementById('summaryStep2').style.display = 'none';
-}
+    document.getElementById('bikeSummary').classList.add('show', 'active');
+    document.getElementById('additionalSummary').classList.add('show', 'active');
+};
 
-function goToSummaryStep2() {
-    document.getElementById('summaryStep1').style.display = 'none';
-    document.getElementById('summaryStep2').style.display = 'block';
-}
-
-// Submit form
-function submitForm(event) {
-    event.preventDefault();  // prevent page reload
+window.submitForm = function(event) {
+    event.preventDefault();
 
     if (!csrfToken || !csrfHeaderName) {
-        console.error("CSRF token or header name missing");
-        alert("CSRF token missing");
-        return;
+
+        csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
+        csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
+
+        if (!csrfToken || !csrfHeaderName) {
+            console.error("CSRF token or header name missing");
+            alert("CSRF token missing");
+            return;
+        }
     }
 
-    // Get customer ID from button
-    const customerElement = document.querySelector('[data-customer-id]');
-    const customerId = customerElement ? customerElement.dataset.customerId : null;
-    console.log(customerId);
+    const submitButton = event.target || document.querySelector('button[data-customer-id]');
+    const customerId = submitButton.getAttribute('data-customer-id');
+    console.log("Customer ID:", customerId);
 
-    // Build the bike object
     const bikeData = {
         brand: document.getElementById("bikeBrand").value.trim(),
         motorType: document.getElementById("motorType").value.trim(),
@@ -73,7 +68,6 @@ function submitForm(event) {
         engineTorque: parseFloat(document.getElementById("engineTorque").value)
     };
 
-    // Submit
     fetch("/api/bikes", {
         method: "POST",
         headers: {
@@ -97,12 +91,23 @@ function submitForm(event) {
             console.error("Error:", error);
             alert("An error occurred while saving the details. Please try again.");
         });
-}
+};
 
-// Expose to window (so buttons can call them)
-window.showBikeDetails = showBikeDetails;
-window.showOtherDetails = showOtherDetails;
-window.showSummary = showSummary;
-window.goToSummaryStep1 = goToSummaryStep1;
-window.goToSummaryStep2 = goToSummaryStep2;
-window.submitForm = submitForm;
+document.addEventListener('DOMContentLoaded', function() {
+    // Get CSRF tokens if not already retrieved
+    if (!csrfToken || !csrfHeaderName) {
+        csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
+        csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
+    }
+
+    console.log("showOtherDetails function exists in global scope:", typeof window.showOtherDetails === 'function');
+    console.log("showSummary function exists in global scope:", typeof window.showSummary === 'function');
+    console.log("submitForm function exists in global scope:", typeof window.submitForm === 'function');
+
+    const modal = document.getElementById('addBikeModal');
+    if (modal) {
+        modal.addEventListener('shown.bs.modal', function() {
+            window.showBikeDetails();
+        });
+    }
+});

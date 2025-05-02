@@ -1,4 +1,4 @@
-// Non-module version that works with inline onclick events
+
 
 // Define CSRF handling without imports
 let csrfToken = '';
