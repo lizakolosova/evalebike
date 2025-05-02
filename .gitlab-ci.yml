@@ -11,8 +11,6 @@ variables:
   DOCKER_DRIVER: overlay2
   DEPLOY_URL: https://team3.westeurope.cloudapp.azure.com/
 
-
-
 cache:
   paths:
     - .gradle/caches
