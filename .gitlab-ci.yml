@@ -26,9 +26,13 @@ deploy:
     name: production # Hoặc tên môi trường bạn muốn deploy
     url: $DEPLOY_URL # Biến môi trường cho URL ứng dụng (nếu có)
   before_script:
+  
+
     - echo "Logging into Docker Registry..."
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
+    - echo "$SSH_PRIVATE_KEY" > id_ed25519
+    - chmod 600 id_ed25519
     - echo "Deploying application using docker-compose..."
     - ssh -o StrictHostKeyChecking=no -i "$SSH_PRIVATE_KEY" "$SSH_USER"@"$SSH_HOST" << EOF
       cd "$WORK_DIR"
