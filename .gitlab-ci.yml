@@ -1,17 +1,38 @@
-
 stages:
-  - deploy
+  - deploy  
+  
 
+image: docker:latest
+services:
+  - name: docker:dind
+    command: ["--mtu=1450"] # Recommended for Docker-in-Docker
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DEPLOY_URL: https://team3.westeurope.cloudapp.azure.com/
+
+cache:
+  paths:
+    - .gradle/caches
+    - .gradle/wrapper
 
 deploy:
-  image: ubuntu:24.04
   stage: deploy
-  only:
-    - main
+  image: docker:latest
+  services:
+    - name: docker:dind
+      command: ["--mtu=1450"]
+  environment:
+    name: production # Hoặc tên môi trường bạn muốn deploy
+    url: $DEPLOY_URL # Biến môi trường cho URL ứng dụng (nếu có)
   before_script:
-    - install -m 600 -D /dev/null ~/.ssh/id_rsa
-    - ssh-keyscan -H 20.56.28.123 >> ~/.ssh/known_hosts
+    - echo "Logging into Docker Registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-      - ssh $SSH_USER@$SSH_HOST "cd $WORK_DIR && git checkout @MAIN_BRANCH && git pull & exit"
-  # after_script:
-  #   -rm -rf /.ssh    
+    - echo "Deploying application using docker-compose..."
+    - ssh -o StrictHostKeyChecking=no -i "$SSH_PRIVATE_KEY" "$SSH_USER"@"$SSH_HOST" << EOF
+      cd "$WORK_DIR"
+      docker-compose pull
+      docker-compose up -d --no-deps app # Thay bằng tên service Spring Boot của bạn trong docker-compose.yaml
+  only:
+    - main # Hoặc nhánh bạn muốn deploy từ đó
