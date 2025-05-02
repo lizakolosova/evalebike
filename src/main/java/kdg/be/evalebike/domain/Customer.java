@@ -49,7 +49,7 @@ public class Customer extends UserAccount {
 
     public Bike getLastBike(){
         if(this.bikes == null || this.bikes.isEmpty())return null;
-        return this.bikes.getLast();
+        return this.bikes.get(bikes.toArray().length - 1);
     }
 
     @Override

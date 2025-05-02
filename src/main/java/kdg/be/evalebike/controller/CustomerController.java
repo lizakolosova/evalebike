@@ -149,7 +149,7 @@ public class CustomerController {
                         .toList();
 
                 if (!bikes.isEmpty()) {
-                    mav.addObject("bike", bikes.getLast()); //continue edo
+                    mav.addObject("bike", getLastBike(bikes)); //continue edo
                 } else {
                     mav.addObject("bike", null);
                 }
@@ -163,6 +163,11 @@ public class CustomerController {
             mav.addObject("errorMessage", "Error loading customer details.");
         }
         return mav;
+    }
+
+    private BikeViewModel getLastBike(List<BikeViewModel> bikes) {
+        if(bikes == null || bikes.isEmpty())return null;
+        return bikes.get(bikes.toArray().length - 1);
     }
 
     @GetMapping("/update")
