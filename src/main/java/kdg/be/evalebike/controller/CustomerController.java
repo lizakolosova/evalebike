@@ -6,6 +6,7 @@ import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.security.CustomUserDetails;
+import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.service.TestExecutionService;
@@ -22,10 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/customers")
@@ -37,11 +36,13 @@ public class CustomerController {
     private final TechnicianService technicianService;
 
     private final TestExecutionService testExecutionService;
+    private final BikeService bikeService;
 
-    public CustomerController(CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService) {
+    public CustomerController(CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService, BikeService bikeService) {
         this.customerService = customerService;
         this.technicianService = technicianService;
         this.testExecutionService=testExecutionService;
+        this.bikeService=bikeService;
     }
 
     @GetMapping("/addUser")
@@ -91,41 +92,44 @@ public class CustomerController {
     }
 
     @GetMapping("/test-detail/{id}")
-    public String getTest(@PathVariable(required = false) Integer id, Model m) {
+    public String getTest(@PathVariable Integer id, Model model) {
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
         if (execution == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found for ID: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found(id): " + id);
         }
-        Bike bike = execution.getBike();
+
         String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
-        if(!bike.getCustomer().getEmail().equals(username)){
+        if (!execution.getBike().getCustomer().getEmail().equals(username)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Access not allowed");
         }
 
-        m.addAttribute("bikeBrand",bike.getBrand());
-        m.addAttribute("bikeType",bike.getMotorType());
-        String formattedDate = execution.getExecutedAt().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
-        m.addAttribute("date", formattedDate);
-        //hardcoded stuff here(once we get more clarifications that's when we'll dynamically determine the rating etcetc)
-        m.addAttribute("rating", "A");
-        Map<String, Boolean> testResults = new LinkedHashMap<>();
-        testResults.put("Battery Capacity Test", true);
-        testResults.put("Brake Test", false);
-        testResults.put("Lighting Test", true);
-        testResults.put("Tire Quality Test", true);
-        testResults.put("Full Power Test", false);
-        m.addAttribute("testResults", testResults);
+        Map<String, Object> viewData = testExecutionService.getCustomerTestDetails(execution);
+        model.addAllAttributes(viewData);
+
         return "customer/test-details";
     }
 
+
     @GetMapping("/history-test")
     public String viewTestHistory(Authentication authentication, Model model) {
-        String username = authentication.getName(); // customer's email
+        String username = authentication.getName();
+
         List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(username);
+
+        Optional<Customer> customer = customerService.getCustomerByEmail(username);
+        if(customer.isEmpty())return "customer/customer-dashboard";//pretty sure its not necessary because that customer will always exist? but ill put this check anyways
+
+        List<Bike> bikes = bikeService.getBikesByCustomerId(customer.get().getId());
+        Set<String> brands = bikes.stream().map(Bike::getBrand).collect(Collectors.toSet());
+
         model.addAttribute("testHistory", history);
+        model.addAttribute("bikeOptions", bikes);
+        model.addAttribute("brandOptions", brands);
+
         return "customer/history-testResults";
     }
+
 
     @GetMapping("/account")
     public ModelAndView getAccount() {
@@ -145,7 +149,7 @@ public class CustomerController {
                         .toList();
 
                 if (!bikes.isEmpty()) {
-                    mav.addObject("bike", bikes.getLast()); //continue edo
+                    mav.addObject("bike", getLastBike(bikes)); //continue edo
                 } else {
                     mav.addObject("bike", null);
                 }
@@ -159,6 +163,11 @@ public class CustomerController {
             mav.addObject("errorMessage", "Error loading customer details.");
         }
         return mav;
+    }
+
+    private BikeViewModel getLastBike(List<BikeViewModel> bikes) {
+        if(bikes == null || bikes.isEmpty())return null;
+        return bikes.get(bikes.toArray().length - 1);
     }
 
     @GetMapping("/update")

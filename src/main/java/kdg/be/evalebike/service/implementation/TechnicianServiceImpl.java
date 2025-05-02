@@ -73,7 +73,7 @@ public class TechnicianServiceImpl implements TechnicianService {
 
     @Override
     public void remove(int id) {
-        adminRepository.deleteById(id);
+        technicianRepository.deleteById(id);
     }
 
 

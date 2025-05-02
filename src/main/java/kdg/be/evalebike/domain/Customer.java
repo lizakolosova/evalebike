@@ -35,7 +35,7 @@ public class Customer extends UserAccount {
     private LocalDate createdDate = LocalDate.now();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "technician_id", referencedColumnName = "id")
+    @JoinColumn(name = "technician_id", referencedColumnName = "id",foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private Technician technician;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
@@ -49,7 +49,7 @@ public class Customer extends UserAccount {
 
     public Bike getLastBike(){
         if(this.bikes == null || this.bikes.isEmpty())return null;
-        return this.bikes.getLast();
+        return this.bikes.get(bikes.toArray().length - 1);
     }
 
     @Override

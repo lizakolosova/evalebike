@@ -10,8 +10,8 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Service
 @Transactional
@@ -90,6 +90,59 @@ public class TestExecutionServiceImpl implements TestExecutionService {
             }
         }
         return latest;
+    }
+
+    @Override
+    public Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions) {
+        Map<Integer, Customer> customerMap = new HashMap<>();
+        for (BikeTestExecution testExecution : testExecutions) {
+            BikeTestExecution alt = testExecutionRepository.findByIdWithBikeAndCustomer(testExecution.getId());
+            if (alt != null && alt.getBike() != null && alt.getBike().getCustomer() != null) {
+                customerMap.put(alt.getBike().getId(), alt.getBike().getCustomer());
+            }
+        }
+        return customerMap;
+    }
+
+    @Override
+    public Map<String, Object> getCustomerTestDetails(BikeTestExecution execution) {
+        Map<String, Object> data = new HashMap<>();
+        Bike bike = execution.getBike();
+
+        data.put("bikeBrand", bike.getBrand());
+        data.put("bikeType", bike.getMotorType());
+
+        String formattedDate = execution.getExecutedAt().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+        data.put("date", formattedDate);
+
+        // TODO: Replace hardcoded values when test logic is available
+        // i can't use the testresultservice here can i...
+        data.put("rating", "A");
+        Map<String, Boolean> testResults = new LinkedHashMap<>();
+        testResults.put("Battery Capacity Test", true);
+        testResults.put("Brake Test", false);
+        testResults.put("Lighting Test", true);
+        testResults.put("Tire Quality Test", true);
+        testResults.put("Full Power Test", false);
+
+        data.put("testResults", testResults);
+        return data;
+    }
+
+    @Override
+    public List<Bike> getBikesFromTestExecutions(List<BikeTestExecution> testExecutions) {
+        Set<Integer> seenId = new HashSet<>();
+        List<Bike> bikes = new ArrayList<>();
+
+        for (BikeTestExecution testExecution : testExecutions) {
+            BikeTestExecution full = testExecutionRepository.findByIdWithBikeAndCustomer(testExecution.getId());
+            if (full != null && full.getBike() != null && !seenId.contains(full.getBike().getId())) {
+                bikes.add(full.getBike());
+                seenId.add(full.getBike().getId());
+            }
+        }
+
+        return bikes;
     }
 
 

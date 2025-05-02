@@ -1,10 +1,34 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const testId = window.location.pathname.split('/').pop();  // Extract testId from URL
+let currentChart = null; // Track the existing chart globally
+
+// Define a fixed color palette
+const colorPalette = [
+    'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'brown', 'pink', 'gray', 'teal'
+];
+
+document.addEventListener('DOMContentLoaded', function () {
+    const testId = window.location.pathname.split('/').pop(); // Extract testId from URL
     fetchTestResult(testId);
 
-    // Add event listener to toggle button
     document.getElementById('toggleViewButton').addEventListener('click', toggleView);
 });
+
+const timeOptions = {
+    0: 'All',
+    1: 1,
+    2: 5,
+    3: 10,
+    4: 60,
+    5: 300,
+    6: 600
+};
+
+function getSelectedInterval() {
+    const slider = document.getElementById('timeFilterRange');
+    const value = parseInt(slider.value);
+    const seconds = timeOptions[value] || 'All';
+    console.log("Chosen: " + seconds);
+    return seconds;
+}
 
 function fetchTestResult(testId) {
     document.getElementById('loadingSpinner').style.display = 'block';
@@ -23,7 +47,6 @@ function fetchTestResult(testId) {
                 document.getElementById('resultSection').style.display = 'block';
                 populateResultGraphAndTable(data.resultData);
 
-                // Display customer and bike details
                 document.getElementById('customerName').textContent = data.customer.name;
                 document.getElementById('customerPhone').textContent = data.customer.phoneNumber;
                 document.getElementById('bikeBrand').textContent = data.bike.brand;
@@ -41,104 +64,162 @@ function fetchTestResult(testId) {
 
 function populateResultGraphAndTable(resultData) {
     const dropdown = document.getElementById('criteriaDropdown');
-    dropdown.innerHTML = '<option value="">-- Select Criterion --</option>';
 
-    const uniqueCriteriaForDropdown = {};
-    const allResults = [];
-    resultData.forEach(result => {
-        allResults.push(result);
-
-        if (!uniqueCriteriaForDropdown[result.column]) {
-            const option = document.createElement('option');
-            option.value = result.column;
-            option.textContent = result.column;
-            dropdown.appendChild(option);
-            uniqueCriteriaForDropdown[result.column] = true;
-        }
+    const uniqueCriteria = [...new Set(resultData.map(result => result.column))];
+    uniqueCriteria.forEach(criterion => {
+        const option = document.createElement('option');
+        option.value = criterion;
+        option.textContent = criterion;
+        dropdown.appendChild(option);
     });
 
-    // Initialize chart
     const ctx = document.getElementById('resultChart').getContext('2d');
-    let chart = createChart(ctx, 'line', allResults);
 
-    // Handle dropdown selection to filter the graph and table
-    dropdown.addEventListener('change', function() {
-        const selectedCriterion = dropdown.value;
-        if (selectedCriterion) {
-            const filteredResults = allResults.filter(result => result.column === selectedCriterion);
+    if (uniqueCriteria.length > 0) {
+        dropdown.options[0].selected = true;
+        updateChartAndTable(resultData, [uniqueCriteria[0]], ctx);
+    }
 
-            // Update chart with filtered data
-            chart.data.labels = filteredResults.map(result => result.column);
-            chart.data.datasets[0].data = filteredResults.map(result => result.value);
-            chart.update();
+    dropdown.addEventListener('change', function () {
+        const selectedCriteria = Array.from(dropdown.selectedOptions).map(option => option.value);
+        updateChartAndTable(resultData, selectedCriteria, ctx);
+    });
 
-            // Update table with filtered data
-            updateTable(filteredResults);
+    document.getElementById('timeFilterRange').addEventListener('input', () => {
+        const seconds = getSelectedInterval();
+        const label = document.getElementById('rangeValueLabel');
+        label.textContent = seconds === 'All' ? 'All' : `${seconds} seconds`;
+
+        const selectedCriteria = Array.from(document.getElementById('criteriaDropdown').selectedOptions).map(opt => opt.value);
+        updateChartAndTable(resultData, selectedCriteria, ctx);
+    });
+}
+
+function updateChartAndTable(data, criteria, ctx) {
+    const intervalSec = getSelectedInterval();
+    const labels = new Set();
+    const datasets = [];
+
+    const allBuckets = {};
+
+    criteria.forEach((criterion, index) => {
+        const filteredData = data.filter(result => result.column === criterion);
+        let chartData = [];
+        let buckets = {};
+
+        if (filteredData.length === 0) return;
+
+        if (intervalSec === 'All') {
+            chartData = filteredData.map(item => convertToAppropriateType(item.value));
+            filteredData.forEach((_, i) => labels.add(`Point ${i + 1}`));
         } else {
-            // If no criterion is selected, show all results in both chart and table
-            chart.data.labels = allResults.map(result => result.column);
-            chart.data.datasets[0].data = allResults.map(result => result.value);
-            chart.update();
+            const start = new Date(filteredData[0].timestamp).getTime();
+            filteredData.forEach(item => {
+                const time = new Date(item.timestamp).getTime();
+                const bucketIndex = Math.floor((time - start) / (intervalSec * 1000));
+                if (!buckets[bucketIndex]) buckets[bucketIndex] = [];
+                buckets[bucketIndex].push(convertToAppropriateType(item.value));
+            });
 
-            // Show all results in the table
-            updateTable(allResults);
+            chartData = Object.keys(buckets).map(bucket => {
+                const values = buckets[bucket];
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                return avg;
+            });
+
+            for (let i = 0; i < chartData.length; i++) {
+                labels.add(`Interval ${i + 1}`);
+            }
+
+            allBuckets[criterion] = buckets;
         }
+
+        datasets.push({
+            label: criterion,
+            data: chartData,
+            borderColor: getColorByIndex(index),
+            backgroundColor: 'rgba(0,0,0,0.1)',
+            borderWidth: 2,
+            tension: 0.4
+        });
     });
 
-    // Handle chart type selection
-    const chartTypeDropdown = document.getElementById('chartTypeDropdown');
-    chartTypeDropdown.addEventListener('change', function() {
-        const selectedChartType = chartTypeDropdown.value;
-        chart.destroy();
-        chart = createChart(ctx, selectedChartType, allResults);
-    });
+    const finalLabels = Array.from(labels);
 
-    // Populate the table with the same data
-    updateTable(allResults);
-}
-
-// Function to update the table content
-function updateTable(data) {
-    const tableBody = document.getElementById('tableBody');
-    tableBody.innerHTML = '';
-    data.forEach(result => {
-        const row = document.createElement('tr');
-        const columnCell = document.createElement('td');
-        columnCell.textContent = result.column;
-        const valueCell = document.createElement('td');
-        valueCell.textContent = result.value;
-        row.appendChild(columnCell);
-        row.appendChild(valueCell);
-        tableBody.appendChild(row);
-    });
-}
-
-// Function to create the chart
-function createChart(ctx, chartType, resultData) {
-    return new Chart(ctx, {
-        type: chartType,
-        data: {
-            labels: resultData.map(result => result.column),
-            datasets: [{
-                label: 'Test Values',
-                data: resultData.map(result => result.value),
-                backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                borderColor: 'rgba(54, 162, 235, 1)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true
-                },
-                x: {
-                    display: false
+    if (!currentChart) {
+        currentChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: finalLabels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
                 }
             }
-        }
-    });
+        });
+    } else {
+        currentChart.data.labels = finalLabels;
+        currentChart.data.datasets = datasets;
+        currentChart.update();
+    }
+
+    updateTable(data, allBuckets, intervalSec, criteria);
+}
+
+function updateTable(allData, allBuckets, intervalSec, selectedCriteria) {
+    const tableBody = document.getElementById('tableBody');
+    tableBody.innerHTML = '';
+
+    if (intervalSec === 'All') {
+        allData
+            .filter(result => selectedCriteria.includes(result.column))
+            .forEach(result => {
+                const row = document.createElement('tr');
+                const columnCell = document.createElement('td');
+                columnCell.textContent = result.column;
+                const valueCell = document.createElement('td');
+                let value = result.value;
+                if (value === 'true' || value === 'false') {
+                    value = value === 'true' ? 'True' : 'False';
+                }
+                valueCell.textContent = value;
+                row.appendChild(columnCell);
+                row.appendChild(valueCell);
+                tableBody.appendChild(row);
+            });
+    } else {
+        selectedCriteria.forEach(criterion => {
+            const buckets = allBuckets[criterion] || {};
+            Object.keys(buckets).forEach(bucketIndex => {
+                const values = buckets[bucketIndex];
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+
+                const row = document.createElement('tr');
+                const columnCell = document.createElement('td');
+                columnCell.textContent = `${criterion} - Interval ${parseInt(bucketIndex) + 1} (${intervalSec}s)`;
+                const valueCell = document.createElement('td');
+                valueCell.textContent = avg.toFixed(2);
+                row.appendChild(columnCell);
+                row.appendChild(valueCell);
+                tableBody.appendChild(row);
+            });
+        });
+    }
+}
+
+function convertToAppropriateType(value) {
+    if (value === 'true') return 1;
+    if (value === 'false') return 0;
+    const numValue = parseFloat(value);
+    if (!isNaN(numValue)) return numValue;
+    return value;
+}
+
+function getColorByIndex(index) {
+    return colorPalette[index % colorPalette.length];
 }
 
 function toggleView() {
