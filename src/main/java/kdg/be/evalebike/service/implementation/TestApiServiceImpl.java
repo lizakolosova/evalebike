@@ -47,19 +47,19 @@ public class TestApiServiceImpl implements TestApiService {
     @Override
     public ResponseEntity<String> sendDoneRequest(TestRequestDTO testRequest) {
         testData.set(testRequest);
-        bikeIdsave.set(testRequest.getBikeId().longValue());
+        bikeIdsave.set(testRequest.bikeId().longValue());
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("X-Api-Key", X_KEY);
 
         Map<String, Object> requestBody = Map.of(
-                "type", testRequest.getTestType().toUpperCase(),
-                "batteryCapacity", testRequest.getBatteryCapacity(),
-                "maxSupport", testRequest.getMaxSupport(),
-                "enginePowerMax", testRequest.getEnginePowerMax(),
-                "enginePowerNominal", testRequest.getEnginePowerNominal(),
-                "engineTorque", testRequest.getEngineTorque()
+                "type", testRequest.testType().toUpperCase(),
+                "batteryCapacity", testRequest.batteryCapacity(),
+                "maxSupport", testRequest.maxSupport(),
+                "enginePowerMax", testRequest.enginePowerMax(),
+                "enginePowerNominal", testRequest.enginePowerNominal(),
+                "engineTorque", testRequest.engineTorque()
         );
 
         try {
@@ -184,7 +184,7 @@ public class TestApiServiceImpl implements TestApiService {
 
         Map<String, Object> responseData = new HashMap<>();
         responseData.put("testReport", String.format("Test Data:\nTest Type: %s\nBattery Capacity: %.2f\n...",
-                testRequest.getTestType(), testRequest.getBatteryCapacity()));
+                testRequest.testType(), testRequest.batteryCapacity()));
         responseData.put("csvData", csvData);
         responseData.put("bikeInfo", String.format("Brand: %s\nMotor Type: %s", bike.getBrand(), bike.getMotorType()));
         responseData.put("customerInfo", String.format("Name: %s %s", customer.getName(), customer.getSurname()));
@@ -212,7 +212,7 @@ public class TestApiServiceImpl implements TestApiService {
             ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(headers), Map.class);
             Map<String, Object> body = response.getBody();
             boolean completed = body != null && "completed".equalsIgnoreCase(String.valueOf(body.get("state")));
-            return ResponseEntity.ok(Map.of("completed", completed, "benchId", testData.get().getBenchId()));
+            return ResponseEntity.ok(Map.of("completed", completed, "benchId", testData.get().benchId()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
         }

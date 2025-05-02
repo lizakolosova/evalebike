@@ -40,11 +40,11 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
     @Override
     public BikeTestExecution saveTestExecution(TestRequestDTO testRequest) {
-        BikeTestType testType = testTypeRepository.findByTestName(testRequest.getTestType().toUpperCase())
+        BikeTestType testType = testTypeRepository.findByTestName(testRequest.testType().toUpperCase())
                 .orElseThrow(() -> new RuntimeException("Test type not found"));
 
-        Bike bike = bikeRepository.findById(testRequest.getBikeId())
-                .orElseThrow(() -> new RuntimeException("Bike not found, ID: " + testRequest.getBikeId()));
+        Bike bike = bikeRepository.findById(testRequest.bikeId())
+                .orElseThrow(() -> new RuntimeException("Bike not found, ID: " + testRequest.bikeId()));
 
         BikeTestExecution execution = new BikeTestExecution();
         execution.setTestType(testType);

@@ -99,6 +99,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return new CustomUserDetails(id, username, password, Collections.singletonList(authority), user);
     }
 
+
 }
 
 

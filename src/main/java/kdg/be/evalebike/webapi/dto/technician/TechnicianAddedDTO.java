@@ -4,10 +4,8 @@ import java.time.LocalDate;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import java.time.LocalDate;
 
 public record TechnicianAddedDTO(
         @NotBlank(message = "Name is required")
@@ -31,9 +29,8 @@ public record TechnicianAddedDTO(
         @Pattern(regexp = "^\\+?[0-9]{7,15}$", message = "Invalid phone number format")
         String phoneNumber,
 
-        LocalDate createdDate,  // No validation as this is set automatically
+        LocalDate createdDate,
 
-//        @NotNull(message = "Admin ID is required")
         Integer adminId
 ) {
 }

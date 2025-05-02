@@ -2,7 +2,6 @@ package kdg.be.evalebike.webapi;
 
 
 import kdg.be.evalebike.service.UserAccountService;
-import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,10 +11,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/superAdmin")
-@AllArgsConstructor
 public class SuperAdminApiController {
 
-    private UserAccountService userAccountService;
+    private final UserAccountService userAccountService;
+
+    public SuperAdminApiController(UserAccountService userAccountService) {
+        this.userAccountService = userAccountService;
+    }
 
     @PostMapping("/approve/{id}")
     public ResponseEntity<String> approveUserAccount(@PathVariable Integer id) {

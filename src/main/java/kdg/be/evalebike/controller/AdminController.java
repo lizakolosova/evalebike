@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.security.Principal;
 import java.util.List;
@@ -37,12 +38,13 @@ public class AdminController {
         model.addAttribute("customers", customers);
         model.addAttribute("technicians", technicians);
         return "superadmin/users-list";
-    }
+    } //viewmodel
 
     @GetMapping("/add-location")
-    public String showAddLocationForm(Model model, Principal principal) {
+    public ModelAndView showAddLocationForm(Principal principal) {
+        ModelAndView modelAndView = new ModelAndView("admin/add-location");
         Admin admin = adminService.find(principal.getName());
-        model.addAttribute("adminId", admin.getId());
-        return "admin/add-location";
+        modelAndView.addObject("adminId", admin.getId());
+        return modelAndView;
     }
 }

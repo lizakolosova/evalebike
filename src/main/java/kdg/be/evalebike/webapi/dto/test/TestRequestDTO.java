@@ -1,93 +1,32 @@
 package kdg.be.evalebike.webapi.dto.test;
 
-public class TestRequestDTO {
+import jakarta.validation.constraints.*;
 
-    private String testType;
-    private double batteryCapacity;
-    private double maxSupport;
-    private double enginePowerMax;
-    private double enginePowerNominal;
-    private double engineTorque;
+public record TestRequestDTO(
+        @NotBlank
+        String testType,
 
-    private Long benchId;
+        @Positive
+        double batteryCapacity,
 
-    private Integer bikeId;
+        @Positive
+        double maxSupport,
 
-    public Long getBenchId() {
-        return benchId;
-    }
+        @Positive
+        double enginePowerMax,
 
-    public void setBenchId(Long benchId) {
-        this.benchId = benchId;
-    }
+        @Positive
+        double enginePowerNominal,
 
-    public Integer getBikeId(){
-        return this.bikeId;
-    }
-    public void setBikeId(Integer id){
-        this.bikeId=id;
-    }
+        @Positive
+        double engineTorque,
 
-    // Getters and setters
-    public String getTestType() {
-        return testType;
-    }
+        @Positive
+        Integer benchId,
 
-    public void setTestType(String testType) {
-        this.testType = testType;
-    }
+        @Positive
+        Integer bikeId
+) {}
 
-    public double getBatteryCapacity() {
-        return batteryCapacity;
-    }
-
-    public void setBatteryCapacity(double batteryCapacity) {
-        this.batteryCapacity = batteryCapacity;
-    }
-
-    public double getMaxSupport() {
-        return maxSupport;
-    }
-
-    public void setMaxSupport(double maxSupport) {
-        this.maxSupport = maxSupport;
-    }
-
-    public double getEnginePowerMax() {
-        return enginePowerMax;
-    }
-
-    public void setEnginePowerMax(double enginePowerMax) {
-        this.enginePowerMax = enginePowerMax;
-    }
-
-    public double getEnginePowerNominal() {
-        return enginePowerNominal;
-    }
-
-    public void setEnginePowerNominal(double enginePowerNominal) {
-        this.enginePowerNominal = enginePowerNominal;
-    }
-
-    public double getEngineTorque() {
-        return engineTorque;
-    }
-
-    public void setEngineTorque(double engineTorque) {
-        this.engineTorque = engineTorque;
-    }
-
-    @Override
-    public String toString() {
-        return "TestRequest{" +
-                "testType='" + testType + '\'' +
-                ", batteryCapacity=" + batteryCapacity +
-                ", maxSupport=" + maxSupport +
-                ", enginePowerMax=" + enginePowerMax +
-                ", enginePowerNominal=" + enginePowerNominal +
-                ", engineTorque=" + engineTorque +
-                '}';
-    }
-}
 
 

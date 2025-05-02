@@ -1,18 +1,13 @@
 package kdg.be.evalebike.webapi.dto.bench;
 
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.validation.constraints.NotBlank;
 
-@Getter
-@Setter
-public class BenchDTO {
-    private Integer id;
-    private boolean isActive;
-    private String locationCity;
+public record BenchDTO(
+        Integer id,
 
-    public BenchDTO(Integer id, boolean isActive, String locationCity) {
-        this.id = id;
-        this.isActive = isActive;
-        this.locationCity = locationCity;
-    }
-}
+        @NotBlank
+        boolean isActive,
+
+        @NotBlank(message = "City cannot be empty")
+        String locationCity
+){ }

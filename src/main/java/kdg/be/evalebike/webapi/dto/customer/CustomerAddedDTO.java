@@ -2,7 +2,6 @@ package kdg.be.evalebike.webapi.dto.customer;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 
@@ -24,7 +23,6 @@ public record CustomerAddedDTO(
         @Size(min = 10, max = 15, message = "Phone number must be between 10 and 15 characters")
         String phoneNumber,
 
-        //@NotNull(message = "Technician ID is required")
-        Integer technicianId // ✅ Passed in DTO for mapping
+        Integer technicianId
 ) {
 }

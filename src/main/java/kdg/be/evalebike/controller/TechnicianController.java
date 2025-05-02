@@ -2,13 +2,16 @@ package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
 import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
+import kdg.be.evalebike.domain.BikeTestCriteria;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TestCriteriaService;
 import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.webapi.dto.test.TestResultDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -34,12 +37,14 @@ public class TechnicianController {
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final BikeService bikeService;
     private final TestExecutionService testExecutionService;
+    private final TestCriteriaService testCriteriaService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService, TestCriteriaService testCriteriaService) {
         this.customerService = customerService;
         this.bikeTestExecutionRepository = bikeTestExecutionRepository;
         this.bikeService = bikeService;
         this.testExecutionService = testExecutionService;
+        this.testCriteriaService = testCriteriaService;
     }
 
     @GetMapping("/main-page")
@@ -83,53 +88,49 @@ public class TechnicianController {
 
     @GetMapping("/run-test/{id}")
     public String runTestPage() {
-        return "technician/run-test";
+        return "technician/test/run-test";
     }
 
     @GetMapping("/testPage")
     public String showTestPage(Model model) {
         try {
-            // Step 1: Get the test ID from the /api/get-test-id endpoint
-            String testIdUrl = "http://localhost:8080/api/get-test-id"; // Replace with actual URL
+            String testIdUrl = "http://localhost:8080/api/get-test-id";
             HttpHeaders headers = new HttpHeaders();
             String x_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
-            headers.set("X-Api-Key", x_KEY); // Set API key in header
+            headers.set("X-Api-Key", x_KEY);
             HttpEntity<Void> request = new HttpEntity<>(headers);
             ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
             log.info("Response from API: {}", response.getBody());
-            // Render the page with an error message
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                String testId = response.getBody(); // Extract the test ID
 
-                // Step 2: Fetch the CSV report from GMOD API using the test ID
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                String testId = response.getBody();
+
                 String API_URL = "https://testbench.raoul.dev/api/test";
                 String url = API_URL + "/" + testId + "/report";
                 ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
                 log.info("Response from API part 2: {}", csvResponse.getBody());
-                // Render the page with an error message
                 if (csvResponse.getStatusCode() == HttpStatus.OK) {
                     String csvData = csvResponse.getBody();
-                    model.addAttribute("csvData", csvData); // Pass CSV data to the view
+                    model.addAttribute("csvData", csvData);
                 } else {
                     model.addAttribute("error", "Failed to fetch the CSV report.");
                 }
             } else {
                 model.addAttribute("error", "Failed to get test ID.");
             }
-            return "technician/test-page"; // Render the HTML page
+            return "technician/test-page";
         } catch (Exception e) {
             model.addAttribute("error", "Error fetching the data: " + e.getMessage());
-            return "technician/test-page"; // Render the page with an error message
+            return "technician/test-page";
         }
-    } //Yiannis and Ervin should change itttttt
+    }
 
 
     @GetMapping("/loading")
     public String showLoadingPage() {
-        return "technician/loading-test"; // Returns the HTML page
+        return "technician/test/loading-test";
     }
 
-    //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
     @GetMapping("/filter")
     public String adminSearch(@RequestParam(required = false) Integer id,
                               @RequestParam(required = false) String name,
@@ -141,22 +142,23 @@ public class TechnicianController {
         model.addAttribute("customers", filteredCustomers);
         return "technician/customer-search";
     }
+
     @GetMapping("/techniciantestresult")
     public String getTechnicianTestResultPage() {
-        return "/technician/technician-test-result";
+        return "/technician/test/technician-test-result";
     }
 
     @GetMapping("/history")
     public String getTestHistoryPage(Model model) {
         List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
         model.addAttribute("testExecutions", testExecutions);
-        return "/technician/test-history";
+        return "/technician/test/test-history";
     }
 
     @GetMapping("/completedtest/{id}")
     public String showCompletedTest(@PathVariable Integer id, Model model) {
         model.addAttribute("testId", id);
-        return "/technician/completedtest";
+        return "/technician/test/completedtest";
     }
 
     @GetMapping("/update")
@@ -170,8 +172,9 @@ public class TechnicianController {
     public String showExecutions(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId());
         model.addAttribute("executions", executions);
-        return "technician/executions";
+        return "technician/test/executions";
     }
+
     @GetMapping("/executions/compare")
     public String compareExecutions(@RequestParam("first") int firstId,
                                     @RequestParam("second") int secondId,
@@ -183,8 +186,32 @@ public class TechnicianController {
         model.addAttribute("firstAvg", firstAverages);
         model.addAttribute("secondAvg", secondAverages);
 
-        return "technician/compare-executions";
+        return "technician/test/compare-executions";
     }
-
-
+//    @GetMapping("/executions/compare/visual")
+//    public String compareVisual(
+//            @RequestParam Integer first,
+//            @RequestParam Integer second,
+//            @RequestParam(required = false) String criteria,
+//            Model model) {
+//
+//        BikeTestExecution exec1 = testExecutionService.getTestResultsForExecution(first);
+//        BikeTestExecution exec2 = testExecutionService.getTestResultsForExecution(second);
+//
+//        List<String> criteriaOptions = testCriteriaService.getAll().stream().map(BikeTestCriteria::getCriteria).toList(); // e.g. ["Speed", "Power", ...]
+//
+//        if (criteria == null && !criteriaOptions.isEmpty()) {
+//            criteria = criteriaOptions.getFirst(); // default
+//        }
+//
+//        List<TestResultDTO> results1 = resultService.getResultsOverTime(exec1, criteria);
+//        List<TestResultDTO> results2 = resultService.getResultsOverTime(exec2, criteria);
+//
+//        model.addAttribute("criteriaOptions", criteriaOptions);
+//        model.addAttribute("selectedCriteria", criteria);
+//        model.addAttribute("results1", results1);
+//        model.addAttribute("results2", results2);
+//
+//        return "technician/test/compare-visuals";
+//    }
 }

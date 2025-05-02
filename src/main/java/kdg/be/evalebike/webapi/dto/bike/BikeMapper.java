@@ -2,7 +2,6 @@ package kdg.be.evalebike.webapi.dto.bike;
 
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.Bench;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -16,7 +15,6 @@ public interface BikeMapper {
     Bike toEntity(BikeAddedDTO dto);
 
     @Mapping(target = "customerId", source = "customer.id")
-    //@Mapping(target = "bench", ignore = true) // Set bench to null
     BikeResponseDTO toDto(Bike bike);
 
     @Named("mapCustomerId")

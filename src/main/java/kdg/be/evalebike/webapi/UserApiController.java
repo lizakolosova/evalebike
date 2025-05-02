@@ -1,5 +1,6 @@
 package kdg.be.evalebike.webapi;
 
+import jakarta.validation.Valid;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.UserAccountService;
 import kdg.be.evalebike.webapi.dto.password.ChangePasswordDTO;
@@ -23,7 +24,7 @@ public class UserApiController {
     public ResponseEntity<Void> setInitialPassword(
             @PathVariable Long userId,
             @RequestParam String token,
-            @RequestBody PasswordDTO request) {
+            @RequestBody @Valid PasswordDTO request) {
 
         userService.setInitialPassword(userId, token, request.newPassword());
         return ResponseEntity.noContent().build();
@@ -32,8 +33,7 @@ public class UserApiController {
     @PatchMapping("/current/password")
     public ResponseEntity<Void> changePassword(
             @AuthenticationPrincipal CustomUserDetails currentUser,
-            @RequestBody ChangePasswordDTO request) {
-
+            @RequestBody @Valid ChangePasswordDTO request) {
         userService.changePassword(currentUser.getUser(), request.oldPassword(), request.newPassword());
         return ResponseEntity.noContent().build();
     }

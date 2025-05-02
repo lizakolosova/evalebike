@@ -12,9 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 
 @RestController
@@ -41,8 +39,6 @@ public class CustomerApiController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
-
-    //delete customer
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCustomer(@PathVariable("id") final int customerId) {
         logger.info("Deleting customer with id {}", customerId);
@@ -51,14 +47,10 @@ public class CustomerApiController {
     }
     @PatchMapping("/{id}")
     public ResponseEntity<CustomerResponseDTO> patch(@PathVariable("id") final Integer id,
-                                                     @RequestBody @Valid final CustomerPatchDTO patchCustomerDto, BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid customer data");
-        } else {
-            final Customer customer =
-                    customerService.patch(id, patchCustomerDto.email(), patchCustomerDto.name(), patchCustomerDto.surname(), patchCustomerDto.phoneNumber());
-            return ResponseEntity.status(HttpStatus.NO_CONTENT)
-                    .body(customerMapper.toDto(customer));
-        }
+                                                     @RequestBody @Valid final CustomerPatchDTO patchCustomerDto) {
+        final Customer customer =
+                customerService.patch(id, patchCustomerDto.email(), patchCustomerDto.name(), patchCustomerDto.surname(), patchCustomerDto.phoneNumber());
+        return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                .body(customerMapper.toDto(customer));
     }
 }
