@@ -1,0 +1,98 @@
+#disable exception handling first in security config
+
+POST http://localhost:8080/api/technician
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "password": "SecurePassword1!",
+  "phoneNumber": "+1234567890",
+  "adminId": 3
+}
+
+###
+
+POST http://localhost:8080/api/admins/2/locations
+Accept: application/json
+Content-Type: application/json
+
+{
+  "shopName": "Shop",
+  "address":"Blah blah 203",
+  "zipcode": "2017",
+  "city": "Antwerp"
+}
+
+
+
+###
+
+POST http://localhost:8080/login
+Content-Type: application/json
+
+{
+  "username": "admin@kdg.be",
+  "password": "test"
+}
+
+###
+
+GET http://localhost:8080/admins
+Content-Type: application/json
+
+
+### POST request to testbench.raoul.dev/api/pedi
+POST https://testbench.raoul.dev/api/test
+Content-Type: application/json
+X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
+
+{
+  "type": "STRESS",
+  "batteryCapacity": 1,
+  "maxSupport": 1,
+  "enginePowerMax": 1,
+  "enginePowerNominal": 1,
+  "engineTorque": 1
+}
+
+### GET request to testbench.raoul.dev/api/pedi
+GET https://testbench.raoul.dev/api/test/0010b0ac-fc18-4d5e-acca-cdc490ffec3b
+Content-Type: application/json
+X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
+
+### GET request to testbench.raoul.dev/api/pedi
+GET https://testbench.raoul.dev/api/test/1727ee16-1565-4c8a-9533-6432982ee815/report
+Content-Type: application/json
+X-Api-Key: 37bf9b6d-506d-477d-822d-31f794bb297a
+
+###
+
+DELETE http://localhost:8080/api/customers/7
+
+###
+
+POST http://localhost:8080/api/admins
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "password": "SecurePassword1!",
+  "phoneNumber": "+1234567890"
+}
+
+###
+
+PATCH http://localhost:8080/api/customers/6
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Ben",
+  "surname": "Kolosov"
+}

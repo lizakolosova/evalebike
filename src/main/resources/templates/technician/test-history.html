@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test History</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Main Content -->
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Test History</h2>
+            <p>Below is the list of executed tests:</p>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Test ID</th>
+                    <th>Test Type</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="testExecution : ${testExecutions}">
+                    <td th:text="${testExecution.id}"></td>
+                    <td th:text="${testExecution.testType.testName}"></td>
+                    <td th:text="${testExecution.getExecutedAt() != null ? #temporals.format(testExecution.getExecutedAt(), 'dd/MM/yyyy') : '?'}"></td>
+                    <td th:text="${testExecution.getBike() != null && customers[testExecution.getBike().id] != null  ? customers[testExecution.getBike().id].name + ' ' + customers[testExecution.getBike().id].surname : '?'}"></td>
+                    <td>
+                        <a th:href="@{'/technicians/completedtest/' + ${testExecution.id}}" class="btn btn-primary">Show Test</a>
+                    </td>
+                </tr>
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

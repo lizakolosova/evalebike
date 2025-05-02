@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eVALeBike - Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Main Content -->
+<div class="container my-5">
+    <div class="row justify-content-center">
+
+        <!-- Card 1: Search Bike -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <img th:src="@{/images/placeholder.png}" class="card-img-top" alt="Search Bike"/>
+                <div class="card-body text-center">
+                    <h5 class="card-title">Search Bike</h5>
+                    <p class="card-text">Search an already created bike.</p>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#searchBikeModal">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Card 2: Create Bike -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <img th:src="@{/images/placeholder.png}" class="card-img-top" alt="Create Bike"/>
+                <div class="card-body text-center">
+                    <h5 class="card-title">Create Bike</h5>
+                    <p class="card-text">Create a new bike.</p>
+                <a th:href="@{/technicians/customers/{id}/add-bike(id=${customerId})}" class="btn btn-primary">Create</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Bike Modal -->
+<div class="modal fade" id="searchBikeModal" tabindex="-1" aria-labelledby="searchBikeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="searchBikeModalLabel">Select a Bike</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div th:if="${#lists.isEmpty(bikes)}">
+                    <p class="text-center text-muted">This customer has no bikes yet.</p>
+                </div>
+
+                <div th:if="${not #lists.isEmpty(bikes)}">
+                    <div class="list-group">
+                        <div th:each="bike : ${bikes.bikes()}" class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 th:text="${bike.brand}">Bike Name</h6>
+                                <small th:text="'Description: ' + ${bike.description}"></small>
+                                <small th:text="'Motor type: ' + ${bike.motorType}"></small>
+                            </div>
+                            <a th:href="@{/technicians/checklist/{id}(id=${bike.id})}" class="btn btn-outline-primary">
+                                Select
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

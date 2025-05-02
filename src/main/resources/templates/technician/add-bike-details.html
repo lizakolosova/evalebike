@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eVALeBike - Add Customer</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- CSRF meta -->
+  <meta name="_csrf" th:content="${_csrf.token}"/>
+  <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+  <link rel="stylesheet" th:href="@{/css/navbar.css}">
+  <link rel="stylesheet" th:href="@{/css/add-user-summary.css}">
+
+  <!-- JS script -->
+  <script src="/js/add-bike.js" type="module"></script>
+</head>
+
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="main-content">
+  <div class="login-container">
+    <div class="login-box">
+      <form id="customerBikeForm">
+
+        <!-- Bike Details -->
+        <div id="bikeDetails" style="display: block;">
+          <h1>Bike Details</h1>
+          <p>Enter bike information below</p>
+
+          <div class="form-group">
+            <label for="bikeBrand">Bike Brand</label>
+            <input type="text" class="form-control" id="bikeBrand" name="bikeBrand" required>
+          </div>
+
+          <div class="form-group">
+            <label for="motorType">Motor Type</label>
+            <input type="text" class="form-control" id="motorType" name="motorType" required>
+          </div>
+
+          <div class="form-group">
+            <label for="visualInspection">Visual Inspection Notes</label>
+            <textarea class="form-control" id="visualInspection" name="visualInspection" rows="3" required></textarea>
+          </div>
+
+          <button type="button" class="btn btn-success" onclick="showOtherDetails()">
+            <i class="fas fa-check-circle me-2"></i>Next
+          </button>
+        </div>
+
+        <!-- Additional Details -->
+        <div id="otherDetails" style="display: none;">
+          <h1>Additional Details</h1>
+          <p>Enter additional bike information below</p>
+
+          <div class="form-group">
+            <label for="batteryCapacity">Battery Capacity (Wh)</label>
+            <input type="number" class="form-control" id="batteryCapacity" name="batteryCapacity" required>
+          </div>
+
+          <div class="form-group">
+            <label for="maxSupport">Max Support (kg)</label>
+            <input type="number" class="form-control" id="maxSupport" name="maxSupport" required>
+          </div>
+
+          <div class="form-group">
+            <label for="enginePowerMax">Engine Power Max (W)</label>
+            <input type="number" class="form-control" id="enginePowerMax" name="enginePowerMax" required>
+          </div>
+
+          <div class="form-group">
+            <label for="enginePowerNominal">Engine Power Nominal (W)</label>
+            <input type="number" class="form-control" id="enginePowerNominal" name="enginePowerNominal" required>
+          </div>
+
+          <div class="form-group">
+            <label for="engineTorque">Engine Torque (Nm)</label>
+            <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
+          </div>
+
+          <button type="button" class="btn btn-success" onclick="showSummary()">
+            <i class="fas fa-check-circle me-2"></i>Continue
+          </button>
+        </div>
+
+        <!-- Summary Step 1 -->
+        <div id="summaryDetails" style="display: none;">
+          <h1 class="text-center mb-4">Bike Details Summary</h1>
+
+          <div id="summaryStep1">
+            <p><strong>Bike Brand:</strong> <span id="summaryBikeBrand"></span></p>
+            <p><strong>Motor Type:</strong> <span id="summaryMotorType"></span></p>
+            <p><strong>Visual Inspection:</strong> <span id="summaryVisualInspection"></span></p>
+
+            <div class="d-flex justify-content-between mt-3">
+              <button type="button" class="btn btn-secondary" onclick="showOtherDetails()">
+                <i class="fas fa-arrow-left me-2"></i>Back
+              </button>
+              <button type="button" class="btn btn-primary" onclick="goToSummaryStep2()">
+                <i class="fas fa-arrow-right me-2"></i>Next
+              </button>
+            </div>
+          </div>
+
+          <div id="summaryStep2" style="display: none;">
+            <p><strong>Battery Capacity (Wh):</strong> <span id="summaryBatteryCapacity"></span></p>
+            <p><strong>Max Support (kg):</strong> <span id="summaryMaxSupport"></span></p>
+            <p><strong>Engine Power Max (W):</strong> <span id="summaryEnginePowerMax"></span></p>
+            <p><strong>Engine Power Nominal (W):</strong> <span id="summaryEnginePowerNominal"></span></p>
+            <p><strong>Engine Torque (Nm):</strong> <span id="summaryEngineTorque"></span></p>
+
+            <div class="d-flex justify-content-between mt-3">
+              <button type="button" class="btn btn-secondary" onclick="goToSummaryStep1()">
+                <i class="fas fa-arrow-left me-2"></i>Back
+              </button>
+              <button type="button" class="btn btn-success" onclick="submitForm(event)" th:data-customer-id="${customerId}">
+                <i class="fas fa-check me-2"></i>Submit
+              </button>
+            </div>
+          </div>
+        </div>
+
+
+      </form>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

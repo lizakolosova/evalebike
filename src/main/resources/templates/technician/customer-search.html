@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Filter Customers</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <script src="/js/admin-delete-customer.js" type="module"></script>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <h2 class="text-center">Filter Customers</h2>
+
+    <form id="search-customer-form" class="row g-3" method="get" action="/technicians/filter">
+        <div class="col-md-3">
+            <label for="name" class="form-label">First Name</label>
+            <input type="text" class="form-control" id="name" name="name" placeholder="Enter first name">
+        </div>
+        <div class="col-md-3">
+            <label for="surname" class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="surname" name="surname" placeholder="Enter last name">
+        </div>
+        <div class="col-md-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="Enter email">
+        </div>
+        <div class="col-md-3">
+            <label for="technicianId" class="form-label">Technician ID</label>
+            <input type="number" class="form-control" id="technicianId" name="technicianId" placeholder="Enter Technician ID">
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary btn-search-customer"><i class="fas fa-search"></i> Search</button>
+            <button type="reset" class="btn btn-secondary"><i class="fas fa-eraser"></i> Reset</button>
+        </div>
+    </form>
+
+    <div class="mt-4">
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>Technician ID</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="customer : ${customers}" th:id="'customer-' + ${customer.id}">
+                <td th:text="${customer.id}"></td>
+                <td th:text="${customer.name}"></td>
+                <td th:text="${customer.surname}"></td>
+                <td th:text="${customer.email}"></td>
+                <td th:text="${customer.technician != null ? customer.technician.id : 'N/A'}"></td>
+                <td>
+                    <a th:href="@{/admin/customers/edit/{id}(id=${customer.id})}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <button class="btn btn-sm btn-danger delete-customer-button"
+                            th:attr="data-customer-id=${customer.id}">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

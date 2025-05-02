@@ -1,0 +1,100 @@
+
+
+
+###
+DELETE http://localhost:8080/api/admins/1
+Accept: application/json
+
+
+
+-- testing customers
+###
+POST http://localhost:8080/api/admins
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Alice",
+  "surname": "Smith",
+  "email": "alice.smith@example.com",
+  "phoneNumber": "+1234567890",
+  "password": "StrongPass123",
+  "technicianId": 1
+}
+
+
+
+
+###
+POST http://localhost:8080/api/admins
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "John",
+    "surname": "Doe",
+    "email": "john.doe@example.com",
+    "phoneNumber": "+1234567890",
+    "password": "SecurePass123",
+    "createdDate": "2025-03-13",
+    "adminId": 2
+}
+
+
+###
+POST http://localhost:8080/api/technician
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "John",
+  "surname": "Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "+1234567890",
+  "password": "SecurePass123!",
+  "adminId": 2
+}
+
+
+
+###
+POST http://localhost:8080/api/technician
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "John",
+  "surname": "Hou",
+  "email": "n.doe@example.com",
+  "phoneNumber": "+1234567890",
+  "password": "2345abcksdjfak",
+  "adminId": 2
+}
+
+
+###
+POST http://localhost:8080/api/admins/filter
+Accept: application/json
+Content-Type: application/json
+
+{
+  "surname": "Cust"
+}
+
+###
+POST http://localhost:8080/api/admins/filter-customer
+Accept: application/json
+Content-Type: application/json
+
+{
+  "technicianId": 4
+}
+
+###
+POST http://localhost:8080/api/admins/filter
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "One"
+}
