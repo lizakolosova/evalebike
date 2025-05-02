@@ -33,8 +33,14 @@ deploy:
   script:
     - echo "$SSH_PRIVATE_KEY" > id_ed25519
     - chmod 600 id_ed25519
+
+      # Thêm server vào known_hosts
+    - mkdir -p ~/.ssh
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
     - echo "Deploying application using docker-compose..."
-    - ssh -o StrictHostKeyChecking=no -i "$SSH_PRIVATE_KEY" "$SSH_USER"@"$SSH_HOST" << EOF
+
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" << EOF
       cd "$WORK_DIR"
       docker-compose pull
       docker-compose up -d --no-deps app # Thay bằng tên service Spring Boot của bạn trong docker-compose.yaml
