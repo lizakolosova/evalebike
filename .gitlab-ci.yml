@@ -40,11 +40,7 @@ deploy:
 
     - echo "Deploying application using docker-compose..."
 
-    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" << EOF
-        cd "$WORK_DIR"
-        docker-compose pull
-        docker-compose up -d --no-deps app
-      EOF
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd \"$WORK_DIR\" && docker-compose pull && docker-compose up -d --no-deps app"
 
   only:
     - main # Hoặc nhánh bạn muốn deploy từ đó
