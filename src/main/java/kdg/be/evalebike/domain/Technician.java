@@ -8,7 +8,6 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 
 
 @Getter
@@ -35,14 +34,14 @@ public class Technician extends UserAccount {
     private LocalDate createdDate = LocalDate.now();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "admin_id", referencedColumnName = "id")
+    @JoinColumn(name = "admin_id", referencedColumnName = "id", nullable = true, foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
     private Admin admin;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "location_id", referencedColumnName = "id")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "location_id", referencedColumnName = "id", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT), nullable = true)
     private Location location;
 
-    @OneToMany(mappedBy = "technician", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
     private List<Customer> customers;
 
     @OneToMany(mappedBy = "technician", fetch = FetchType.LAZY)

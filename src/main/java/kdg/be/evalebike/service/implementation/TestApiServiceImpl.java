@@ -4,6 +4,7 @@ import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.TestApiService;
 import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.webapi.dto.test.MinimalTestRequestDTO;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
+import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -34,9 +36,9 @@ public class TestApiServiceImpl implements TestApiService {
     private final BikeRepository bikeRepository;
 
     public TestApiServiceImpl(TestExecutionService testExecutionService, TestResultRepository testResultRepository,
-                           BikeTestExecutionRepository bikeTestExecutionRepository,
-                           TestCriteriaRepository testCriteriaRepository,
-                           BikeRepository bikeRepository) {
+                              BikeTestExecutionRepository bikeTestExecutionRepository,
+                              TestCriteriaRepository testCriteriaRepository,
+                              BikeRepository bikeRepository) {
         this.testExecutionService = testExecutionService;
         this.testResultRepository = testResultRepository;
         this.bikeTestExecutionRepository = bikeTestExecutionRepository;
@@ -44,22 +46,38 @@ public class TestApiServiceImpl implements TestApiService {
         this.bikeRepository = bikeRepository;
     }
 
+    public TestRequestDTO getFullDTO(MinimalTestRequestDTO dto){
+        TestRequestDTO dt = new TestRequestDTO();
+        dt.setBenchId(dto.benchId());
+        dt.setBikeId(dto.bikeId());
+        dt.setTestType(dto.testType());
+
+        Bike bike = bikeRepository.getById(dto.bikeId());
+        dt.setBatteryCapacity(bike.getBatteryCapacity());
+        dt.setEngineTorque(bike.getEngineTorque());
+        dt.setMaxSupport(bike.getMaxSupport());
+        dt.setEnginePowerMax(bike.getEnginePowerMax());
+        dt.setEnginePowerNominal(bike.getEnginePowerNominal());
+        return dt;
+    }
+
     @Override
-    public ResponseEntity<String> sendDoneRequest(TestRequestDTO testRequest) {
+    public ResponseEntity<String> sendDoneRequest(MinimalTestRequestDTO testR) {
+        TestRequestDTO testRequest = getFullDTO(testR);
         testData.set(testRequest);
-        bikeIdsave.set(testRequest.bikeId().longValue());
+        bikeIdsave.set(testRequest.getBikeId().longValue());
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("X-Api-Key", X_KEY);
 
         Map<String, Object> requestBody = Map.of(
-                "type", testRequest.testType().toUpperCase(),
-                "batteryCapacity", testRequest.batteryCapacity(),
-                "maxSupport", testRequest.maxSupport(),
-                "enginePowerMax", testRequest.enginePowerMax(),
-                "enginePowerNominal", testRequest.enginePowerNominal(),
-                "engineTorque", testRequest.engineTorque()
+                "type", testRequest.getTestType().toUpperCase(),
+                "batteryCapacity", testRequest.getBatteryCapacity(),
+                "maxSupport", testRequest.getMaxSupport(),
+                "enginePowerMax", testRequest.getEnginePowerMax(),
+                "enginePowerNominal", testRequest.getEnginePowerNominal(),
+                "engineTorque", testRequest.getEngineTorque()
         );
 
         try {
@@ -98,6 +116,7 @@ public class TestApiServiceImpl implements TestApiService {
                 Map<String, String> resultMap = new HashMap<>();
                 resultMap.put("column", result.getBikeTestCriteria().getCriteria());
                 resultMap.put("value", String.valueOf(result.getValue()));
+                resultMap.put("timestamp", result.getTimestamp().toString());
                 resultData.add(resultMap);
             }
 
@@ -131,8 +150,10 @@ public class TestApiServiceImpl implements TestApiService {
     public ResponseEntity<Map<String, Object>> getTestReport() {
         TestRequestDTO testRequest = testData.get();
         String id = testId.get();
+
         if (testRequest == null || id == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Test data or Test ID not found."));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Test data or Test ID not found."));
         }
 
         HttpHeaders headers = new HttpHeaders();
@@ -152,30 +173,54 @@ public class TestApiServiceImpl implements TestApiService {
         }
 
         String[] criteriaNames = lines[0].split(",");
+        int timestampIndex = -1;
+
+        for (int i = 0; i < criteriaNames.length; i++) {
+            if ("timestamp".equalsIgnoreCase(criteriaNames[i].trim())) {
+                timestampIndex = i;
+                break;
+            }//find timestamp column
+        }
+
         BikeTestExecution execution = testExecutionService.saveTestExecution(testRequest);
 
         for (int i = 1; i < lines.length; i++) {
             String[] values = lines[i].split(",");
-            for (int j = 1; j < criteriaNames.length; j++) {
+
+            Date rowTimestamp = null;
+            if (timestampIndex != -1 && timestampIndex < values.length) {
                 try {
-                    String criteriaName = criteriaNames[j];
-                    Double val = Double.parseDouble(values[j]);
-
-                    BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName).orElseGet(() -> {
-                        BikeTestCriteria newCriteria = new BikeTestCriteria();
-                        newCriteria.setCriteria(criteriaName);
-                        return testCriteriaRepository.save(newCriteria);
-                    });
-
-                    BikeTestResult result = new BikeTestResult();
-                    result.setBikeTestExecution(execution);
-                    result.setBikeTestCriteria(criteria);
-                    result.setValue(String.valueOf(val));
-                    testResultRepository.save(result);
-
-                } catch (NumberFormatException e) {
-                    log.error("Invalid value for {}: {}", criteriaNames[j], values[j]);
+                    rowTimestamp = Timestamp.valueOf(values[timestampIndex].replace("T", " "));
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Invalid timestamp:: " + values[timestampIndex]);
                 }
+            }
+
+            for (int j = 0; j < criteriaNames.length; j++) {
+                String criteriaName = criteriaNames[j].trim();
+
+                // Skip the timestamp column from being stored as a criterion
+                if ("timestamp".equalsIgnoreCase(criteriaName)) continue;
+
+                String rawValue = j < values.length ? values[j] : "";
+                if (rawValue == null || rawValue.isBlank()) {
+                    continue;
+                }
+
+                BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName)
+                        .orElseGet(() -> {
+                            BikeTestCriteria newCriteria = new BikeTestCriteria();
+                            newCriteria.setCriteria(criteriaName);
+                            return testCriteriaRepository.save(newCriteria);
+                        });
+
+                BikeTestResult result = new BikeTestResult();
+                result.setBikeTestExecution(execution);
+                result.setBikeTestCriteria(criteria);
+                result.setValue(rawValue);
+                result.setTimestamp(rowTimestamp);
+
+                testResultRepository.save(result);
             }
         }
 
@@ -183,11 +228,10 @@ public class TestApiServiceImpl implements TestApiService {
         Customer customer = bike.getCustomer();
 
         Map<String, Object> responseData = new HashMap<>();
-        responseData.put("testReport", String.format("Test Data:\nTest Type: %s\nBattery Capacity: %.2f\n...",
-                testRequest.testType(), testRequest.batteryCapacity()));
         responseData.put("csvData", csvData);
         responseData.put("bikeInfo", String.format("Brand: %s\nMotor Type: %s", bike.getBrand(), bike.getMotorType()));
         responseData.put("customerInfo", String.format("Name: %s %s", customer.getName(), customer.getSurname()));
+
         return ResponseEntity.ok(responseData);
     }
 
@@ -212,9 +256,45 @@ public class TestApiServiceImpl implements TestApiService {
             ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(headers), Map.class);
             Map<String, Object> body = response.getBody();
             boolean completed = body != null && "completed".equalsIgnoreCase(String.valueOf(body.get("state")));
-            return ResponseEntity.ok(Map.of("completed", completed, "benchId", testData.get().benchId()));
+            return ResponseEntity.ok(Map.of("completed", completed, "benchId", testData.get().getBenchId()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
         }
+    }
+
+    @Override
+    public Map<String, Object> getTestCsv() {
+        Map<String, Object> result = new HashMap<>();
+        try {
+            // Step 1: Get the test ID
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("X-Api-Key", X_KEY);
+            HttpEntity<Void> request = new HttpEntity<>(headers);
+
+            String testIdUrl = "http://localhost:8080/api/get-test-id";
+            ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
+            log.info("Response from API: {}", response.getBody());
+
+            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
+                String testId = response.getBody();
+
+                // Step 2: Fetch the CSV report
+                String url = API_URL + "/" + testId + "/report";
+                ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
+                log.info("Response from API part 2: {}", csvResponse.getBody());
+
+                if (csvResponse.getStatusCode() == HttpStatus.OK) {
+                    result.put("csvData", csvResponse.getBody());
+                } else {
+                    result.put("error", "Failed to fetch the CSV report.");
+                }
+            } else {
+                result.put("error", "Failed to get test ID.");
+            }
+        } catch (Exception e) {
+            result.put("error", "Error fetching the data: " + e.getMessage());
+        }
+
+        return result;
     }
 }

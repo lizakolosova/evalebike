@@ -1,10 +1,6 @@
-package kdg.be.evalebike.webapi.dto.bike;
+import jakarta.validation.constraints.*;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
-
-public record BikeResponseDTO (
+public record BikeResponseDTO(
         @Positive
         Integer id,
 
@@ -18,5 +14,20 @@ public record BikeResponseDTO (
         String description,
 
         @Positive
-        Integer customerId
+        Integer customerId,
+
+        @Positive
+        Double batteryCapacity,
+
+        @Positive
+        Double maxSupport,
+
+        @Positive
+        Double enginePowerMax,
+
+        @Positive
+        Double enginePowerNominal,
+
+        @Positive
+        Double engineTorque
 ) {}

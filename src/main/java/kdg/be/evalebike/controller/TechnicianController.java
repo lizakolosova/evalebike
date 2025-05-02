@@ -2,15 +2,13 @@ package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
 import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
+import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestCriteria;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.security.CustomUserDetails;
-import kdg.be.evalebike.service.BikeService;
-import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.TestCriteriaService;
-import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.service.*;
 import kdg.be.evalebike.webapi.dto.test.TestResultDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.*;
@@ -38,14 +36,17 @@ public class TechnicianController {
     private final BikeService bikeService;
     private final TestExecutionService testExecutionService;
     private final TestCriteriaService testCriteriaService;
+    private final TestApiService testApiService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService, TestCriteriaService testCriteriaService) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService, TestCriteriaService testCriteriaService, TestApiService testApiService) {
         this.customerService = customerService;
         this.bikeTestExecutionRepository = bikeTestExecutionRepository;
         this.bikeService = bikeService;
         this.testExecutionService = testExecutionService;
         this.testCriteriaService = testCriteriaService;
+        this.testApiService=testApiService;
     }
+
 
     @GetMapping("/main-page")
     public String homePage() {
@@ -94,35 +95,16 @@ public class TechnicianController {
     @GetMapping("/testPage")
     public String showTestPage(Model model) {
         try {
-            String testIdUrl = "http://localhost:8080/api/get-test-id";
-            HttpHeaders headers = new HttpHeaders();
-            String x_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
-            headers.set("X-Api-Key", x_KEY);
-            HttpEntity<Void> request = new HttpEntity<>(headers);
-            ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
-            log.info("Response from API: {}", response.getBody());
-
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                String testId = response.getBody();
-
-                String API_URL = "https://testbench.raoul.dev/api/test";
-                String url = API_URL + "/" + testId + "/report";
-                ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
-                log.info("Response from API part 2: {}", csvResponse.getBody());
-                if (csvResponse.getStatusCode() == HttpStatus.OK) {
-                    String csvData = csvResponse.getBody();
-                    model.addAttribute("csvData", csvData);
-                } else {
-                    model.addAttribute("error", "Failed to fetch the CSV report.");
-                }
+            Map<String, Object> result = testApiService.getTestCsv();
+            if (result.containsKey("error")) {
+                model.addAttribute("error", result.get("error"));
             } else {
-                model.addAttribute("error", "Failed to get test ID.");
+                model.addAttribute("csvData", result.get("csvData"));
             }
-            return "technician/test-page";
         } catch (Exception e) {
             model.addAttribute("error", "Error fetching the data: " + e.getMessage());
-            return "technician/test-page";
         }
+        return "technician/test-page";
     }
 
 
@@ -151,8 +133,13 @@ public class TechnicianController {
     @GetMapping("/history")
     public String getTestHistoryPage(Model model) {
         List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
+
+        Map<Integer, Customer> customerMap = testExecutionService.getCustomerMapForTestExecutions(testExecutions);
+        List<Bike> bikes = testExecutionService.getBikesFromTestExecutions(testExecutions);
         model.addAttribute("testExecutions", testExecutions);
-        return "/technician/test/test-history";
+        model.addAttribute("customers", customerMap);
+        model.addAttribute("bikes",bikes); //to be used for filtering
+        return "/technician/test-history";
     }
 
     @GetMapping("/completedtest/{id}")
@@ -188,6 +175,7 @@ public class TechnicianController {
 
         return "technician/test/compare-executions";
     }
+
 //    @GetMapping("/executions/compare/visual")
 //    public String compareVisual(
 //            @RequestParam Integer first,

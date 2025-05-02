@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
 @Getter
 @Setter
@@ -23,8 +23,8 @@ public class BikeTestResult {
     @Column(name = "value")
     private String value;
 
-    @Column(name = "timestamp")
-    private LocalDateTime timestamp = LocalDateTime.now();
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date timestamp;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_criteria_id", referencedColumnName = "id")
@@ -33,4 +33,5 @@ public class BikeTestResult {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_execution_id", referencedColumnName = "id", nullable = false)
     private BikeTestExecution bikeTestExecution;
+
 }

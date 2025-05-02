@@ -43,6 +43,20 @@ public class Bike {
     @OneToMany(mappedBy ="bike", fetch = FetchType.LAZY)
     private List<BikeTestExecution> executions;
 
+    @Column(name = "battery_capacity")
+    private Double batteryCapacity;
+
+    @Column(name = "max_support")
+    private Double maxSupport;
+
+    @Column(name = "engine_power_max")
+    private Double enginePowerMax;
+
+    @Column(name = "engine_power_nominal")
+    private Double enginePowerNominal;
+
+    @Column(name = "engine_torque")
+    private Double engineTorque;
 
     @Override
     public String toString() {
