@@ -26,7 +26,6 @@ deploy:
     name: production # Hoặc tên môi trường bạn muốn deploy
     url: $DEPLOY_URL # Biến môi trường cho URL ứng dụng (nếu có)
   before_script:
-  
 
     - echo "Logging into Docker Registry..."
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
