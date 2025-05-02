@@ -39,14 +39,7 @@ window.onload = fetchAvailableBenches;
 
 // Send request when "Done" is clicked
 function sendDoneRequest() {
-    // Get form values
     const testType = document.getElementById('testType').value;
-    const batteryCapacity = document.getElementById('batteryCapacity').value;
-    const maxSupport = document.getElementById('maxSupport').value;
-    const enginePowerMax = document.getElementById('enginePowerMax').value;
-    const enginePowerNominal = document.getElementById('enginePowerNominal').value;
-    const engineTorque = document.getElementById('engineTorque').value;
-
     const benchSelect = document.getElementById('benchSelect');
     const benchId = benchSelect.value; // Get the selected bench ID
 
@@ -59,11 +52,6 @@ function sendDoneRequest() {
 
     const data = {
         testType,
-        batteryCapacity,
-        maxSupport,
-        enginePowerMax,
-        enginePowerNominal,
-        engineTorque,
         benchId,
         bikeId
     };

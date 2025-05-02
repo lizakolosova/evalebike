@@ -1,6 +1,7 @@
 package kdg.be.evalebike.webapi;
 
 import kdg.be.evalebike.service.TestApiService;
+import kdg.be.evalebike.webapi.dto.test.MinimalTestRequestDTO;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ public class TestApiController {
     }
 
     @PostMapping("/send-done")
-    public ResponseEntity<String> sendDoneRequest(@RequestBody TestRequestDTO testRequest) {
+    public ResponseEntity<String> sendDoneRequest(@RequestBody MinimalTestRequestDTO testRequest) {
         return testService.sendDoneRequest(testRequest);
     }
 

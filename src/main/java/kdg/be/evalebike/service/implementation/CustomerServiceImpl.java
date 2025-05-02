@@ -1,10 +1,7 @@
 package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
-import kdg.be.evalebike.domain.Bike;
-import kdg.be.evalebike.domain.BikeTestExecution;
-import kdg.be.evalebike.domain.BikeTestResult;
-import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.UserAccountService;
@@ -65,6 +62,7 @@ public class CustomerServiceImpl implements CustomerService {
                 logger.error("Customer name is invalid: {}", customer.getName());
                 throw new RuntimeException();
             }
+            customer.setStatus(UserStatus.APPROVED);
             customerRepository.save(customer);
             userAccountService.sendPasswordSetupEmail(customer);
             return customer;

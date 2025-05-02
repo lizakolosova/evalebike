@@ -1,66 +1,64 @@
-// Function to fetch the test report data
 function fetchTestReport() {
-    document.getElementById('loadingSpinner').style.display = 'block';
-    document.getElementById('reportSection').style.display = 'none';
+    const spinner = document.getElementById('loadingSpinner');
+    const reportSection = document.getElementById('reportSection');
+
+    spinner.style.display = 'flex'; // Use flex for centering
+    reportSection.style.display = 'none';
 
     fetch('/api/test-report')
-        .then(response => response.json())  // Get the response as JSON
+        .then(response => response.json())
         .then(data => {
             if (data.error) {
-                document.getElementById('loadingSpinner').style.display = 'none';
-                document.getElementById('reportSection').style.display = 'block';
-                document.getElementById('testReport').textContent = data.error;
+                alert(data.error);
+                spinner.style.display = 'none';
                 return;
             }
 
-            const testReport = data.testReport;
-            const csvData = data.csvData;
-            const bikeInfo = data.bikeInfo;
-            const customerInfo = data.customerInfo;
+            const { csvData, bikeInfo, customerInfo } = data;
 
-            // Display Bike Info
             document.getElementById('bikeInfo').textContent = bikeInfo;
-
-            // Display Customer Info
             document.getElementById('customerInfo').textContent = customerInfo;
-
-            // Display the Test Report
-            document.getElementById('testReport').textContent = testReport;
 
             processCSVData(csvData);
 
-            // Show the content after processing
-            document.getElementById('loadingSpinner').style.display = 'none';
-            document.getElementById('reportSection').style.display = 'block';
+            spinner.style.display = 'none';
+            reportSection.style.display = 'block';
         })
         .catch(error => {
             console.error('Error fetching test report:', error);
-            document.getElementById('loadingSpinner').style.display = 'none';
-            document.getElementById('reportSection').style.display = 'block';
-            document.getElementById('testReport').textContent = 'Error loading test report data.';
+            alert("Error loading test report data");
+            spinner.style.display = 'none';
         });
 }
 
 // Function to manually parse CSV data and populate dropdown
 function processCSVData(csvData) {
-    const rows = csvData.trim().split('\n'); // Split the CSV into rows
-    const headers = rows[0].split(','); // The first row contains the column headers
-    const data = rows.slice(1).map(row => row.split(',')); // The rest are the data rows
+    const rows = csvData.trim().split('\n');
+    const headers = rows[0].split(',');
+    const data = rows.slice(1).map(row => row.split(','));
 
     if (headers.length > 0) {
         const columnSelect = document.getElementById('columnSelect');
+        columnSelect.innerHTML = ""; // Clear existing options
 
-        // Populate the dropdown with column names
         headers.forEach((column, index) => {
             const option = document.createElement('option');
-            option.value = index;  // Store the column index
-            option.textContent = column; // Use the header as the option text
+            option.value = index;
+            option.textContent = column;
+
+            if (index === 0) {
+                option.selected = true; // Select first column by default
+            }
+
             columnSelect.appendChild(option);
         });
-    }
 
-    // Store parsed data globally so it can be used later in `showColumnValues`
-    window.csvData = { headers, data };
+        // Store globally
+        window.csvData = { headers, data };
+
+        // Show default column values
+        showColumnValues();
+    }
 }
 
 // Function to show the values and average of the selected column
@@ -113,20 +111,6 @@ function calculateAverage(values) {
     const average = sum / numericValues.length;
 
     return average.toFixed(2); // Return average with 2 decimal places
-}
-
-// Function to toggle the visibility of the report section
-function toggleReportView() {
-    const reportSection = document.getElementById('reportSection');
-    const toggleButton = document.getElementById('toggleButton');
-
-    if (reportSection.style.display === 'none') {
-        reportSection.style.display = 'block';
-        toggleButton.innerHTML = '<i class="fas fa-eye-slash me-2"></i>Hide Test Report';
-    } else {
-        reportSection.style.display = 'none';
-        toggleButton.innerHTML = '<i class="fas fa-eye me-2"></i>Show Test Report';
-    }
 }
 
 // Execute fetch test report when the page loads
