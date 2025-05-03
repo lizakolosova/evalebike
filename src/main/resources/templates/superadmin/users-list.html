@@ -57,7 +57,7 @@
                         class="btn btn-light btn-sm user-action-btn"
                         data-bs-toggle="modal"
                         data-bs-target="#userModal"
-                        th:attr="data-id=${customer.id}, data-name=${customer.name}, data-surname=${customer.surname}, data-phone=${customer.phoneNumber}, data-role=${customer.role}, data-status=${customer.status}"
+                        th:attr="data-id=${customer.id}, data-name=${customer.name}, data-surname=${customer.surname}, data-phone=${customer.phoneNumber}, data-email=${customer.email}, data-role=${customer.role}, data-status=${customer.status}"
                         >
                     <i class="fas fa-ellipsis-v"></i>
                 </button>
@@ -80,7 +80,7 @@
                         class="btn btn-light btn-sm user-action-btn"
                         data-bs-toggle="modal"
                         data-bs-target="#userModal"
-                        th:attr="data-id=${admin.id}, data-name=${admin.email}, data-surname=${admin.surname}, data-phone=${admin.phoneNumber}, data-role=${admin.role}, data-status=${admin.status}, data-type='admin'"
+                        th:attr="data-id=${admin.id}, data-name=${admin.email}, data-surname=${admin.surname}, data-phone=${admin.phoneNumber}, data-email=${admin.email}, data-role=${admin.role}, data-status=${admin.status}, data-type='admin'"
                         >
                     <i class="fas fa-ellipsis-v"></i>
                 </button>
@@ -120,7 +120,7 @@
                         class="btn btn-light btn-sm user-action-btn"
                         data-bs-toggle="modal"
                         data-bs-target="#userModal"
-                        th:attr="data-id=${technician.id}, data-name=${technician.name}, data-surname=${technician.surname}, data-phone=${technician.phoneNumber}, data-role=${technician.role}, data-status=${technician.status}, data-type='technician'">
+                        th:attr="data-id=${technician.id}, data-name=${technician.name}, data-surname=${technician.surname}, data-phone=${technician.phoneNumber}, data-email=${technician.email}, data-role=${technician.role}, data-status=${technician.status}, data-type='technician'">
                     <i class="fas fa-ellipsis-v"></i>
                 </button>
             <td>
@@ -169,6 +169,49 @@
                     <button class="btn btn-warm-blue btn-warning w-100 mb-2" onclick="rejectButton()">Reject</button>
                     <button type="button" class="btn btn-warm-blue btn-danger w-100" onclick="deleteUser()">Delete</button>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <input type="hidden" id="editUserRole">
+
+                    <div class="mb-3">
+                        <label for="editName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="editName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editSurname" class="form-label">Surname</label>
+                        <input type="text" class="form-control" id="editSurname" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editEmail" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editPhone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="editPhone" required>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
