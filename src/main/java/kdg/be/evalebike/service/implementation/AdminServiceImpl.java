@@ -46,6 +46,29 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public Admin patch(Integer adminId, String email, String name, String surname, String phoneNumber) {
+        Admin admin = adminRepository.findById(adminId)
+                .orElseThrow(() -> new RuntimeException("Admin not found with id: " + adminId));
+
+        // Only update fields that are not null
+        if (email != null && !email.isEmpty()) {
+            admin.setEmail(email);
+        }
+        if (name != null && !name.isEmpty()) {
+            admin.setName(name);
+        }
+        if (surname != null && !surname.isEmpty()) {
+            admin.setSurname(surname);
+        }
+        if (phoneNumber != null && !phoneNumber.isEmpty()) {
+            admin.setPhoneNumber(phoneNumber);
+        }
+
+        log.info("Admin patched: {}", admin.getEmail());
+        return adminRepository.save(admin);
+    }
+
+    @Override
     public void remove(int id) {
         adminRepository.deleteById(id);
     }

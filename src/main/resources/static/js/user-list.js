@@ -29,11 +29,125 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Make these functions available globally
+// Add these functions to your user-list.js
+
+function openEditModal(id, name, surname, email, phoneNumber, role) {
+    document.getElementById("editUserId").value = id;
+    document.getElementById("editName").value = name;
+    document.getElementById("editSurname").value = surname;
+    document.getElementById("editEmail").value = email;
+    document.getElementById("editPhone").value = phoneNumber;
+    document.getElementById("editUserRole").value = role;
+
+    const editModal = new bootstrap.Modal(document.getElementById("editUserModal"));
+    editModal.show();
+}
+
+async function submitEditForm() {
+    const id = document.getElementById("editUserId").value;
+    const name = document.getElementById("editName").value;
+    const surname = document.getElementById("editSurname").value;
+    const email = document.getElementById("editEmail").value;
+    const phoneNumber = document.getElementById("editPhone").value;
+    const role = document.getElementById("editUserRole").value;
+
+    // Get CSRF token
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeaderName = document.querySelector('meta[name="_csrf_header"]').content;
+
+    const data = {
+        name,
+        surname,
+        email,
+        phoneNumber,
+        // Add other fields if needed
+    };
+
+    let url;
+    if (role === "ADMIN") {
+        url = `/api/admins/${id}`;
+    } else if (role === "CUSTOMER") {
+        url = `/api/customers/${id}`;
+    } else if (role === "TECHNICIAN") {
+        url = `/api/technicians/${id}`;
+    }
+
+    try {
+        const response = await fetch(url, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                [csrfHeaderName]: csrfToken
+            },
+            body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+            alert("User updated successfully");
+            location.reload();
+        } else {
+            const error = await response.text();
+            console.error(error);
+            alert("Failed to update user");
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Error occurred while updating user");
+    }
+}
+
+// Add event listener for the edit form submission
+document.getElementById("editUserForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    submitEditForm();
+});
+
+// Update your existing modal button click handler to include edit functionality
+document.addEventListener('DOMContentLoaded', () => {
+    const actionButtons = document.querySelectorAll('.user-action-btn');
+
+    actionButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            // Extract data attributes
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const surname = button.getAttribute('data-surname');
+            const phone = button.getAttribute('data-phone');
+            const role = button.getAttribute('data-role');
+            const status = button.getAttribute('data-status');
+            const type = button.getAttribute('data-type') || 'customer';
+
+            // For email - admins use email as name, others might have separate email attribute
+            const email = type === 'admin' ? name : button.getAttribute('data-email') || '';
+
+            // Set modal content
+            document.getElementById('modalUsername').textContent = name;
+            document.getElementById('modalSurname').textContent = surname;
+            document.getElementById('modalPhone').textContent = phone;
+            document.getElementById('modalRole').textContent = role;
+            document.getElementById('modalStatus').textContent = status;
+
+            // Store ID and type in the modal
+            const modal = document.getElementById('userModal');
+            modal.dataset.userId = id;
+            modal.dataset.userType = type;
+            modal.dataset.userRole = role;
+            modal.dataset.userEmail = email;
+        });
+    });
+});
+
+// Update the editUser function to use the data from the modal
 window.editUser = function() {
     const modal = document.getElementById('userModal');
-    const userId = modal.dataset.userId;
-    window.location.href = `/edit-user/${userId}`;
+    const id = modal.dataset.userId;
+    const name = modal.dataset.username || document.getElementById('modalUsername').textContent;
+    const surname = modal.dataset.surname || document.getElementById('modalSurname').textContent;
+    const phone = modal.dataset.phone || document.getElementById('modalPhone').textContent;
+    const role = modal.dataset.userRole;
+    const email = modal.dataset.userEmail;
+
+    openEditModal(id, name, surname, email, phone, role);
 };
 
 window.approveButton = async function() {

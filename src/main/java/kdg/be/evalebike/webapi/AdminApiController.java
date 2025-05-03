@@ -11,6 +11,7 @@ import kdg.be.evalebike.webapi.dto.admin.AddAdminDTO;
 import kdg.be.evalebike.webapi.dto.admin.AdminDTO;
 import kdg.be.evalebike.webapi.dto.admin.AdminMapper;
 import kdg.be.evalebike.service.AdminService;
+import kdg.be.evalebike.webapi.dto.admin.AdminPatchDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerFilterDTO;
 import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
 import kdg.be.evalebike.webapi.dto.location.AddLocationDTO;
@@ -119,6 +120,27 @@ public class AdminApiController {
             return ResponseEntity.noContent().build();
         } catch (NotFoundException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<AdminPatchDTO> patchAdmin(
+            @PathVariable("id") final Integer id,
+            @RequestBody @Valid final AdminPatchDTO patchAdminDto,
+            BindingResult bindingResult) {
+
+        if (bindingResult.hasErrors()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid admin data");
+        } else {
+            final Admin admin = adminService.patch(
+                    id,
+                    patchAdminDto.email(),
+                    patchAdminDto.name(),
+                    patchAdminDto.surname(),
+                    patchAdminDto.phoneNumber()
+            );
+            return ResponseEntity.status(HttpStatus.NO_CONTENT)
+                    .body(adminMapper.toDto(admin));
         }
     }
 }
