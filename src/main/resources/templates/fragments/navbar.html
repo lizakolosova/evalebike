@@ -93,12 +93,12 @@
                         </a>
                     </th:block>
                     <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'', ''ADMIN'')')}">
-                        <a th:href="@{/technicians/filter}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-search me-2"></i> Customer Search
+                        <a th:href="@{/technicians/history}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-clock-rotate-left me-2"></i> Test History
                         </a>
                     </th:block>
                     <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
-                        <a th:href="@{/technicians/user}" class="list-group-item list-group-item-action">
+                        <a th:href="@{/technicians/customer}" class="list-group-item list-group-item-action">
                             <i class="fas fa-flask me-2"></i> Run Tests
                         </a>
                     </th:block>

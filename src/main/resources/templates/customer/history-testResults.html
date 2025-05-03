@@ -30,20 +30,25 @@
 
         <!-- Test Cards -->
         <div class="row g-4 center">
-            <div class="col-md-6 col-lg-4 test-card"
+            <div class="col-md-6 col-lg-4"
                  th:each="test : ${testHistory}"
                  th:attr="data-bike-id=${test['bikeId']}, data-bike-brand=${test['bikeBrand']}">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title mb-2" th:text="${test['bikeBrand']}">Bike Brand</h5>
-                        <p class="text-muted mb-3" th:text="${#temporals.format(test['date'], 'dd MMM yyyy')}">Date</p>
-                        <a th:href="@{'/customers/test-detail/' + ${test['testExecutionId']}}" class="btn btn-primary w-100">
-                            View Details <i class="fas fa-arrow-right ms-2"></i>
+                <div class="customer-card-side">
+                    <div class="customer-card-header-side"></div>
+                    <div class="customer-content-side">
+                        <h3 class="mb-0" th:text="${test['bikeBrand']}">Bike Brand</h3>
+                        <p th:text="${#temporals.format(test['date'], 'dd MMM yyyy')}">Date</p>
+
+                        <a th:href="@{'/customers/test-detail/' + ${test['testExecutionId']}}" class="btn btn-primary">
+                            Select <i class="fas fa-arrow-right ms-2"></i>
                         </a>
                     </div>
                 </div>
             </div>
         </div>
+
+
+
     </div>
 </div>
 

@@ -109,7 +109,7 @@ body {
     background-color: var(--main-navbar-color);
     color: var(--text-four);
     padding: 1.5rem 2rem;
-    width: fit-content;
+    width: 300px;
     height: 100vh;
     min-width: 200px;
     border-radius: 0;
