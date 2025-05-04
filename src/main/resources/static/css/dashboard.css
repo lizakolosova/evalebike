@@ -74,7 +74,7 @@ main {
 
 .dashboard-container {
     padding-top: 2rem;
-    min-height: calc(100vh - 70px);
+    min-height: calc(100vh - 50px);
     margin-left: 300px;
     padding-right: 15px;
     background-color: var(--background-color);
