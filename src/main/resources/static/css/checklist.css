@@ -45,22 +45,22 @@ h1 {
     margin-bottom: 25px;
 }
 
-.btn-primary {
-    background-color: #007bff;
-    border-color: #007bff;
-}
+/*.btn-primary {*/
+/*    background-color: #007bff;*/
+/*    border-color: #007bff;*/
+/*}*/
 
-.btn-primary:hover {
-    background-color: #0056b3;
-    border-color: #0056b3;
-}
+/*.btn-primary:hover {*/
+/*    background-color: #0056b3;*/
+/*    border-color: #0056b3;*/
+/*}*/
 
-.btn-secondary {
-    background-color: #6c757d;
-    border-color: #6c757d;
-}
+/*.btn-secondary {*/
+/*    background-color: #1bcd14;*/
+/*    border-color: #337e2b;*/
+/*}*/
 
-.btn-secondary:hover {
-    background-color: #545b62;
-    border-color: #545b62;
-}
+/*.btn-secondary:hover {*/
+/*    background-color: #545b62;*/
+/*    border-color: #545b62;*/
+/*}*/

@@ -1,5 +1,31 @@
+
+/* MAIN VARIABLES */
+/*Light Colors */
+:root {
+    --background-color: #f8f9fa;
+    --text: white;
+    --text-two: black;
+    --text-three: #1e293b;
+    --text-four: #1e293b;
+    --card-header-color: #6CA4D4;
+    --account-card-color: #ECECEC
+}
+
+/* Dark Colors */
+body.dark-mode {
+    --background-color: #010101;
+    --text: #d3d3d3;
+    --text-two: #d3d3d3;
+    --text-three: #ffffff;
+    --text-four: #d3d3d3;
+    --card-header-color: #1e1e1e;
+    --account-card-color: #1e1e1e;
+}
+
+
+/* Normal Card */
 .customer-card {
-    background: white;
+    background: var(--text);
     border-radius: 12px;
     padding: 1.5rem;
     height: 100%;
@@ -13,13 +39,14 @@
 
 .customer-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 30px rgba(14, 165, 233, 1);
+    transition: all 0.3s ease;
 }
 
 .customer-card-header {
     display: flex;
     align-items: center;
-    background-color: #6CA4D4;
+    background-color: var(--card-header-color);
     padding: 1rem;
     border-radius: 12px 12px 0 0;
     width: calc(100% + 3rem);
@@ -27,14 +54,15 @@
 }
 
 .customer-card-header h3 {
-    color: black;
+    color: var(--text);
     font-weight: 600;
     font-size: 1.2rem;
     margin: 0;
 }
 
+/* For the side card in the Test History*/
 .customer-card-side {
-    background: white;
+    background: var(--text);
     border-radius: 12px;
     padding: 1.5rem;
     height: 100%;
@@ -48,11 +76,12 @@
 
 .customer-card-side:hover {
     transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 30px rgba(14, 165, 233, 1);
+    transition: all 0.3s ease;
 }
 
 .customer-card-header-side {
-    background-color: #6CA4D4;
+    background-color: var(--card-header-color);
     width: 25px;
     position: absolute;
     left: 0;
@@ -74,10 +103,10 @@
     flex-direction: column;
     justify-content: center;
     padding-left: 1.5rem;
-    color: var(--text-secondary);
+    color: black;
 }
 
-
+/* Icon for the customer */
 .customer-icon {
     width: 40px;
     height: 40px;
@@ -90,22 +119,16 @@
 
 .customer-icon i {
     font-size: 1.3rem;
-    color: white;
+    color: var(--text);
 }
 
+/* Customer card content */
 .customer-content {
     flex: 1;
 }
 
-.customer-content h3 {
-    color: var(--text-primary);
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin: 0 0 0.5rem 0;
-}
-
 .customer-content p {
-    color: var(--text-secondary);
+    color: black;
     font-size: 1.1rem;
     font-weight: 500;
     margin: 0 0 1rem 0;
@@ -123,12 +146,13 @@
     color: var(--primary-hover);
 }
 
+/* Account page */
 .account-header {
-    color: var(--primary);
+    color: var(--text-three);
     font-weight: 600;
     margin: 0;
-    text-align: center; /* Centers the text horizontally */
-    width: 100%; /* Ensures the header takes full width of its container */
+    text-align: center;
+    width: 100%;
 }
 
 
@@ -146,14 +170,14 @@
 }
 
 .account-info, .account-form {
-    background: white;
+    background: var(--account-card-color);
     padding: 2rem;
     border-radius: 12px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .account-info h2, .account-form h2 {
-    color: var(--primary);
+    color: var(--text-four);
     margin-top: 0;
     margin-bottom: 2rem;
 }
@@ -163,10 +187,10 @@
     align-items: center;
     gap: 0.3rem;
     margin-bottom: 0.1rem;
-    color: black;
+    color: var(--text-four);
 }
 
-
+/*Other stuff */
 /* Responsive Design */
 @media (max-width: 768px) {
     .customer-card {
@@ -178,6 +202,7 @@
         height: 40px;
     }
 }
+
 
 
 
