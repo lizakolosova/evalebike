@@ -13,8 +13,6 @@ import kdg.be.evalebike.service.TestExecutionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
@@ -22,13 +20,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/customers")
-@Transactional
 public class CustomerController {
 
     private final CustomerService customerService;
@@ -45,11 +40,6 @@ public class CustomerController {
         this.bikeService=bikeService;
     }
 
-    @GetMapping("/addUser")
-    public String addUsersPage() {
-        return "add-user-detailsX";
-    }
-
     @GetMapping("/register")
     public String showRegisterPage(Model model) {
         model.addAttribute("technicians", technicianService.getAllTechnicians());
@@ -57,49 +47,33 @@ public class CustomerController {
     }
 
     @GetMapping("/main-page")
-    public ModelAndView homePage() {
+    @Transactional
+    public ModelAndView homePage(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
         var mav = new ModelAndView("customer/customer-dashboard");
-
-        try {
-            String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
-            Optional<Customer> optionalCustomer = customerService.getCustomerByEmail(username);
-
-            if (optionalCustomer.isPresent()) {
-                Customer customer = optionalCustomer.get();
-                mav.addObject("customer", CustomerViewModel.fromCustomer(customer));
-
-            } else {
-                mav.setViewName("error");
-                mav.addObject("errorMessage", "Customer not found.");
-            }
-        } catch (Exception ex) {
-            mav.setViewName("error");
-            mav.addObject("errorMessage", "Error loading customer details.");
-        }
-
+        mav.addObject("customer", CustomerViewModel.fromCustomer(customerService.getCustomerByEmail(customUserDetails.getUsername())));
         return mav;
     }
 
     @GetMapping("/latest-test")
     public String getTestResult() {
-        return "latest-testResultX";
+        return "customer/latest-testResultX";
     }
 
     @GetMapping("/test-detail")
     public String getLatestTest(){
         BikeTestExecution latest = testExecutionService.getLatestTest();
-        return latest==null ? "redirect:/customers/customer-dashboard" : "redirect:/customers/test-detail/" + latest.getId();
+        return latest==null ? "redirect:/customers/main-page" : "redirect:/customers/test-detail/" + latest.getId();
     }
 
     @GetMapping("/test-detail/{id}")
-    public String getTest(@PathVariable Integer id, Model model) {
+    public String getTest(@PathVariable Integer id, @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
         if (execution == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found(id): " + id);
         }
 
-        String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
+        String username = userDetails.getUsername();
         if (!execution.getBike().getCustomer().getEmail().equals(username)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Access not allowed");
         }
@@ -113,54 +87,31 @@ public class CustomerController {
 
     @GetMapping("/history-test")
     public String viewTestHistory(Authentication authentication, Model model) {
-        String username = authentication.getName();
-
-        List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(username);
-
-        Optional<Customer> customer = customerService.getCustomerByEmail(username);
-        if(customer.isEmpty())return "customer/customer-dashboard";//pretty sure its not necessary because that customer will always exist? but ill put this check anyways
-
-        List<Bike> bikes = bikeService.getBikesByCustomerId(customer.get().getId());
-        Set<String> brands = bikes.stream().map(Bike::getBrand).collect(Collectors.toSet());
+        List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(authentication.getName());
+        Customer customer = customerService.getCustomerByEmail(authentication.getName());
 
         model.addAttribute("testHistory", history);
-        model.addAttribute("bikeOptions", bikes);
-        model.addAttribute("brandOptions", brands);
+        model.addAttribute("bikeOptions", bikeService.getBikesByCustomerId(customer.getId()));
+        model.addAttribute("brandOptions", bikeService.getBrands(customer.getId()));
 
         return "customer/history-testResults";
     }
 
 
     @GetMapping("/account")
-    public ModelAndView getAccount() {
+    @Transactional
+    public ModelAndView getAccount(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
 
         var mav = new ModelAndView("customer/account-overview");
-
-        try {
-            String username = ((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal()).getUsername();
-            Optional<Customer> optionalCustomer = customerService.getCustomerByEmail(username);
-
-            if (optionalCustomer.isPresent()) {
-                Customer customer = optionalCustomer.get();
-                mav.addObject("customer", CustomerViewModel.fromCustomer(customer));
-
-                List<BikeViewModel> bikes = customer.getBikes().stream()
-                        .map(BikeViewModel::fromBike)
-                        .toList();
-
-                if (!bikes.isEmpty()) {
-                    mav.addObject("bike", getLastBike(bikes)); //continue edo
-                } else {
-                    mav.addObject("bike", null);
-                }
-
-            } else {
-                mav.setViewName("error");
-                mav.addObject("errorMessage", "Customer not found.");
-            }
-        } catch (Exception ex) {
-            mav.setViewName("error");
-            mav.addObject("errorMessage", "Error loading customer details.");
+        Customer customer = customerService.getCustomerByEmail(customUserDetails.getUsername());
+        mav.addObject("customer", CustomerViewModel.fromCustomer(customer));
+        List<BikeViewModel> bikes = customer.getBikes().stream()
+                .map(BikeViewModel::fromBike)
+                .toList();
+        if (!bikes.isEmpty()) {
+            mav.addObject("bike", getLastBike(bikes)); //continue edo
+        } else {
+            mav.addObject("bike", null);
         }
         return mav;
     }

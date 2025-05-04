@@ -46,7 +46,12 @@ SELECT c FROM Customer c WHERE c.technician.id = :technicianId
                                           @Param("email") String email,
                                           @Param("technicianId") Integer technicianId);
 
-
-
-
+    @Query("""
+    SELECT c
+    FROM Customer c
+    JOIN FETCH c.bikes b
+    JOIN FETCH c.technician t
+    WHERE t.location.id = :locationId
+""")
+    List<Customer> findByLocationIdWithBikes(@Param("locationId") Integer locationId);
 }

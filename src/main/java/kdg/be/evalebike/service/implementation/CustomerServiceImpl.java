@@ -88,8 +88,8 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Optional<Customer> getCustomerByEmail(String email) {
-        return customerRepository.findByEmail(email);
+    public Customer getCustomerByEmail(String email) {
+        return customerRepository.findByEmail(email).orElseThrow();
     }
 
     @Override
@@ -221,5 +221,4 @@ public class CustomerServiceImpl implements CustomerService {
         }
         return customer;
     }
-
 }
