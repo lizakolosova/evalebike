@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.function.Function;
 
 @Service
 @Transactional
@@ -115,19 +116,115 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         String formattedDate = execution.getExecutedAt().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
         data.put("date", formattedDate);
 
-        // TODO: Replace hardcoded values when test logic is available
-        // i can't use the testresultservice here can i...
-        data.put("rating", "A");
-        Map<String, Boolean> testResults = new LinkedHashMap<>();
-        testResults.put("Battery Capacity Test", true);
-        testResults.put("Brake Test", false);
-        testResults.put("Lighting Test", true);
-        testResults.put("Tire Quality Test", true);
-        testResults.put("Full Power Test", false);
+        List<BikeTestResult> enginePowerWattResults = testResultRepository.findByExecutionAndCriteriaFetch(execution, testCriteriaRepository.findByCriteria("enginePowerWatt").get());
+        List<BikeTestResult> rollTorqueResults = testResultRepository.findByExecutionAndCriteriaFetch(execution, testCriteriaRepository.findByCriteria("rollTorque").get());
+        List<BikeTestResult> wheelPowerResults = testResultRepository.findByExecutionAndCriteriaFetch(execution, testCriteriaRepository.findByCriteria("wheelPowerWatt").get());
 
+        //max value per criteria
+        double maxEnginePowerWatt = enginePowerWattResults.stream()
+                .mapToDouble(result -> parseDouble(result.getValue()))
+                .max()
+                .orElse(0);
+
+        double maxRollTorque = rollTorqueResults.stream()
+                .mapToDouble(result -> parseDouble(result.getValue()))
+                .max()
+                .orElse(0);
+
+        double maxWheelPower = wheelPowerResults.stream()
+                .mapToDouble(result -> parseDouble(result.getValue()))
+                .max()
+                .orElse(0);
+
+        double expectedEnginePower = bike.getEnginePowerMax();
+        double expectedTorque = bike.getEngineTorque();
+        double expectedSupport = bike.getMaxSupport();
+
+        // Deviations
+        double enginePowerDeviation = expectedEnginePower > 0 ? Math.abs((maxEnginePowerWatt - expectedEnginePower) / expectedEnginePower) * 100 : 100;
+        double torqueDeviation = expectedTorque > 0 ? Math.abs((maxRollTorque - expectedTorque) / expectedTorque) * 100 : 100;
+        double supportDeviation = expectedSupport > 0 ? Math.abs((maxWheelPower - expectedSupport) / expectedSupport) * 100 : 100;
+        double avgDeviation = (enginePowerDeviation + torqueDeviation + supportDeviation) / 3;
+
+        Map<String, Boolean> testResults = new LinkedHashMap<>();
+        testResults.put("Battery Capacity Test", false);
+        testResults.put("Brake Test", false);
+        testResults.put("Lighting Test", false);
+        testResults.put("Tire Quality Test", false);
+        testResults.put("Full Power Test", false);
         data.put("testResults", testResults);
+
+
+
+        // Calculate Battery Test Details
+        List<BikeTestResult> batteryVoltageResults = testResultRepository.findByExecutionAndCriteriaFetch(execution, testCriteriaRepository.findByCriteria("batteryVoltage").get());
+        List<BikeTestResult> batteryCurrentResults = testResultRepository.findByExecutionAndCriteriaFetch(execution, testCriteriaRepository.findByCriteria("batteryCurrent").get());
+
+        if (!batteryVoltageResults.isEmpty() && !batteryCurrentResults.isEmpty()) {
+            double totalCapacity = 0.0;
+            double totalTime = 0.0;
+
+
+            // Calculate available battery capacity using voltage and current data
+            for (int i = 1; i < batteryVoltageResults.size(); i++) {
+                BikeTestResult prevVoltage = batteryVoltageResults.get(i - 1);
+                BikeTestResult currentVoltage = batteryVoltageResults.get(i);
+                BikeTestResult currentCurrent = batteryCurrentResults.get(i);
+
+                // Time difference in milliseconds
+                long prevTimestamp = prevVoltage.getTimestamp().getTime(); // Convert to milliseconds
+                long currentTimestamp = currentVoltage.getTimestamp().getTime(); // Convert to milliseconds
+                long timeDifferenceMillis = currentTimestamp - prevTimestamp;
+
+                // Convert time difference to hours
+                double timeIntervalHours = timeDifferenceMillis / 1000.0 / 3600.0;
+
+                // Calculate energy (Wh) for the time interval
+                double energy = parseDouble(currentVoltage.getValue()) * parseDouble(currentCurrent.getValue()) * timeIntervalHours;
+                totalCapacity += energy;
+                totalTime += timeIntervalHours;
+            }
+
+
+            // Expected battery capacity from bike's specs
+            double expectedCapacity = bike.getBatteryCapacity(); // in Wh
+
+            // calc battery health
+            double batteryHealth = (totalCapacity / expectedCapacity) * 100;
+
+            // round battery
+            int batteryHealthScore = (int) Math.round(batteryHealth);
+
+            // Calculate rating
+            double finalS = (batteryHealthScore * 0.5) + ((100 - avgDeviation) * 0.5);//50%-50%
+            String rating = calculateRatingFromCombinedScore(finalS);
+            data.put("rating", rating);
+
+            System.out.println("GMODMOOOO: " + rating + " / " + batteryHealthScore + " = " + batteryHealthScore + " // " + enginePowerDeviation + " / " + torqueDeviation + " /"+supportDeviation + "/ " + avgDeviation);
+
+        }
+
         return data;
     }
+
+    private String calculateRatingFromCombinedScore(double score) {
+        if (score >= 95) return "A+";
+        if (score >= 85) return "A";
+        if (score >= 70) return "B";
+        if (score >= 55) return "C";
+        if (score >= 40) return "D";
+        return "F";
+    }
+
+    private double parseDouble(String value) {
+        try {
+            return Double.parseDouble(value);
+        } catch (NumberFormatException e) {
+            return 0;  // Return 0 if the value cannot be parsed
+        }
+    }
+
+
 
     @Override
     public List<Bike> getBikesFromTestExecutions(List<BikeTestExecution> testExecutions) {

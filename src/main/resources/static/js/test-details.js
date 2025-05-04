@@ -1,15 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // QR Code functionality
+    // QR Code generation
     const qrImage = document.getElementById('qrCodeImage');
     const currentURL = window.location.href;
     const qrAPI = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(currentURL)}&size=250x250`;
-
     qrImage.src = qrAPI;
 
-    const rating = 'A';
-    const arrow = document.getElementById('rating-arrow');
+    // Rating animation
     const ratingTextEl = document.getElementById('rating-text');
+    const rating = ratingTextEl.dataset.rating;
     const ratingDescEl = document.getElementById('rating-description');
+    const arrow = document.getElementById('rating-arrow');
 
     const positions = {
         'F': 5,
@@ -29,15 +29,17 @@ document.addEventListener('DOMContentLoaded', () => {
         'F': ['Poor', 'Unsafe condition. Do not ride without servicing.']
     };
 
-    let target = positions[rating] || 5;
+    const target = positions[rating] ?? 5;
     let current = 0;
 
     const interval = setInterval(() => {
         if (current >= target) {
             clearInterval(interval);
             setTimeout(() => {
-                ratingTextEl.textContent = texts[rating][0];
-                ratingDescEl.textContent = texts[rating][1];
+                if (texts[rating]) {
+                    ratingTextEl.textContent = texts[rating][0];
+                    ratingDescEl.textContent = texts[rating][1];
+                }
                 ratingTextEl.style.opacity = 1;
                 ratingTextEl.style.transform = 'translateY(0)';
                 ratingDescEl.style.opacity = 1;

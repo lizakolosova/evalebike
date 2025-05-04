@@ -12,12 +12,10 @@
 
     <link rel="stylesheet" th:href="@{/css/navbar.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/test-details.css}">
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
-
-    <link rel="stylesheet" th:href="@{/css/test-details.css}">
-
 </head>
 <body>
 
@@ -31,7 +29,9 @@
         <!-- Header -->
         <div class="text-center mb-5">
             <h1>Your Latest eBike Test</h1>
-            <p class="text-muted">Test Date: <span th:text="${#dates.format(date, 'dd MMM yyyy')}">March 21, 2025</span></p>
+            <p class="text-muted">Test Date:
+                <span th:text="${#dates.format(date, 'dd MMM yyyy')}">March 21, 2025</span>
+            </p>
         </div>
 
         <div class="row g-4">
@@ -40,8 +40,14 @@
                 <div class="card p-4">
                     <h3 class="mb-3">Bike Details</h3>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item"><strong>Brand:</strong> <span th:text="${bikeBrand}">eVALeBike</span></li>
-                        <li class="list-group-item"><strong>Motor Type:</strong> <span th:text="${bikeType}">Mid Drive</span></li>
+                        <li class="list-group-item">
+                            <strong>Brand:</strong>
+                            <span th:text="${bikeBrand}">eVALeBike</span>
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Motor Type:</strong>
+                            <span th:text="${bikeType}">Mid Drive</span>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -52,19 +58,22 @@
                     <h3 class="mb-3">Bike Quality Rating</h3>
 
                     <!-- Rating Bar -->
-                    <div class="rating-bar-container">
-                        <div class="rating-arrow" id="rating-arrow">
+                    <div class="rating-bar-container position-relative">
+                        <div class="rating-arrow position-absolute" id="rating-arrow">
                             <i class="fas fa-caret-down"></i>
                         </div>
                     </div>
 
                     <!-- Grade Labels -->
-                    <div class="grade-labels">
+                    <div class="grade-labels d-flex justify-content-between">
                         <span>F</span><span>D</span><span>C</span><span>B</span><span>A</span><span>A+</span>
                     </div>
 
                     <!-- Rating Text -->
-                    <div class="rating-text text-center fw-bold" id="rating-text"></div>
+                    <div class="rating-text text-center fw-bold"
+                         id="rating-text"
+                         th:attr="data-rating=${rating}"
+                         th:text="${rating}">A</div>
                     <div class="rating-description text-center text-muted" id="rating-description"></div>
                 </div>
             </div>
@@ -91,14 +100,14 @@
     </div>
 </div>
 
-<script src="/js/test-details.js" type="module"></script>
-
+<!-- QR Button -->
 <div class="text-center mt-4">
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
         <i class="fas fa-qrcode me-2"></i> Show QR Code
     </button>
 </div>
 
+<!-- QR Modal -->
 <div class="modal fade" id="qrCodeModal" tabindex="-1" aria-labelledby="qrCodeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content text-center">
@@ -113,6 +122,9 @@
         </div>
     </div>
 </div>
+
+<!-- Custom JS -->
+<script src="/js/test-details.js" type="module"></script>
 
 </body>
 </html>
