@@ -7,37 +7,69 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <!-- Main Content -->
-<div class="container my-5">
-    <div class="row justify-content-center">
+<div class="dashboard-container">
+    <div class="container py-4">
 
-        <!-- Card 1: Search Customer -->
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm">
-                <img th:src="@{/images/placeholder.png}" class="card-img-top" alt="Search Customer"/>
-                <div class="card-body text-center">
-                    <h5 class="card-title">Search Customer</h5>
-                    <p class="card-text">Search an already created customer.</p>
-                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#searchCustomerModal">
-                        Search
-                    </button>
+        <div class="dashboard-header mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1>Customer</h1>
+                    <p>Select or Add a Customer</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="search-container me-2">
+                        <input type="text" class="form-control search-input" id="customerSearch" placeholder="Search">
+                    </div>
+                    <a class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal"
+                       data-bs-backdrop="static" data-bs-keyboard="false">
+                        <i class="fas fa-user-tie"></i> New Customer
+                    </a>
                 </div>
             </div>
         </div>
 
-        <!-- Card 2: Create Customer -->
-        <div class="col-md-4 mb-4">
-            <div class="card shadow-sm">
-                <img th:src="@{/images/placeholder.png}" class="card-img-top" alt="Create Customer"/>
-                <div class="card-body text-center">
-                    <h5 class="card-title">Create Customer</h5>
-                    <p class="card-text">Create a new customer.</p>
-                    <a href="/technicians/add-user" class="btn btn-primary">Create</a>
+
+
+        <div class="customer-list-container">
+
+            <!-- Search Customer -->
+            <div class="customer-list mb-4">
+                <div th:if="${#lists.isEmpty(customers.customers())}">
+                    <p class="text-center text-muted fs-5">No customers found. Please refine your search criteria.</p>
+                </div>
+
+                <div class="search-info-card " th:if="${not #lists.isEmpty(customers.customers())}">
+                    <!-- Table Header -->
+                    <div class="d-flex border-bottom py-3 fw-bold fs-5">
+                        <div class="col-4">Name</div>
+                        <div class="col-4">Surname</div>
+                        <div class="col-4">Email</div>
+                        <div class="col-4">Phone</div>
+                    </div>
+
+                    <!-- Table Rows -->
+                    <div th:each="customer : ${customers.customers()}" class="d-flex border-bottom py-3 align-items-center fs-5">
+
+                        <div class="col-4 text-muted" th:text="${customer.name}"></div>
+                        <div class="col-4 text-muted" th:text="${customer.surname}"></div>
+                        <div class="col-4 text-muted" th:text="${customer.email}"></div>
+                        <div class="col-3 text-muted" th:text="${customer.phoneNumber}"></div>
+                        <a th:href="@{/technicians/{customerId}/bike(customerId=${customer.id})}" class="btn btn-outline-primary">
+                            Select
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -45,35 +77,73 @@
     </div>
 </div>
 
-<!-- Search Customer Modal -->
-<div class="modal fade" id="searchCustomerModal" tabindex="-1" aria-labelledby="searchCustomerModalLabel" aria-hidden="true">
+<script th:src="@{/js/add-user.js}"></script>
+
+<!--Modal part -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1" aria-labelledby="addCustomerModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="searchCustomerModalLabel">Select a Customer</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-
             <div class="modal-body">
-                <div th:if="${#lists.isEmpty(customers.customers())}">
-                    <p class="text-center text-muted">No customers found.</p>
-                </div>
+                <div class="creation-container">
+                    <div class="creation-box">
+                        <form id="customerBikeForm">
 
-                <div th:if="${not #lists.isEmpty(customers.customers())}">
-                    <div class="list-group">
-                        <div th:each="customer : ${customers.customers()}" class="list-group-item d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 th:text="${customer.name} + ' ' + ${customer.surname}"></h6>
-                                <small th:text="'Email: ' + ${customer.email}"></small><br/>
-                                <small th:text="'Phone: ' + ${customer.phoneNumber}"></small>
+                            <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+
+                            <div id="customerDetails">
+                                <h1 class="modal-text">Customer Details</h1>
+                                <p class="modal-text">Enter customer information below</p>
+                                <div class="form-group">
+                                    <label for="customerName">First Name</label>
+                                    <input type="text" class="form-control" id="customerName" name="customerName" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="customerSurname">Surname</label>
+                                    <input type="text" class="form-control" id="customerSurname" name="customerSurname" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="customerEmail">Email</label>
+                                    <input type="email" class="form-control" id="customerEmail" name="customerEmail" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="customerPhone">Phone Number</label>
+                                    <input type="text" class="form-control" id="customerPhone" name="customerPhone" required>
+                                </div>
+
+                                <button type="button" class="btn btn-primary" onclick="showSummary()">
+                                    <i class="fas fa-bicycle me-2"></i>Continue
+                                </button>
                             </div>
-                            <a th:href="@{/technicians/{customerId}/bike(customerId=${customer.id})}" class="btn btn-outline-primary">
-                                Select
-                            </a>
-                        </div>
+
+                            <!-- Summary part -->
+                            <div id="summaryDetails" style="display: none;">
+                                <h1 class="text-center mb-4">Customer Details Summary</h1>
+                                <div class="row">
+                                    <!-- customer details columns -->
+                                    <div class="col-md-12">
+                                        <p><strong>Name:</strong> <span id="summaryName" class="summary-text"></span></p>
+                                        <p><strong>Surname:</strong> <span id="summarySurname" class="summary-text"></span></p>
+                                        <p><strong>Email:</strong> <span id="summaryEmail" class="summary-text"></span></p>
+                                        <p><strong>Phone:</strong> <span id="summaryPhone" class="summary-text"></span></p>
+                                    </div>
+                                </div>
+                                <!-- submit and back buttons -->
+                                <div class="d-flex justify-content-between mt-3">
+                                    <button type="button" class="btn btn-secondary" onclick="showCustomerDetails()">
+                                        <i class="fas fa-arrow-left me-2"></i>Back
+                                    </button>
+
+                                    <button type="button" class="btn btn-success" onclick="submitForm(event)">
+                                        <i class="fas fa-check me-2"></i>Submit
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>

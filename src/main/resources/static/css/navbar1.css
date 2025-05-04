@@ -1,0 +1,191 @@
+
+/* Main Navbar thing ------ */
+
+/* Light Colors */
+:root {
+    --background-color: #f8f9fa;
+    --text: #1e293b;
+    --text-two: black;
+    --text-three1: #1e293b;
+    --text-four: #1e293b;
+    --card-header-color: #6CA4D4;
+    --main-navbar-color: #ECECEC
+}
+
+/* Dark Colors */
+body.dark-mode {
+    --background-color: #010101;
+    --text: #d3d3d3;
+    --text-two: #d3d3d3;
+    --text-three1: white;
+    --text-four: #d3d3d3;
+    --card-header-color: #1e1e1e;
+    --main-navbar-color: #1e1e1e;
+}
+
+body {
+    margin: 0;
+    padding-top: 50px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: black;
+    color: var(--main-navbar-color);
+}
+
+.navbar {
+    background-color: var(--main-navbar-color);
+    backdrop-filter: blur(10px);
+    padding: 1rem 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    top: 0;
+    width: 100%;
+}
+
+.navbar-brand {
+    /*color: #1e293b !important;*/
+    background-color: var(--main-navbar-color);
+    color: var(--text-three1);
+    font-weight: 600;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.navbar-brand i {
+    color: #0ea5e9;
+    font-size: 1.8rem;
+}
+
+.nav-item {
+    position: relative;
+    margin: 0 0.25rem;
+}
+
+/* If you want to change the color and size of the Home and Contact links */
+.nav-link {
+    color: var(--text-four) !important; /* Your desired color */
+    font-size: 1.2rem !important; /* Your desired size */
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+}
+
+/* For the icons in the nav links */
+.nav-link i {
+    font-size: 1.3rem; /* Slightly larger than the text */
+    color: var(--text-four); /* Match the text color or use a complementary color */
+}
+
+.nav-link:hover {
+    color: #ffffff !important;
+    background-color: #0ea5e9;
+}
+
+.nav-link.active {
+    color: #d3d3d3 !important;
+    font-weight: 600;
+}
+
+
+/* Sidebar thing ------- */
+
+.offcanvas {
+    width: 250px;
+    background-color: var(--main-navbar-color);
+    border-right: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.btn-close {
+    filter: brightness(0) invert(1);
+}
+
+.offcanvas-body {
+    background-color: var(--main-navbar-color);
+    color: var(--text-four);
+    padding: 1.5rem 2rem;
+    width: 300px;
+    height: 100vh;
+    min-width: 200px;
+    border-radius: 0;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+/* List group items */
+.list-group {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.list-group-item {
+    border: none;
+    padding: 0.8rem 1rem;
+    color: var(--text-four);
+    background-color: transparent;
+    transition: all 0.3s ease;
+    border-radius: 10px;
+}
+
+.list-group-item:hover {
+    background-color: #0ea5e9;
+    color: white;
+}
+
+.list-group-item i {
+    width: 20px;
+    text-align: center;
+}
+
+/* This is for the theme-toggle button */
+.theme-toggle-container {
+    padding: 0 10px;
+    margin-bottom: 15px;
+}
+
+.theme-toggle-wrapper {
+    display: flex;
+    background-color: #1F3B4D;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.theme-btn {
+    flex: 1;
+    border: none;
+    padding: 10px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    background: transparent;
+    color: #888;
+    text-align: center;
+}
+
+.theme-btn i {
+    margin-right: 5px;
+}
+
+.theme-btn.active {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.light-btn:hover:not(.active) {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ccc;
+}
+
+.dark-btn:hover:not(.active) {
+    background-color: rgba(0, 0, 0, 0.1);
+    color: #ccc;
+}
+
+

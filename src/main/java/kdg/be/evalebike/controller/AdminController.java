@@ -29,7 +29,7 @@ public class AdminController {
         this.technicianService = technicianService;
     }
 
-    @GetMapping()
+    @GetMapping("/user-list")
     public String getAdmins(Model model) {
         List<Admin> admins = adminService.findAllAdmins();
         List<Customer> customers = customerService.getAllCustomers();

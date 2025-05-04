@@ -10,4 +10,5 @@ public interface AdminService {
     List<Admin> findAllAdmins();
     Admin add(String name, String surname, String email, String phoneNumber, String password, UserStatus status);
     Admin find(String email);
+    Admin patch(final Integer adminId, final String email, final String name, final String surname, final String phoneNumber);
 }

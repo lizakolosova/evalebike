@@ -1,7 +1,0 @@
-.summary-textf {
-    display: inline-block;
-    max-width: 100%;
-    white-space: wrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}

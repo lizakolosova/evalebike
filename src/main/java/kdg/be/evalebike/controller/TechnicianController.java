@@ -11,7 +11,6 @@ import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.*;
 import kdg.be.evalebike.webapi.dto.test.TestResultDTO;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -60,6 +59,7 @@ public class TechnicianController {
     public ModelAndView bikePage(@PathVariable Integer customerId) {
         final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-bike");
         modelAndView.addObject("bikes", BikesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
+        modelAndView.addObject("bike", BikesViewModel.from(bikeService.getAllBikes()));
         modelAndView.addObject("customerId", customerId);
         return modelAndView;
     }
@@ -67,13 +67,13 @@ public class TechnicianController {
 
     @GetMapping("/add-user")
     public String addUserPage() {
-        return "technician/add-user-details";
+        return "add-user-detailsX";
     }
 
 
     @GetMapping("/customers/{customerId}/add-bike")
     public ModelAndView addBikePage(@PathVariable Integer customerId) {
-        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-details");
+        final ModelAndView modelAndView = new ModelAndView("add-bike-detailsX");
         modelAndView.addObject("customerId", customerId);
         return modelAndView;
     }
