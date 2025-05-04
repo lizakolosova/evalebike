@@ -138,7 +138,7 @@ public class TechnicianController {
         List<Bike> bikes = testExecutionService.getBikesFromTestExecutions(testExecutions);
         model.addAttribute("testExecutions", testExecutions);
         model.addAttribute("customers", customerMap);
-        model.addAttribute("bikes",bikes); //to be used for filtering
+        model.addAttribute("bikes", bikes); //to be used for filtering
         return "/technician/test-history";
     }
 
@@ -154,5 +154,28 @@ public class TechnicianController {
         ModelAndView modelAndView = new ModelAndView("technician/update-technician");
         modelAndView.addObject("technicianId", userDetails.getId());
         return modelAndView;
+    }
+
+    @GetMapping("/executions/compare")
+    public String compareExecutions(@RequestParam("first") int firstId,
+                                    @RequestParam("second") int secondId,
+                                    Model model) {
+
+        Map<String, Object> firstAverages = testExecutionService.findResultsAndCalculateAvg(firstId);
+        Map<String, Object> secondAverages = testExecutionService.findResultsAndCalculateAvg(secondId);
+
+        model.addAttribute("firstAvg", firstAverages);
+        model.addAttribute("secondAvg", secondAverages);
+
+        return "technician/compare-tests";
+    }
+
+    @GetMapping("/executions/compare/visual")
+    public String compareExecutionVisuals(@RequestParam("first") int firstId,
+                                    @RequestParam("second") int secondId,
+                                    Model model) {
+        model.addAttribute("FirstTestId", firstId);
+        model.addAttribute("SecondTestId", secondId);
+        return "technician/compare-tests-visual";
     }
 }

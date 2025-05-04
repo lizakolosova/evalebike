@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+    <script th:src="@{/js/select-test-execution.js}"></script>
 
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
@@ -34,6 +35,10 @@
                     <a class="btn btn-primary btn-lg" th:href="@{/technicians/customer}" style="margin-left: 20px;">
                         <i class="fas fa-flask"></i> New Test
                     </a>
+                    <button id="compareButton" class="btn btn-primary btn-lg" disabled onclick="compareExecutions()">
+                        <i class="fas fa-balance-scale"></i>Compare Selected Tests
+                    </button>
+
                 </div>
             </div>
         </div>
@@ -53,7 +58,9 @@
                     </div>
 
                     <!-- Table Rows -->
-                    <div th:each="testExecution : ${testExecutions}" class="d-flex border-bottom py-3 align-items-center fs-5">
+                    <div th:each="testExecution : ${testExecutions}" class="d-flex border-bottom py-3 align-items-center fs-5 test-row"
+                         th:attr="data-id=${testExecution.id}"
+                         onclick="toggleSelection(this)">
 
                         <div class="col-4 text-muted" th:text="${testExecution.id}"></div>
                         <div class="col-4 text-muted" th:text="${testExecution.testType.testName}"></div>
