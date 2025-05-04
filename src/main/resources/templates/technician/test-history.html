@@ -65,7 +65,7 @@
                         <div class="col-4 text-muted" th:text="${testExecution.id}"></div>
                         <div class="col-4 text-muted" th:text="${testExecution.testType.testName}"></div>
                         <div class="col-4 text-muted" th:text="${testExecution.getExecutedAt() != null ? #temporals.format(testExecution.getExecutedAt(), 'dd/MM/yyyy') : '?'}"></div>
-                        <div class="col-3 text-muted" th:text="${testExecution.getBike() != null && customers[testExecution.getBike().id] != null  ? customers[testExecution.getBike().id].name + ' ' + customers[testExecution.getBike().id].surname : '?'}"></div>
+                        <div class="col-3 text-muted" th:text="${testExecution.getBike() != null && testExecution.bike.customer != null  ? testExecution.bike.customer.name + ' ' + testExecution.bike.customer.surname : '?'}"></div>
                         <a th:href="@{'/technicians/completedtest/' + ${testExecution.id}}" class="btn btn-outline-primary">
                             Show
                         </a>

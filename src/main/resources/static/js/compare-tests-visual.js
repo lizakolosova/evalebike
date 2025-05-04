@@ -1,15 +1,32 @@
+let showNormalized = false;
+let rawData1 = [];
+let rawData2 = [];
+let normalizedData1 = [];
+let normalizedData2 = [];
+let allCriteria = [];
+let currentChart = null;
+
+function normalizeData(data, criteria) {
+    const normalized = [];
+    criteria.forEach(criterion => {
+        const values = data.filter(r => r.column === criterion).map(r => parseFloat(r.value));
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        data.filter(r => r.column === criterion).forEach(r => {
+            let normValue = (parseFloat(r.value) - min) / (max - min || 1); // Prevent division by zero
+            normalized.push({ ...r, value: normValue });
+        });
+    });
+    return normalized;
+}
+
 const colorPalette = [
     'red', 'blue', 'green', 'orange', 'purple', 'brown', 'pink', 'gray', 'teal', 'gold'
 ];
-let currentChart = null;
 
 document.addEventListener('DOMContentLoaded', function () {
-    const firstId = /*[[${FirstTestId}]]*/ 0;
-    const secondId = /*[[${SecondTestId}]]*/ 0;
-
-    // Fallback for Thymeleaf-less environments
-    const firstTestId = document.getElementById('firstTestId').textContent || firstId;
-    const secondTestId = document.getElementById('secondTestId').textContent || secondId;
+    const firstTestId = document.getElementById('firstTestId').textContent.trim();
+    const secondTestId = document.getElementById('secondTestId').textContent.trim();
 
     Promise.all([
         fetch(`/api/techniciantestresult/${firstTestId}`).then(res => res.json()),
@@ -18,15 +35,19 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('loadingSpinner').style.display = 'none';
         document.getElementById('resultSection').style.display = 'block';
 
-        // Fill details
         fillDetails(data1, 1);
         fillDetails(data2, 2);
 
-        // Merge criteria
-        const allCriteria = Array.from(new Set([
-            ...data1.resultData.map(r => r.column),
-            ...data2.resultData.map(r => r.column)
+        rawData1 = data1.resultData;
+        rawData2 = data2.resultData;
+
+        allCriteria = Array.from(new Set([
+            ...rawData1.map(r => r.column),
+            ...rawData2.map(r => r.column)
         ]));
+
+        normalizedData1 = normalizeData(rawData1, allCriteria);
+        normalizedData2 = normalizeData(rawData2, allCriteria);
 
         const dropdown = document.getElementById('criteriaDropdown');
         dropdown.innerHTML = '';
@@ -38,12 +59,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         if (allCriteria.length > 0) dropdown.options[0].selected = true;
 
-        // Initial chart/table
-        updateChartAndTable(data1.resultData, data2.resultData, [allCriteria[0]]);
+        updateChartAndTable(rawData1, rawData2, [allCriteria[0]]);
 
         dropdown.addEventListener('change', function () {
             const selectedCriteria = Array.from(dropdown.selectedOptions).map(option => option.value);
-            updateChartAndTable(data1.resultData, data2.resultData, selectedCriteria);
+            updateChartAndTable(
+                showNormalized ? normalizedData1 : rawData1,
+                showNormalized ? normalizedData2 : rawData2,
+                selectedCriteria
+            );
         });
 
         document.getElementById('timeFilterRange').addEventListener('input', () => {
@@ -52,10 +76,29 @@ document.addEventListener('DOMContentLoaded', function () {
             label.textContent = seconds === 'All' ? 'All' : `${seconds} seconds`;
 
             const selectedCriteria = Array.from(document.getElementById('criteriaDropdown').selectedOptions).map(opt => opt.value);
-            updateChartAndTable(data1.resultData, data2.resultData, selectedCriteria);
+            updateChartAndTable(
+                showNormalized ? normalizedData1 : rawData1,
+                showNormalized ? normalizedData2 : rawData2,
+                selectedCriteria
+            );
         });
 
         document.getElementById('toggleViewButton').addEventListener('click', toggleView);
+
+        document.getElementById('toggleNormalizationButton').addEventListener('click', function() {
+            showNormalized = !showNormalized;
+            this.innerHTML = showNormalized
+                ? '<i class="fas fa-sliders-h me-2"></i> Show Raw Values'
+                : '<i class="fas fa-sliders-h me-2"></i> Show Normalized Values';
+
+            const selectedCriteria = Array.from(document.getElementById('criteriaDropdown').selectedOptions).map(opt => opt.value);
+            updateChartAndTable(
+                showNormalized ? normalizedData1 : rawData1,
+                showNormalized ? normalizedData2 : rawData2,
+                selectedCriteria
+            );
+        });
+
     }).catch(err => {
         document.getElementById('loadingSpinner').style.display = 'none';
         document.getElementById('errorMessage').style.display = 'block';
@@ -75,8 +118,7 @@ const timeOptions = { 0: 'All', 1: 1, 2: 5, 3: 10, 4: 60, 5: 300, 6: 600 };
 function getSelectedInterval() {
     const slider = document.getElementById('timeFilterRange');
     const value = parseInt(slider.value);
-    const seconds = timeOptions[value] || 'All';
-    return seconds;
+    return timeOptions[value] || 'All';
 }
 
 function updateChartAndTable(data1, data2, criteria) {
@@ -86,7 +128,6 @@ function updateChartAndTable(data1, data2, criteria) {
     const allBuckets1 = {}, allBuckets2 = {};
 
     criteria.forEach((criterion, idx) => {
-        // Data for test 1
         const filtered1 = data1.filter(r => r.column === criterion);
         let chartData1 = [];
         let buckets1 = {};
@@ -104,14 +145,12 @@ function updateChartAndTable(data1, data2, criteria) {
             });
             chartData1 = Object.keys(buckets1).map(bucket => {
                 const values = buckets1[bucket];
-                const avg = values.reduce((a, b) => a + b, 0) / values.length;
-                return avg;
+                return values.reduce((a, b) => a + b, 0) / values.length;
             });
             for (let i = 0; i < chartData1.length; i++) labels.add(`Interval ${i + 1}`);
             allBuckets1[criterion] = buckets1;
         }
 
-        // Data for test 2
         const filtered2 = data2.filter(r => r.column === criterion);
         let chartData2 = [];
         let buckets2 = {};
@@ -128,13 +167,11 @@ function updateChartAndTable(data1, data2, criteria) {
             });
             chartData2 = Object.keys(buckets2).map(bucket => {
                 const values = buckets2[bucket];
-                const avg = values.reduce((a, b) => a + b, 0) / values.length;
-                return avg;
+                return values.reduce((a, b) => a + b, 0) / values.length;
             });
             allBuckets2[criterion] = buckets2;
         }
 
-        // Add datasets for both tests
         datasets.push({
             label: criterion + ' (Test 1)',
             data: chartData1,
@@ -193,9 +230,9 @@ function updateTable(data1, data2, buckets1, buckets2, intervalSec, criteria) {
                 const columnCell = document.createElement('td');
                 columnCell.textContent = `${criterion} - Point ${i + 1}`;
                 const valueCell1 = document.createElement('td');
-                valueCell1.textContent = rows1[i] ? rows1[i].value : '-';
+                valueCell1.textContent = rows1[i] ? formatValue(rows1[i].value) : '-';
                 const valueCell2 = document.createElement('td');
-                valueCell2.textContent = rows2[i] ? rows2[i].value : '-';
+                valueCell2.textContent = rows2[i] ? formatValue(rows2[i].value) : '-';
                 row.appendChild(columnCell);
                 row.appendChild(valueCell1);
                 row.appendChild(valueCell2);
@@ -240,6 +277,13 @@ function convertToAppropriateType(value) {
     return value;
 }
 
+function formatValue(value) {
+    if (showNormalized && typeof value === 'number') {
+        return Number(value).toFixed(3);
+    }
+    return value;
+}
+
 function toggleView() {
     const graphSection = document.getElementById('graphSection');
     const tableSection = document.getElementById('tableSection');
@@ -255,3 +299,4 @@ function toggleView() {
         document.getElementById('toggleViewButton').textContent = 'Show Graph';
     }
 }
+

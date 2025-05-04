@@ -1,15 +1,34 @@
-let currentChart = null; // Track the existing chart globally
+let currentChart = null;
+let showNormalized = false;
+let rawData = [];
+let normalizedData = [];
+let allCriteria = [];
 
-// Define a fixed color palette
 const colorPalette = [
     'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'brown', 'pink', 'gray', 'teal'
 ];
 
 document.addEventListener('DOMContentLoaded', function () {
-    const testId = window.location.pathname.split('/').pop(); // Extract testId from URL
+    const testId = window.location.pathname.split('/').pop();
     fetchTestResult(testId);
 
     document.getElementById('toggleViewButton').addEventListener('click', toggleView);
+
+    document.getElementById('toggleNormalizationButton').addEventListener('click', function() {
+        showNormalized = !showNormalized;
+        this.innerHTML = showNormalized
+            ? '<i class="fas fa-sliders-h me-2"></i> Show Raw Values'
+            : '<i class="fas fa-sliders-h me-2"></i> Show Normalized Values';
+
+        const dropdown = document.getElementById('criteriaDropdown');
+        const selectedCriteria = Array.from(dropdown.selectedOptions).map(option => option.value);
+        const ctx = document.getElementById('resultChart').getContext('2d');
+        updateChartAndTable(
+            showNormalized ? normalizedData : rawData,
+            selectedCriteria,
+            ctx
+        );
+    });
 });
 
 const timeOptions = {
@@ -26,7 +45,6 @@ function getSelectedInterval() {
     const slider = document.getElementById('timeFilterRange');
     const value = parseInt(slider.value);
     const seconds = timeOptions[value] || 'All';
-    console.log("Chosen: " + seconds);
     return seconds;
 }
 
@@ -45,7 +63,13 @@ function fetchTestResult(testId) {
             } else {
                 document.getElementById('loadingSpinner').style.display = 'none';
                 document.getElementById('resultSection').style.display = 'block';
-                populateResultGraphAndTable(data.resultData);
+
+                // Store data for toggling
+                rawData = data.resultData;
+                allCriteria = [...new Set(rawData.map(result => result.column))];
+                normalizedData = normalizeData(rawData, allCriteria);
+
+                populateResultGraphAndTable(rawData);
 
                 document.getElementById('customerName').textContent = data.customer.name;
                 document.getElementById('customerPhone').textContent = data.customer.phoneNumber;
@@ -64,9 +88,9 @@ function fetchTestResult(testId) {
 
 function populateResultGraphAndTable(resultData) {
     const dropdown = document.getElementById('criteriaDropdown');
+    dropdown.innerHTML = '';
 
-    const uniqueCriteria = [...new Set(resultData.map(result => result.column))];
-    uniqueCriteria.forEach(criterion => {
+    allCriteria.forEach(criterion => {
         const option = document.createElement('option');
         option.value = criterion;
         option.textContent = criterion;
@@ -75,14 +99,18 @@ function populateResultGraphAndTable(resultData) {
 
     const ctx = document.getElementById('resultChart').getContext('2d');
 
-    if (uniqueCriteria.length > 0) {
+    if (allCriteria.length > 0) {
         dropdown.options[0].selected = true;
-        updateChartAndTable(resultData, [uniqueCriteria[0]], ctx);
+        updateChartAndTable(resultData, [allCriteria[0]], ctx);
     }
 
     dropdown.addEventListener('change', function () {
         const selectedCriteria = Array.from(dropdown.selectedOptions).map(option => option.value);
-        updateChartAndTable(resultData, selectedCriteria, ctx);
+        updateChartAndTable(
+            showNormalized ? normalizedData : rawData,
+            selectedCriteria,
+            ctx
+        );
     });
 
     document.getElementById('timeFilterRange').addEventListener('input', () => {
@@ -91,7 +119,11 @@ function populateResultGraphAndTable(resultData) {
         label.textContent = seconds === 'All' ? 'All' : `${seconds} seconds`;
 
         const selectedCriteria = Array.from(document.getElementById('criteriaDropdown').selectedOptions).map(opt => opt.value);
-        updateChartAndTable(resultData, selectedCriteria, ctx);
+        updateChartAndTable(
+            showNormalized ? normalizedData : rawData,
+            selectedCriteria,
+            ctx
+        );
     });
 }
 
@@ -99,7 +131,6 @@ function updateChartAndTable(data, criteria, ctx) {
     const intervalSec = getSelectedInterval();
     const labels = new Set();
     const datasets = [];
-
     const allBuckets = {};
 
     criteria.forEach((criterion, index) => {
@@ -185,7 +216,9 @@ function updateTable(allData, allBuckets, intervalSec, selectedCriteria) {
                 if (value === 'true' || value === 'false') {
                     value = value === 'true' ? 'True' : 'False';
                 }
-                valueCell.textContent = value;
+                valueCell.textContent = showNormalized && typeof value === 'number'
+                    ? Number(value).toFixed(3)
+                    : value;
                 row.appendChild(columnCell);
                 row.appendChild(valueCell);
                 tableBody.appendChild(row);
@@ -201,13 +234,31 @@ function updateTable(allData, allBuckets, intervalSec, selectedCriteria) {
                 const columnCell = document.createElement('td');
                 columnCell.textContent = `${criterion} - Interval ${parseInt(bucketIndex) + 1} (${intervalSec}s)`;
                 const valueCell = document.createElement('td');
-                valueCell.textContent = avg.toFixed(2);
+                valueCell.textContent = showNormalized
+                    ? avg.toFixed(3)
+                    : avg.toFixed(2);
                 row.appendChild(columnCell);
                 row.appendChild(valueCell);
                 tableBody.appendChild(row);
             });
         });
     }
+}
+
+function normalizeData(data, criteria) {
+    const normalized = [];
+    criteria.forEach(criterion => {
+        const values = data
+            .filter(r => r.column === criterion)
+            .map(r => parseFloat(r.value));
+        const min = Math.min(...values);
+        const max = Math.max(...values);
+        data.filter(r => r.column === criterion).forEach(r => {
+            let normValue = (parseFloat(r.value) - min) / (max - min || 1);
+            normalized.push({ ...r, value: normValue });
+        });
+    });
+    return normalized;
 }
 
 function convertToAppropriateType(value) {
