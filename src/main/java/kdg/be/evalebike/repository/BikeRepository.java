@@ -25,5 +25,9 @@ public interface BikeRepository extends JpaRepository<Bike, Integer> {
     @Query("SELECT b FROM Bike b WHERE b.customer.id = :customerId")
     List<Bike> selectByCustomerId(@Param("customerId") Integer customerId);
 
+    @Query("SELECT DISTINCT b.brand FROM Bike b")
+    List<String> findBrandByLocationId();
 
+    @Query("SELECT DISTINCT b.motorType FROM Bike b")
+    List<String> findMotorTypeByLocationId();
 }

@@ -118,7 +118,6 @@ public class CustomerController {
         List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(username);
 
         Optional<Customer> customer = customerService.getCustomerByEmail(username);
-        if(customer.isEmpty())return "customer/customer-dashboard";//pretty sure its not necessary because that customer will always exist? but ill put this check anyways
 
         List<Bike> bikes = bikeService.getBikesByCustomerId(customer.get().getId());
         Set<String> brands = bikes.stream().map(Bike::getBrand).collect(Collectors.toSet());
@@ -149,7 +148,7 @@ public class CustomerController {
                         .toList();
 
                 if (!bikes.isEmpty()) {
-                    mav.addObject("bike", getLastBike(bikes)); //continue edo
+                    mav.addObject("bike", getLastBike(bikes));
                 } else {
                     mav.addObject("bike", null);
                 }

@@ -1,6 +1,12 @@
 package kdg.be.evalebike.webapi.dto.test;
 
-import java.time.LocalDateTime;
+import kdg.be.evalebike.domain.BikeTestResult;
 
-public record TestResultDTO(String criteriaName, Double value, LocalDateTime timestamp) {}
+import java.util.Date;
+
+
+public record TestResultDTO(String timestamp, Double value) {
+}
+
+
 

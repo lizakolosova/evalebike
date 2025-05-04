@@ -1,3 +1,5 @@
+package kdg.be.evalebike.webapi.dto.bike;
+
 import jakarta.validation.constraints.*;
 
 public record BikeResponseDTO(

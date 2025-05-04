@@ -1,32 +1,20 @@
 package kdg.be.evalebike.webapi.dto.test;
 
-import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
 
-public record TestRequestDTO(
-        @NotBlank
-        String testType,
-
-        @Positive
-        double batteryCapacity,
-
-        @Positive
-        double maxSupport,
-
-        @Positive
-        double enginePowerMax,
-
-        @Positive
-        double enginePowerNominal,
-
-        @Positive
-        double engineTorque,
-
-        @Positive
-        Integer benchId,
-
-        @Positive
-        Integer bikeId
-) {}
+@Setter
+@Getter
+public class TestRequestDTO  {
+        String testType;
+        double batteryCapacity;
+        double maxSupport;
+        double enginePowerMax;
+        double enginePowerNominal;
+        double engineTorque;
+        Integer benchId;
+        Long bikeId;
+}
 
 
 

@@ -16,6 +16,7 @@ public class ActivityLog {
     private Long id;
 
     private String description;
-    private LocalDateTime timestamp;
+
+    private LocalDateTime timestamp = LocalDateTime.now();
 
 }

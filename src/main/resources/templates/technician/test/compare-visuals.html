@@ -2,47 +2,176 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Test Result Visualization</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Executions</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.3/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.2.0/dist/chartjs-adapter-luxon.min.js"></script>
+    <style>
+        .compare-card {
+            border: 1px solid #dee2e6;
+            padding: 1rem;
+            border-radius: .5rem;
+            box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+    </style>
 </head>
 <body>
-<div class="container">
-    <h2>Test Result Timeline</h2>
-    <canvas id="resultChart"></canvas>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-5">
+    <div class="text-center mb-4">
+        <h2><i class="fas fa-balance-scale me-2"></i>Compare Test Executions</h2>
+        <p class="text-muted">Side-by-side average values and result trends over time</p>
+    </div>
+
+    <div class="compare-card mb-3">
+        <div id="criteria-filters" class="mb-2">
+        </div>
+    </div>
+
+    <div class="compare-card">
+        <h5 class="text-center mb-4"><i class="fas fa-chart-line me-2"></i>Test Result Trends</h5>
+        <canvas id="comparisonChart" height="400"></canvas>
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="/technician/executions" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Executions
+        </a>
+    </div>
 </div>
 
-<script>
-    const executionId = /*[[${executionId}]]*/ 1; // pass this from Thymeleaf
+<script th:inline="javascript">
+    const firstData = [[${firstTimeSeries}]];
+    const secondData = [[${secondTimeSeries}]];
 
-    fetch(`/api/executions/${executionId}/results`)
-        .then(response => response.json())
-        .then(data => {
-            const grouped = {};
-            data.forEach(d => {
-                if (!grouped[d.criteriaName]) grouped[d.criteriaName] = [];
-                grouped[d.criteriaName].push({ x: d.timestamp, y: d.value });
-            });
+    function normalizePoints(points) {
+        if (!points.length) return [];
+        const t0 = new Date(points[0].timestamp).getTime();
+        return points
+            .map(p => ({
+                x: (new Date(p.timestamp).getTime() - t0) / 60000,
+                y: p.value
+            }))
+            .sort((a, b) => a.x - b.x);
+    }
 
-            const datasets = Object.entries(grouped).map(([name, points]) => ({
-                label: name,
-                data: points,
-                borderWidth: 2,
-                fill: false
-            }));
+    const allDatasets = [];
 
-            new Chart(document.getElementById("resultChart"), {
-                type: 'line',
-                data: {
-                    datasets: datasets
+    for (const [criterion, points] of Object.entries(firstData)) {
+        allDatasets.push({
+            label: criterion + " (Execution 1)",
+            criterion: criterion,
+            execution: 1,
+            data: normalizePoints(points),
+            borderColor: 'rgba(54, 162, 235, 1)',
+            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+            tension: 0.3,
+            pointRadius: 4,
+            yAxisID: criterion === "engineRpm" ? "y2" : "y"
+        });
+    }
+
+    for (const [criterion, points] of Object.entries(secondData)) {
+        allDatasets.push({
+            label: criterion + " (Execution 2)",
+            criterion: criterion,
+            execution: 2,
+            data: normalizePoints(points),
+            borderColor: 'rgba(255, 99, 132, 1)',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            tension: 0.3,
+            pointRadius: 4,
+            yAxisID: criterion === "engineRpm" ? "y2" : "y"
+        });
+    }
+
+    const uniqueCriteria = [...new Set(allDatasets.map(ds => ds.criterion))];
+
+    const filterDiv = document.getElementById('criteria-filters');
+    uniqueCriteria.forEach(criterion => {
+        const id = `filter-${criterion.replace(/\s+/g, '-')}`;
+        const label = document.createElement('label');
+        label.className = "me-3";
+        label.innerHTML = `<input type="checkbox" id="${id}" value="${criterion}" checked> ${criterion}`;
+        filterDiv.appendChild(label);
+    });
+
+    let filteredDatasets = [...allDatasets];
+
+    const chart = new Chart(document.getElementById('comparisonChart'), {
+        type: 'line',
+        data: {
+            datasets: filteredDatasets
+        },
+        options: {
+            responsive: true,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
                 },
-                options: {
-                    scales: {
-                        x: { type: 'time', time: { unit: 'minute' } },
-                        y: { beginAtZero: true }
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: {
+                        title: function(items) {
+                            return 'Minute ' + items[0].parsed.x.toFixed(1);
+                        }
                     }
                 }
-            });
-        });
+            },
+            scales: {
+                x: {
+                    type: 'linear',
+                    title: {
+                        display: true,
+                        text: 'Minutes since start'
+                    }
+                },
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Test Value'
+                    }
+                },
+                y2: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    grid: {
+                        drawOnChartArea: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'engineRpm'
+                    }
+                }
+            }
+        }
+    });
+
+    filterDiv.addEventListener('change', function() {
+        const checkedCriteria = Array.from(filterDiv.querySelectorAll('input[type=checkbox]:checked')).map(cb => cb.value);
+        filteredDatasets = allDatasets.filter(ds => checkedCriteria.includes(ds.criterion));
+        chart.data.datasets = filteredDatasets;
+        chart.update();
+    });
 </script>
+
 </body>
 </html>
+
+
+

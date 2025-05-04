@@ -66,6 +66,10 @@ public class CustomUserDetailsService implements UserDetailsService {
 
 
     private CustomUserDetails createUserDetails(UserAccount user, String role) {
+        if (user == null) {
+            throw new IllegalArgumentException("User cannot be null");
+        }
+
         String username;
         String password;
         Integer id;
@@ -91,15 +95,12 @@ public class CustomUserDetailsService implements UserDetailsService {
                 password = t.getPassword();
                 id = t.getId();
             }
-            case null, default -> throw new IllegalArgumentException("Unknown user type");
+            default -> throw new IllegalArgumentException("Unknown user type: " + user.getClass().getSimpleName());
         }
 
         GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
-
         return new CustomUserDetails(id, username, password, Collections.singletonList(authority), user);
     }
-
-
 }
 
 

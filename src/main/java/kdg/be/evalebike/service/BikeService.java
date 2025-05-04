@@ -11,4 +11,6 @@ public interface BikeService {
     List<Bike> getBikesFromUser(Customer customer);
     List<Bike> getAllBikes();
     List<Bike> getBikesByCustomerId(Integer customerId);
+    List<String> getBikeMotorTypes();
+    List<String> getBikeBrands();
 }

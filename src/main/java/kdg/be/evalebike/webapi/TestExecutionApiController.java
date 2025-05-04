@@ -12,21 +12,4 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/executions")
 public class TestExecutionApiController {
-
-    private final TestExecutionService executionService;
-
-    public TestExecutionApiController(TestExecutionService executionService) {
-        this.executionService = executionService;
-    }
-
-    @GetMapping("/{id}/results")
-    public List<TestResultDTO> getTestResults(@PathVariable Integer id) {
-        return executionService.getTestResultsForExecution(id).stream()
-                .map(tr -> new TestResultDTO(
-                        tr.getBikeTestCriteria().getCriteria(),
-                        Double.parseDouble(tr.getValue()),
-                        tr.getTimestamp()
-                ))
-                .toList();
-    }
 }

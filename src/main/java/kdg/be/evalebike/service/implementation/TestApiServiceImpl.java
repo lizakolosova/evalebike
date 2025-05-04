@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -52,7 +53,7 @@ public class TestApiServiceImpl implements TestApiService {
         dt.setBikeId(dto.bikeId());
         dt.setTestType(dto.testType());
 
-        Bike bike = bikeRepository.getById(dto.bikeId());
+        Bike bike = bikeRepository.findById(dto.bikeId().intValue()).orElseThrow();
         dt.setBatteryCapacity(bike.getBatteryCapacity());
         dt.setEngineTorque(bike.getEngineTorque());
         dt.setMaxSupport(bike.getMaxSupport());
@@ -65,7 +66,7 @@ public class TestApiServiceImpl implements TestApiService {
     public ResponseEntity<String> sendDoneRequest(MinimalTestRequestDTO testR) {
         TestRequestDTO testRequest = getFullDTO(testR);
         testData.set(testRequest);
-        bikeIdsave.set(testRequest.getBikeId().longValue());
+        bikeIdsave.set(testRequest.getBikeId());
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -187,12 +188,13 @@ public class TestApiServiceImpl implements TestApiService {
         for (int i = 1; i < lines.length; i++) {
             String[] values = lines[i].split(",");
 
+
             Date rowTimestamp = null;
             if (timestampIndex != -1 && timestampIndex < values.length) {
                 try {
                     rowTimestamp = Timestamp.valueOf(values[timestampIndex].replace("T", " "));
                 } catch (IllegalArgumentException e) {
-                    System.out.println("Invalid timestamp:: " + values[timestampIndex]);
+                    log.error("Invalid timestamp:: {}", values[timestampIndex]);
                 }
             }
 
@@ -218,7 +220,8 @@ public class TestApiServiceImpl implements TestApiService {
                 result.setBikeTestExecution(execution);
                 result.setBikeTestCriteria(criteria);
                 result.setValue(rawValue);
-                result.setTimestamp(rowTimestamp);
+                result.setTimestamp(
+                        rowTimestamp);
 
                 testResultRepository.save(result);
             }

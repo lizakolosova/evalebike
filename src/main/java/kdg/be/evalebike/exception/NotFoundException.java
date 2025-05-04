@@ -1,7 +1,7 @@
 package kdg.be.evalebike.exception;
 
 public class NotFoundException  extends RuntimeException{
-    private NotFoundException(final String message){
+    public NotFoundException(final String message){
         super(message);
     }
     public static NotFoundException forAdmins(final int adminId){

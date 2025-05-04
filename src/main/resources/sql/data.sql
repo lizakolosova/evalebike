@@ -83,16 +83,6 @@ INSERT INTO bikes (brand, description, motor_type, bench_id, customer_id, batter
     ('Honda', 'Cruiser Bike', 'Motorcycle', 2, 12, 4, 4, 4, 4, 4);
 
 
--- -- Insert into bikes
--- INSERT INTO bikes ( brand, description, motor_type, bench_id, customer_id) VALUES
---                                                                                ( 'Yamaha', 'Sport Bike', 'Motorcycle', 1, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17);
-
 -- Insert into test_types
 INSERT INTO test_types (test_name) VALUES
                                                      ( 'Brake Test'),
@@ -103,34 +93,19 @@ INSERT INTO test_type_benches(bench_id, test_type_id) VALUES
                                                           (2,2),
                                                           (3,1);
 
-
--- Insert into test_criterias
-INSERT INTO test_criterias ( criteria, units) VALUES
-                                                                                ( 'Brake Force',  'N'),
-                                                                                ( 'Engine Power',  'HP');
-
--- Insert into test_type_criterias
-INSERT INTO test_type_criterias (test_criteria_id, test_type_id) VALUES
-                                                                     (1, 1),
-                                                                     (2, 2);
-
 -- Insert into test_results with correct test_execution_id
 -- Insert into test_executions first to ensure ID 5 exists
 INSERT INTO test_executions (id, test_type_id) VALUES (5, 1);
 
 
 
--- Now insert into test_results with the existing test_execution_id
-INSERT INTO test_results (value, test_criteria_id, test_execution_id) VALUES
-                                                                          ('1500', 1, 5),
-                                                                          ('200', 2, 5);
+
 -- Insert into test_types (for the STRESS test type)
 INSERT INTO test_types (test_name) VALUES
     ('STRESS'),('FAST'),('EFFICIENT'),('MANUAL');
 
 -- Insert into test_criterias
 INSERT INTO test_criterias (criteria, units) VALUES
-                                                 ('timestamp', NULL),
                                                  ('batteryVoltage', 'V'),
                                                  ('batteryCurrent', 'A'),
                                                  ('batteryCapacity', 'Ah'),
@@ -151,34 +126,10 @@ INSERT INTO test_criterias (criteria, units) VALUES
                                                  ('loadPower', 'W'),
                                                  ('statusPlug', NULL);
 
--- Insert into test_type_criterias (assuming test_type_id = 1 for STRESS)
-INSERT INTO test_type_criterias (test_type_id, test_criteria_id) VALUES
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'timestamp')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'batteryVoltage')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'batteryCurrent')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'batteryCapacity')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'batteryTemperatureCelsius')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'chargeStatus')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'assistanceLevel')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'torqueCrankNm')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'bikeWheelSpeedKmh')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'cadanceRpm')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'engineRpm')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'enginePowerWatt')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'wheelPowerWatt')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'rollTorque')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'loadcellN')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'rolHz')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'horizontalInclination')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'verticalInclination')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'loadPower')),
-                                                                     (1, (SELECT id FROM test_criterias WHERE criteria = 'statusPlug'));
-
 
 
 -- Insert into test_results with random values for test_execution_id = 5
 INSERT INTO test_results (value, test_criteria_id, test_execution_id) VALUES
-                                                                          ('2023-03-31T12:34:56', (SELECT id FROM test_criterias WHERE criteria = 'timestamp'), 5),  -- Timestamp
                                                                           ('50.5', (SELECT id FROM test_criterias WHERE criteria = 'batteryVoltage'), 5),  -- batteryVoltage (V)
                                                                           ('10.3', (SELECT id FROM test_criterias WHERE criteria = 'batteryCurrent'), 5),  -- batteryCurrent (A)
                                                                           ('20.5', (SELECT id FROM test_criterias WHERE criteria = 'batteryCapacity'), 5),  -- batteryCapacity (Ah)

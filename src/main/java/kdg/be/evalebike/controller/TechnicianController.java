@@ -30,23 +30,19 @@ import java.util.Map;
 @RequestMapping("/technicians")
 public class TechnicianController {
 
-    private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final BikeService bikeService;
     private final TestExecutionService testExecutionService;
-    private final TestCriteriaService testCriteriaService;
     private final TestApiService testApiService;
 
-    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService, TestCriteriaService testCriteriaService, TestApiService testApiService) {
+    public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService, TestApiService testApiService) {
         this.customerService = customerService;
         this.bikeTestExecutionRepository = bikeTestExecutionRepository;
         this.bikeService = bikeService;
         this.testExecutionService = testExecutionService;
-        this.testCriteriaService = testCriteriaService;
-        this.testApiService=testApiService;
+        this.testApiService = testApiService;
     }
-
 
     @GetMapping("/main-page")
     public String homePage() {
@@ -138,8 +134,8 @@ public class TechnicianController {
         List<Bike> bikes = testExecutionService.getBikesFromTestExecutions(testExecutions);
         model.addAttribute("testExecutions", testExecutions);
         model.addAttribute("customers", customerMap);
-        model.addAttribute("bikes",bikes); //to be used for filtering
-        return "/technician/test-history";
+        model.addAttribute("bikes", bikes); //to be used for filtering
+        return "/technician/test/test-history";
     }
 
     @GetMapping("/completedtest/{id}")
@@ -156,19 +152,31 @@ public class TechnicianController {
     }
 
     @GetMapping("/executions")
-    public String showExecutions(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
-        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId());
+    public String listExecutions(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) String type,
+            Model model) {
+
+
+        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId(), brand, type);
+
         model.addAttribute("executions", executions);
+
+        model.addAttribute("brands", bikeService.getBikeBrands());
+        model.addAttribute("motorTypes", bikeService.getBikeMotorTypes());
+
         return "technician/test/executions";
     }
+
 
     @GetMapping("/executions/compare")
     public String compareExecutions(@RequestParam("first") int firstId,
                                     @RequestParam("second") int secondId,
                                     Model model) {
 
-        Map<String, Double> firstAverages = testExecutionService.findResultsAndCalculateAvg(firstId);
-        Map<String, Double> secondAverages = testExecutionService.findResultsAndCalculateAvg(secondId);
+        Map<String, Object> firstAverages = testExecutionService.findResultsAndCalculateAvg(firstId);
+        Map<String, Object> secondAverages = testExecutionService.findResultsAndCalculateAvg(secondId);
 
         model.addAttribute("firstAvg", firstAverages);
         model.addAttribute("secondAvg", secondAverages);
@@ -176,30 +184,15 @@ public class TechnicianController {
         return "technician/test/compare-executions";
     }
 
-//    @GetMapping("/executions/compare/visual")
-//    public String compareVisual(
-//            @RequestParam Integer first,
-//            @RequestParam Integer second,
-//            @RequestParam(required = false) String criteria,
-//            Model model) {
-//
-//        BikeTestExecution exec1 = testExecutionService.getTestResultsForExecution(first);
-//        BikeTestExecution exec2 = testExecutionService.getTestResultsForExecution(second);
-//
-//        List<String> criteriaOptions = testCriteriaService.getAll().stream().map(BikeTestCriteria::getCriteria).toList(); // e.g. ["Speed", "Power", ...]
-//
-//        if (criteria == null && !criteriaOptions.isEmpty()) {
-//            criteria = criteriaOptions.getFirst(); // default
-//        }
-//
-//        List<TestResultDTO> results1 = resultService.getResultsOverTime(exec1, criteria);
-//        List<TestResultDTO> results2 = resultService.getResultsOverTime(exec2, criteria);
-//
-//        model.addAttribute("criteriaOptions", criteriaOptions);
-//        model.addAttribute("selectedCriteria", criteria);
-//        model.addAttribute("results1", results1);
-//        model.addAttribute("results2", results2);
-//
-//        return "technician/test/compare-visuals";
-//    }
+    @GetMapping("/executions/visuals/compare")
+    public String compareExecutions(@RequestParam("first") Integer firstId,
+                                    @RequestParam("second") Integer secondId,
+                                    Model model) {
+        BikeTestExecution first = testExecutionService.getExecutionWithResults(firstId);
+        BikeTestExecution second = testExecutionService.getExecutionWithResults(secondId);
+
+        model.addAttribute("firstTimeSeries", testExecutionService.getTimeSeriesPoints(first));
+        model.addAttribute("secondTimeSeries", testExecutionService.getTimeSeriesPoints(second));
+        return "technician/test/compare-visuals";
+    }
 }

@@ -1,50 +1,50 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
+import kdg.be.evalebike.webapi.dto.test.TestResultDTO;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
+import java.awt.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional
 public class TestExecutionServiceImpl implements TestExecutionService {
 
-    private final TechnicianRepository technicianRepository;
     private final BikeTestExecutionRepository testExecutionRepository;
-    private final TestResultRepository testResultRepository;
-    private final TestCriteriaRepository testCriteriaRepository;
     private final BikeTestTypeRepository testTypeRepository;
     private final BikeRepository bikeRepository;
-    private final LocationRepository locationRepository;
     private final CustomerRepository customerRepository;
+    private final TechnicianRepository technicianRepository;
+    private final LocationRepository locationRepository;
 
-    public TestExecutionServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository, LocationRepository locationRepository, CustomerRepository customerRepository) {
-        this.technicianRepository = technicianRepository;
+    public TestExecutionServiceImpl(BikeTestExecutionRepository testExecutionRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository, CustomerRepository customerRepository, TechnicianRepository technicianRepository, LocationRepository locationRepository) {
         this.testExecutionRepository = testExecutionRepository;
-        this.testResultRepository = testResultRepository;
-        this.testCriteriaRepository = testCriteriaRepository;
         this.testTypeRepository = testTypeRepository;
         this.bikeRepository = bikeRepository;
-        this.locationRepository = locationRepository;
         this.customerRepository = customerRepository;
+        this.technicianRepository = technicianRepository;
+        this.locationRepository = locationRepository;
     }
 
     @Override
     public BikeTestExecution saveTestExecution(TestRequestDTO testRequest) {
-        BikeTestType testType = testTypeRepository.findByTestName(testRequest.testType().toUpperCase())
+        BikeTestType testType = testTypeRepository.findByTestName(testRequest.getTestType().toUpperCase())
                 .orElseThrow(() -> new RuntimeException("Test type not found"));
 
-        Bike bike = bikeRepository.findById(testRequest.bikeId())
-                .orElseThrow(() -> new RuntimeException("Bike not found, ID: " + testRequest.bikeId()));
+        Bike bike = bikeRepository.findById(testRequest.getBikeId().intValue())
+                .orElseThrow(() -> new RuntimeException("Bike not found, ID: " + testRequest.getBikeId()));
 
         BikeTestExecution execution = new BikeTestExecution();
         execution.setTestType(testType);
@@ -53,24 +53,6 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         //using the expected values from testrequestdto(torque etc etc) to determine pass/fail?
 
         return testExecutionRepository.save(execution);
-    }
-
-    @Override
-    public BikeTestResult saveTestResults(BikeTestExecution execution, Map<String, Double> resultValues) {
-        BikeTestResult result = new BikeTestResult();
-        for (Map.Entry<String, Double> entry : resultValues.entrySet()) {
-            String criteriaName = entry.getKey();
-            Double value = entry.getValue();
-
-            BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName)
-                    .orElseThrow(() -> new RuntimeException("Criteria not found: " + criteriaName));
-
-            result.setBikeTestExecution(execution);
-            result.setBikeTestCriteria(criteria);
-            result.setValue(String.valueOf(value));
-            testResultRepository.save(result);
-        }
-        return result;
     }
 
     @Override
@@ -98,35 +80,74 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return latest;
     }
 
-    public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId) {
-        Technician technician = technicianRepository.findById(technicianId).orElseThrow(() -> new RuntimeException("Technician not found"));
-        Integer locationId = technician.getLocation().getId();
-        Location location = locationRepository.findByIdWithTechnicians(locationId);
-        List<Customer> customers = customerRepository.findByTechnicianIdWithBikes(technicianId);
+    @Override
+    public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type) {
+        if (brand != null && brand.isBlank()) brand = null;
+        if (type != null && type.isBlank()) type = null;
 
-        List<Integer> bikeIds = customers.stream()
+        String finalBrand = (brand != null) ? brand.trim() : null;
+        String finalType = (type != null) ? type.trim() : null;
+
+        int locationId = technicianRepository.findById(technicianId)
+                .orElseThrow(() -> new EntityNotFoundException("Technician not found"))
+                .getLocation()
+                .getId();
+
+        List<Customer> customers = customerRepository.findByLocationIdWithBikes(locationId);
+
+        List<Integer> filteredBikeIds = customers.stream()
                 .flatMap(c -> c.getBikes().stream())
+                .filter(bike ->
+                        (finalBrand == null || (bike.getBrand() != null && bike.getBrand().trim().equalsIgnoreCase(finalBrand))) &&
+                                (finalType == null || (bike.getMotorType() != null && bike.getMotorType().trim().equalsIgnoreCase(finalType)))
+                )
                 .map(Bike::getId)
                 .toList();
 
-        return bikeIds.stream()
+        return filteredBikeIds.stream()
                 .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
                 .toList();
     }
 
     @Override
-    public Map<String, Double> findResultsAndCalculateAvg(Integer id) {
+    public Map<String, Object> findResultsAndCalculateAvg(Integer id) {
         return testExecutionRepository.findByIdWithTestResults(id).getTestResults().stream()
                 .collect(Collectors.groupingBy(
                         tr -> tr.getBikeTestCriteria().getCriteria(),
-                        Collectors.averagingDouble(tr -> Double.parseDouble(tr.getValue()))
-
+                        Collectors.collectingAndThen(Collectors.toList(), list -> {
+                            try {
+                                list.forEach(result -> Double.parseDouble(result.getValue()));
+                                return list.stream()
+                                        .map(result -> Double.parseDouble(result.getValue()))
+                                        .collect(Collectors.averagingDouble(Double::doubleValue));
+                            } catch (NumberFormatException e) {
+                                return list.get(list.size() - 1).getValue();
+                            }
+                        })
                 ));
     }
 
-    public List<BikeTestResult> getTestResultsForExecution(Integer executionId) {
-        BikeTestExecution execution = testExecutionRepository.findByIdWithTestResults(executionId);
-        return execution.getTestResults();
+
+    @Override
+    public Map<String, List<TestResultDTO>> getTimeSeriesPoints(BikeTestExecution execution) {
+        return execution.getTestResults().stream()
+                .filter(result -> isNumeric(result.getValue()))
+                .collect(Collectors.groupingBy(
+                        result -> result.getBikeTestCriteria().getCriteria(),
+                        Collectors.mapping(
+                                result -> new TestResultDTO(result.getTimestamp().toString(), Double.parseDouble(result.getValue())),
+                                Collectors.toList()
+                        )
+                ));
+    }
+
+    private boolean isNumeric(String value) {
+        try {
+            Double.parseDouble(value);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     @Override
@@ -182,5 +203,9 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return bikes;
     }
 
+    @Override
+    public BikeTestExecution getExecutionWithResults(int id) {
+        return testExecutionRepository.findByIdWithTestResults(id);
+    }
 
 }
