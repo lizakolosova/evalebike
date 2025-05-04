@@ -1,11 +1,14 @@
 stages:
-  - deploy  
-  
+  - test
+  - build
+  - deploy
+  - destroy
 
 image: docker:latest
+
 services:
   - name: docker:dind
-    command: ["--mtu=1450"] # Recommended for Docker-in-Docker
+    command: ["--mtu=1450"]
 
 variables:
   DOCKER_DRIVER: overlay2
@@ -16,6 +19,27 @@ cache:
     - .gradle/caches
     - .gradle/wrapper
 
+test:
+  stage: test
+  script:
+    - echo "Running tests..."
+    - ./gradlew test --info
+  only:
+    - main
+
+build:
+  stage: build
+  script:
+    - echo "Building application..."
+    - ./gradlew build --info
+    - docker build -t "$CI_REGISTRY_IMAGE/app:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/app:latest"
+  only:
+    - main
+  before_script:
+    - echo "Logging into Docker Registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+
 deploy:
   stage: deploy
   image: docker:latest
@@ -23,23 +47,40 @@ deploy:
     - name: docker:dind
       command: ["--mtu=1450"]
   environment:
-    name: production # Hoặc tên môi trường bạn muốn deploy
-    url: $DEPLOY_URL # Biến môi trường cho URL ứng dụng (nếu có)
+    name: production
+    url: $DEPLOY_URL
   before_script:
-
     - echo "Logging into Docker Registry..."
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
     - echo "$SSH_PRIVATE_KEY" > id_ed25519
     - chmod 600 id_ed25519
+    - mkdir -p ~/.ssh
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+    - echo "Deploying application using docker-compose..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && sudo docker compose pull && sudo docker compose up -d --force-recreate app"
+  only:
+    - main
 
-      # Thêm server vào known_hosts
+destroy:
+  stage: destroy
+  script:
+    - echo "$SSH_PRIVATE_KEY" > id_ed25519
+    - chmod 600 id_ed25519
     - mkdir -p ~/.ssh
     - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-    - echo "Deploying application using docker-compose..."
+    - echo "Removing unused Docker images (not running)..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "sudo docker image prune -af"
 
-    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && sudo docker compose pull && sudo docker compose up -d --force-recreate app"
+    - echo "Removing unused Docker volumes..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "sudo docker volume prune -f"
 
+    - echo "Removing unused Docker networks..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "sudo docker network prune -f"
+
+    - echo "Clean complete — application remains running and accessible."
+  when: manual
   only:
-    - main # Hoặc nhánh bạn muốn deploy từ đó
+    - main
+
