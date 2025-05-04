@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+    <script th:src="@{/js/select-test-execution.js}"></script>
 
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
@@ -28,12 +29,16 @@
                     <p>Below is the list of executed tests:</p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
-                        <i class="fas fa-filter me-2"></i> Filter
-                    </button>
+                    <div class="search-container me-2">
+                        <input type="text" class="form-control search-input" id="testSearch" placeholder="Search">
+                    </div>
                     <a class="btn btn-primary btn-lg" th:href="@{/technicians/customer}" style="margin-left: 20px;">
                         <i class="fas fa-flask"></i> New Test
                     </a>
+                    <button id="compareButton" class="btn btn-primary btn-lg" disabled onclick="compareExecutions()">
+                        <i class="fas fa-balance-scale"></i>Compare Selected Tests
+                    </button>
+
                 </div>
             </div>
         </div>
@@ -53,15 +58,14 @@
                     </div>
 
                     <!-- Table Rows -->
-                    <div th:each="testExecution : ${testExecutions}"
-                         class="d-flex border-bottom py-3 align-items-center fs-5 test-card"
-                         th:attr="data-bike-id=${testExecution.bike?.id}, data-bike-brand=${testExecution.bike?.brand}">
-
+                    <div th:each="testExecution : ${testExecutions}" class="d-flex border-bottom py-3 align-items-center fs-5 test-row"
+                         th:attr="data-id=${testExecution.id}"
+                         onclick="toggleSelection(this)">
 
                         <div class="col-4 text-muted" th:text="${testExecution.id}"></div>
                         <div class="col-4 text-muted" th:text="${testExecution.testType.testName}"></div>
                         <div class="col-4 text-muted" th:text="${testExecution.getExecutedAt() != null ? #temporals.format(testExecution.getExecutedAt(), 'dd/MM/yyyy') : '?'}"></div>
-                        <div class="col-3 text-muted" th:text="${testExecution.getBike() != null && testExecution.bike.customer != null  ? testExecution.bike.customer.name + ' ' + testExecution.bike.customer.surname : '?'}"></div>
+                        <div class="col-3 text-muted" th:text="${testExecution.getBike() != null && customers[testExecution.getBike().id] != null  ? customers[testExecution.getBike().id].name + ' ' + customers[testExecution.getBike().id].surname : '?'}"></div>
                         <a th:href="@{'/technicians/completedtest/' + ${testExecution.id}}" class="btn btn-outline-primary">
                             Show
                         </a>

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -29,6 +30,7 @@ import java.util.Map;
 @RequestMapping("/technicians")
 public class TechnicianController {
 
+    private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final TestExecutionService testExecutionService;
@@ -68,13 +70,13 @@ public class TechnicianController {
 
     @GetMapping("/add-user")
     public String addUserPage() {
-        return "technician/add-user-detailsX";
+        return "add-user-detailsX";
     }
 
 
     @GetMapping("/customers/{customerId}/add-bike")
     public ModelAndView addBikePage(@PathVariable Integer customerId) {
-        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-detailsX");
+        final ModelAndView modelAndView = new ModelAndView("add-bike-detailsX");
         modelAndView.addObject("customerId", customerId);
         return modelAndView;
     }
@@ -143,6 +145,7 @@ public class TechnicianController {
     }
 
 
+
     @GetMapping("/completedtest/{id}")
     public String showCompletedTest(@PathVariable Integer id, Model model) {
         model.addAttribute("testId", id);
@@ -154,5 +157,28 @@ public class TechnicianController {
         ModelAndView modelAndView = new ModelAndView("technician/update-technician");
         modelAndView.addObject("technicianId", userDetails.getId());
         return modelAndView;
+    }
+
+    @GetMapping("/executions/compare")
+    public String compareExecutions(@RequestParam("first") int firstId,
+                                    @RequestParam("second") int secondId,
+                                    Model model) {
+
+        Map<String, Object> firstAverages = testExecutionService.findResultsAndCalculateAvg(firstId);
+        Map<String, Object> secondAverages = testExecutionService.findResultsAndCalculateAvg(secondId);
+
+        model.addAttribute("firstAvg", firstAverages);
+        model.addAttribute("secondAvg", secondAverages);
+
+        return "technician/compare-tests";
+    }
+
+    @GetMapping("/executions/compare/visual")
+    public String compareExecutionVisuals(@RequestParam("first") int firstId,
+                                          @RequestParam("second") int secondId,
+                                          Model model) {
+        model.addAttribute("FirstTestId", firstId);
+        model.addAttribute("SecondTestId", secondId);
+        return "technician/compare-tests-visual";
     }
 }

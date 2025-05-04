@@ -1,4 +1,3 @@
-
 package kdg.be.evalebike.service.implementation;
 
 import jakarta.persistence.EntityNotFoundException;
@@ -14,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -52,24 +52,6 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         //using the expected values from testrequestdto(torque etc etc) to determine pass/fail?
 
         return testExecutionRepository.save(execution);
-    }
-
-    @Override
-    public BikeTestResult saveTestResults(BikeTestExecution execution, Map<String, Double> resultValues) {
-        BikeTestResult result = new BikeTestResult();
-        for (Map.Entry<String, Double> entry : resultValues.entrySet()) {
-            String criteriaName = entry.getKey();
-            Double value = entry.getValue();
-
-            BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName)
-                    .orElseThrow(() -> new RuntimeException("Criteria not found: " + criteriaName));
-
-            result.setBikeTestExecution(execution);
-            result.setBikeTestCriteria(criteria);
-            result.setValue(String.valueOf(value));
-            testResultRepository.save(result);
-        }
-        return result;
     }
 
     @Override
@@ -148,6 +130,24 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         }
 
         return bikes;
+    }
+
+    @Override
+    public Map<String, Object> findResultsAndCalculateAvg(Integer id) {
+        return testExecutionRepository.findByIdWithTestResults(id).getTestResults().stream()
+                .collect(Collectors.groupingBy(
+                        tr -> tr.getBikeTestCriteria().getCriteria(),
+                        Collectors.collectingAndThen(Collectors.toList(), list -> {
+                            try {
+                                list.forEach(result -> Double.parseDouble(result.getValue()));
+                                return list.stream()
+                                        .map(result -> Double.parseDouble(result.getValue()))
+                                        .collect(Collectors.averagingDouble(Double::doubleValue));
+                            } catch (NumberFormatException e) {
+                                return list.get(list.size() - 1).getValue();
+                            }
+                        })
+                ));
     }
     @Override
     public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type) {
