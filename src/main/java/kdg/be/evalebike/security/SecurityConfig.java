@@ -46,7 +46,7 @@ public class SecurityConfig {
                                     String redirectUrl = "/";
 
                                     if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"))) {
-                                        redirectUrl = "/admins";
+                                        redirectUrl = "/admins/user-list";
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
                                         redirectUrl = "/admins/dashboard";
                                     } else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_TECHNICIAN"))) {
