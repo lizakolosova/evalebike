@@ -1,4 +1,26 @@
 document.addEventListener('DOMContentLoaded', () => {
+
+    // Toggle details section
+    const toggleBtn = document.getElementById('toggle-details-btn');
+    const detailsSection = document.getElementById('rating-details');
+
+    toggleBtn.addEventListener('click', () => {
+        detailsSection.classList.toggle('expanded');
+
+        const isExpanded = detailsSection.classList.contains('expanded');
+        toggleBtn.setAttribute('title', isExpanded ? 'Hide Info' : 'More Info');
+    });
+
+
+    // Get rating text element (must come before using it!)
+    const ratingTextEl = document.getElementById('rating-text');
+    const batteryScore = ratingTextEl.dataset.batteryScore;
+    const deviationScore = ratingTextEl.dataset.deviationScore;
+
+    // Inject actual scores into details section
+    document.getElementById('battery-score').textContent = batteryScore ?? '--';
+    document.getElementById('deviation-score').textContent = deviationScore ?? '--';
+
     // QR Code generation
     const qrImage = document.getElementById('qrCodeImage');
     const currentURL = window.location.href;
@@ -6,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
     qrImage.src = qrAPI;
 
     // Rating animation
-    const ratingTextEl = document.getElementById('rating-text');
     const rating = ratingTextEl.dataset.rating;
     const ratingDescEl = document.getElementById('rating-description');
     const arrow = document.getElementById('rating-arrow');

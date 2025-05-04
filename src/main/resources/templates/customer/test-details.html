@@ -72,9 +72,43 @@
                     <!-- Rating Text -->
                     <div class="rating-text text-center fw-bold"
                          id="rating-text"
-                         th:attr="data-rating=${rating}"
+                         th:attr="data-rating=${rating}, data-battery-score=${batteryScore}, data-deviation-score=${deviationScore}"
                          th:text="${rating}">A</div>
                     <div class="rating-description text-center text-muted" id="rating-description"></div>
+
+                    <!-- More Info Button -->
+                    <div class="text-center mt-3">
+                        <button class="info-toggle-btn" id="toggle-details-btn" title="More Info">
+                            <i class="fas fa-info"></i>
+                        </button>
+                    </div>
+
+
+                    <!-- Slide-Down Section -->
+                    <div id="rating-details" class="rating-details-collapsible">
+                        <div class="p-3 border rounded bg-light shadow-sm d-flex flex-column gap-3">
+
+                            <!-- Battery Health -->
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fas fa-battery-half fa-2x text-success" id="battery-icon"></i>
+                                <div>
+                                    <div class="fw-semibold">Battery Health Score</div>
+                                    <div id="battery-score" th:text="${batteryScore}">--</div>
+                                </div>
+                            </div>
+
+                            <!-- Performance Deviation -->
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fas fa-tachometer-alt fa-2x text-warning"></i>
+                                <div>
+                                    <div class="fw-semibold">Performance Deviation Score</div>
+                                    <div id="deviation-score" th:text="${deviationScore}">--</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>

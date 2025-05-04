@@ -146,13 +146,6 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         double supportDeviation = expectedSupport > 0 ? Math.abs((maxWheelPower - expectedSupport) / expectedSupport) * 100 : 100;
         double avgDeviation = (enginePowerDeviation + torqueDeviation + supportDeviation) / 3;
 
-        Map<String, Boolean> testResults = new LinkedHashMap<>();
-        testResults.put("Battery Capacity Test", false);
-        testResults.put("Brake Test", false);
-        testResults.put("Lighting Test", false);
-        testResults.put("Tire Quality Test", false);
-        testResults.put("Full Power Test", false);
-        data.put("testResults", testResults);
 
 
 
@@ -199,9 +192,16 @@ public class TestExecutionServiceImpl implements TestExecutionService {
             double finalS = (batteryHealthScore * 0.5) + ((100 - avgDeviation) * 0.5);//50%-50%
             String rating = calculateRatingFromCombinedScore(finalS);
             data.put("rating", rating);
-
-            System.out.println("GMODMOOOO: " + rating + " / " + batteryHealthScore + " = " + batteryHealthScore + " // " + enginePowerDeviation + " / " + torqueDeviation + " /"+supportDeviation + "/ " + avgDeviation);
-
+            data.put("batteryScore", batteryHealthScore);
+            data.put("deviationScore", (int) Math.round(100 - avgDeviation));
+            Map<String, Boolean> testResults = new LinkedHashMap<>();
+            testResults.put("Battery Capacity Test", batteryHealthScore>80);
+            testResults.put("Brake Test", false);
+            testResults.put("Lighting Test", false);
+            testResults.put("Tire Quality Test", false);
+            testResults.put("Power Test", avgDeviation<=10);
+            data.put("testResults", testResults);
+            //i know, this logic should be in a different class(testresultservice), but for now ill keep here becaus i want tomaintainmy sanit y
         }
 
         return data;
