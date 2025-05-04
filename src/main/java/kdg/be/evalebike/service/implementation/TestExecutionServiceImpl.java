@@ -1,5 +1,7 @@
+
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.repository.*;
@@ -22,14 +24,17 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     private final TestCriteriaRepository testCriteriaRepository;
     private final BikeTestTypeRepository testTypeRepository;
     private final BikeRepository bikeRepository;
+    private final TechnicianRepository technicianRepository;
+    private final  CustomerRepository customerRepository;
 
-    public TestExecutionServiceImpl(BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, BikeTestTypeRepository testTypeRepository
-            , BikeRepository bikeRepository) {
+    public TestExecutionServiceImpl(BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository, TechnicianRepository technicianRepository, CustomerRepository customerRepository) {
         this.testExecutionRepository = testExecutionRepository;
         this.testResultRepository = testResultRepository;
         this.testCriteriaRepository = testCriteriaRepository;
         this.testTypeRepository = testTypeRepository;
-        this.bikeRepository=bikeRepository;
+        this.bikeRepository = bikeRepository;
+        this.technicianRepository = technicianRepository;
+        this.customerRepository = customerRepository;
     }
 
     @Override
@@ -144,6 +149,32 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
         return bikes;
     }
+    @Override
+    public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type) {
+        if (brand != null && brand.isBlank()) brand = null;
+        if (type != null && type.isBlank()) type = null;
 
+        String finalBrand = (brand != null) ? brand.trim() : null;
+        String finalType = (type != null) ? type.trim() : null;
 
+        int locationId = technicianRepository.findById(technicianId)
+                .orElseThrow(() -> new EntityNotFoundException("Technician not found"))
+                .getLocation()
+                .getId();
+
+        List<Customer> customers = customerRepository.findByLocationIdWithBikes(locationId);
+
+        List<Integer> filteredBikeIds = customers.stream()
+                .flatMap(c -> c.getBikes().stream())
+                .filter(bike ->
+                        (finalBrand == null || (bike.getBrand() != null && bike.getBrand().trim().equalsIgnoreCase(finalBrand))) &&
+                                (finalType == null || (bike.getMotorType() != null && bike.getMotorType().trim().equalsIgnoreCase(finalType)))
+                )
+                .map(Bike::getId)
+                .toList();
+
+        return filteredBikeIds.stream()
+                .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
+                .toList();
+    }
 }

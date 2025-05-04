@@ -25,33 +25,35 @@ INSERT INTO super_admins (id) VALUES
 
 -- Insert into admins
 INSERT INTO admins (id, name, phone_number, created_date, surname) VALUES
-                                                                            (2, 'Admin One', '1234567890', '2025-03-10', 'Surname1'),
-                                                                            (3, 'Admin Two', '0987654321', '2025-03-10', 'Surname2');
+                                                                       (2, 'Anna', '1234567890', '2025-03-10', 'Miller'),
+                                                                       (3, 'James', '0987654321', '2025-03-10', 'Thompson');
+
 -- Insert into locations
 INSERT INTO locations (address, city, shop_name, zipcode) VALUES
-                                                              ( '123 Main St', 'Cityville', 'Shop A', '12345'),
-                                                              ( '456 Market St', 'Townsville', 'Shop B', '54321'),
-                                                              ('789 Elm St', 'Villagetown', 'Shop C', '67890'),
-                                                              ('321 Oak St', 'Hamletsville', 'Shop D', '09876');
+                                                              ('123 Main St', 'Cityville', 'Urban Bikes', '12345'),
+                                                              ('456 Market St', 'Townsville', 'Cycle World', '54321'),
+                                                              ('789 Elm St', 'Villagetown', 'Pedal Point', '67890'),
+                                                              ('321 Oak St', 'Hamletsville', 'Bike Garage', '09876');
 
 -- Insert into technicians
 INSERT INTO technicians (id, name, phone_number, admin_id, created_date, surname, location_id) VALUES
-                                                                                           (4, 'Tech One', '9876543210', 3, '2025-03-10', 'TechnicianSurname', 1),
-                                                                                           (5, 'Tech Two', '8765432109', 2, '2025-03-10', 'TechnicianSurname2', 2);
+                                                                                                   (4, 'Lucas', '9876543210', 3, '2025-03-10', 'Foster', 1),
+                                                                                                   (5, 'Emily', '8765432109', 2, '2025-03-10', 'Reed', 2);
 
 -- Insert into customers
 INSERT INTO customers (id, name, phone_number, technician_id, created_date, surname) VALUES
-                                                                                              (6, 'Customer1', '5551234567', 4, '2025-03-10', 'Cust'),
-                                                                                              (7, 'Customer2', '4449876543', 5, '2025-03-10', 'Cust2'),
-                                                                                              (8, 'Customer3', '4449876543', 5, '2025-03-10', 'Cust2'),
-                                                                                              (9, 'Customer4', '4449876543', 5, '2025-03-10', 'Cust4'),
-                                                                                              (10, 'Customer5', '4449876543', 4, '2025-03-10', 'Cust2'),
-                                                                                              (11, 'Customer6', '4449876543', 4, '2025-03-10', 'Cust2'),
-                                                                                              (12, 'Customer7', '4449876543', 5, '2025-03-10', 'Cust7'),
-                                                                                              (13, 'Customer8', '4449876543', 4, '2025-03-10', 'Cust2'),
-                                                                                              (14, 'Customer9', '4449876543', 5, '2025-03-10', 'Cust2'),
-                                                                                              (15, 'Customer10', '4449876543', 5, '2025-03-10', 'Cust2'),
-                                                                                              (16, 'Customer11', '4449876543', 5, '2025-03-10', 'Cust2');
+                                                                                         (6, 'Oliver', '5551234567', 4, '2025-03-10', 'Smith'),
+                                                                                         (7, 'Sophia', '4449876543', 5, '2025-03-10', 'Johnson'),
+                                                                                         (8, 'Ethan', '4449876543', 5, '2025-03-10', 'White'),
+                                                                                         (9, 'Isabella', '4449876543', 5, '2025-03-10', 'Davis'),
+                                                                                         (10, 'Liam', '4449876543', 4, '2025-03-10', 'Moore'),
+                                                                                         (11, 'Chloe', '4449876543', 4, '2025-03-10', 'Taylor'),
+                                                                                         (12, 'Noah', '4449876543', 5, '2025-03-10', 'Anderson'),
+                                                                                         (13, 'Ava', '4449876543', 4, '2025-03-10', 'Thomas'),
+                                                                                         (14, 'William', '4449876543', 5, '2025-03-10', 'Jackson'),
+                                                                                         (15, 'Mia', '4449876543', 5, '2025-03-10', 'Martin'),
+                                                                                         (16, 'Benjamin', '4449876543', 5, '2025-03-10', 'Lee');
+
 
 -- Insert into admin_locations
 INSERT INTO admin_locations ( admin_id, location_id) VALUES
@@ -81,17 +83,6 @@ INSERT INTO bikes (brand, description, motor_type, bench_id, customer_id, batter
     ('Honda', 'Cruiser Bike', 'Motorcycle', 2, 10, 4, 4, 4, 4, 4),
     ('Honda', 'Cruiser Bike', 'Motorcycle', 2, 11, 4, 4, 4, 4, 4),
     ('Honda', 'Cruiser Bike', 'Motorcycle', 2, 12, 4, 4, 4, 4, 4);
-
-
--- -- Insert into bikes
--- INSERT INTO bikes ( brand, description, motor_type, bench_id, customer_id) VALUES
---                                                                                ( 'Yamaha', 'Sport Bike', 'Motorcycle', 1, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17),
---                                                                                ( 'Honda', 'Cruiser Bike', 'Motorcycle', 2, 17);
 
 -- Insert into test_types
 INSERT INTO test_types (test_name) VALUES
