@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -29,6 +30,7 @@ import java.util.Map;
 @RequestMapping("/technicians")
 public class TechnicianController {
 
+    private final RestTemplate restTemplate = new RestTemplate();
     private final CustomerService customerService;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final TestExecutionService testExecutionService;
@@ -68,13 +70,13 @@ public class TechnicianController {
 
     @GetMapping("/add-user")
     public String addUserPage() {
-        return "technician/add-user-detailsX";
+        return "add-user-detailsX";
     }
 
 
     @GetMapping("/customers/{customerId}/add-bike")
     public ModelAndView addBikePage(@PathVariable Integer customerId) {
-        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-detailsX");
+        final ModelAndView modelAndView = new ModelAndView("add-bike-detailsX");
         modelAndView.addObject("customerId", customerId);
         return modelAndView;
     }
@@ -129,16 +131,14 @@ public class TechnicianController {
     }
 
     @GetMapping("/history")
-    public String getTestHistoryPage(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                     @RequestParam(required = false) String brand,
-                                     @RequestParam(required = false) String type,
-                                     Model model) {
-        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId(), brand, type);
+    public String getTestHistoryPage(Model model) {
+        List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
 
-        model.addAttribute("testExecutions", executions);
-
-        model.addAttribute("brandOptions", bikeService.getBrandsForTechnician(userDetails.getId()));
-        model.addAttribute("bikeOptions", bikeService.getMotorTypesByTechnicianId(userDetails.getId()));
+        Map<Integer, Customer> customerMap = testExecutionService.getCustomerMapForTestExecutions(testExecutions);
+        List<Bike> bikes = testExecutionService.getBikesFromTestExecutions(testExecutions);
+        model.addAttribute("testExecutions", testExecutions);
+        model.addAttribute("customers", customerMap);
+        model.addAttribute("bikes",bikes); //to be used for filtering
         return "/technician/test-history";
     }
 
