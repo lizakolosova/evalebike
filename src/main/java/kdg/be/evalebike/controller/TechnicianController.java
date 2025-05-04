@@ -38,7 +38,7 @@ public class TechnicianController {
     private final TestApiService testApiService;
 
     public TechnicianController(CustomerService customerService, BikeTestExecutionRepository bikeTestExecutionRepository, BikeService bikeService, TestExecutionService testExecutionService
-                                , TestApiService testApiService) {
+            , TestApiService testApiService) {
         this.customerService = customerService;
         this.bikeTestExecutionRepository=bikeTestExecutionRepository;
         this.bikeService=bikeService;
@@ -131,16 +131,19 @@ public class TechnicianController {
     }
 
     @GetMapping("/history")
-    public String getTestHistoryPage(Model model) {
-        List<BikeTestExecution> testExecutions = bikeTestExecutionRepository.findExecutions();
+    public String getTestHistoryPage(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                     @RequestParam(required = false) String brand,
+                                     @RequestParam(required = false) String type,
+                                     Model model) {
+        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId(), brand, type);
 
-        Map<Integer, Customer> customerMap = testExecutionService.getCustomerMapForTestExecutions(testExecutions);
-        List<Bike> bikes = testExecutionService.getBikesFromTestExecutions(testExecutions);
-        model.addAttribute("testExecutions", testExecutions);
-        model.addAttribute("customers", customerMap);
-        model.addAttribute("bikes", bikes); //to be used for filtering
+        model.addAttribute("testExecutions", executions);
+
+        model.addAttribute("brandOptions", bikeService.getBrandsForTechnician(userDetails.getId()));
+        model.addAttribute("bikeOptions", bikeService.getMotorTypesByTechnicianId(userDetails.getId()));
         return "/technician/test-history";
     }
+
 
 
     @GetMapping("/completedtest/{id}")
@@ -172,8 +175,8 @@ public class TechnicianController {
 
     @GetMapping("/executions/compare/visual")
     public String compareExecutionVisuals(@RequestParam("first") int firstId,
-                                    @RequestParam("second") int secondId,
-                                    Model model) {
+                                          @RequestParam("second") int secondId,
+                                          Model model) {
         model.addAttribute("FirstTestId", firstId);
         model.addAttribute("SecondTestId", secondId);
         return "technician/compare-tests-visual";
