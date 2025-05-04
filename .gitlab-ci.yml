@@ -21,6 +21,8 @@ cache:
 
 test:
   stage: test
+  before_script:
+    - chmod +x gradlew
   script:
     - echo "Running tests..."
     - ./gradlew test --info
@@ -29,6 +31,10 @@ test:
 
 build:
   stage: build
+  before_script:
+    - chmod +x gradlew
+    - echo "Logging into Docker Registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
     - echo "Building application..."
     - ./gradlew build --info
@@ -36,9 +42,6 @@ build:
     - docker push "$CI_REGISTRY_IMAGE/app:latest"
   only:
     - main
-  before_script:
-    - echo "Logging into Docker Registry..."
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
 
 deploy:
   stage: deploy
@@ -83,4 +86,3 @@ destroy:
   when: manual
   only:
     - main
-
