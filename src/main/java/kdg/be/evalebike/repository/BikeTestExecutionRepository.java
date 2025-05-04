@@ -48,4 +48,7 @@ public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecu
            ORDER BY tr.timestamp
            """)
     BikeTestExecution findByIdWithTestResults(@Param("id") Integer id);
+
+    BikeTestExecution findFirstByBike_Customer_Technician_IdOrderByExecutedAtDesc(int technicianId);
+
 }
