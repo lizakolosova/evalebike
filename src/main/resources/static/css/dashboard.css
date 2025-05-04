@@ -9,7 +9,8 @@
     --text-four: #1e293b;
     --text-five: #004080;
     --card-header-color: #6CA4D4;
-    --card-color: #ECECEC
+    --card-color: #ECECEC;
+    --compare-color: #f8f9fa;
 }
 
 /* Dark Colors */
@@ -21,7 +22,8 @@ body.dark-mode {
     --text-four: #d3d3d3;
     --text-five: #d3d3d3;
     --card-header-color: #1e1e1e;
-    --card-color: #1e1e1e
+    --card-color: #1e1e1e;
+    --compare-color: #383838;
 }
 
 /* Body and the main look of the pahge */
@@ -317,6 +319,27 @@ main {
     color: var(--text-four);
     padding: 15px;
     border-radius: 8px;
+}
+
+
+/* Compare Tests */
+.compare-card {
+    border: 1px solid #dee2e6;
+    background-color: var(--card-color);
+    color: var(--text-four);
+    padding: 1rem;
+    border-radius: .5rem;
+    box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.05);
+}
+.compare-title {
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+.criterion {
+    background-color: var(--compare-color);
+    padding: 0.5rem;
+    border-radius: 0.3rem;
+    margin-bottom: 0.5rem;
 }
 
 
