@@ -10,7 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -20,17 +20,13 @@ import java.util.stream.Collectors;
 public class TestExecutionServiceImpl implements TestExecutionService {
 
     private final BikeTestExecutionRepository testExecutionRepository;
-    private final TestResultRepository testResultRepository;
-    private final TestCriteriaRepository testCriteriaRepository;
     private final BikeTestTypeRepository testTypeRepository;
     private final BikeRepository bikeRepository;
     private final TechnicianRepository technicianRepository;
     private final  CustomerRepository customerRepository;
 
-    public TestExecutionServiceImpl(BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository, TechnicianRepository technicianRepository, CustomerRepository customerRepository) {
+    public TestExecutionServiceImpl(BikeTestExecutionRepository testExecutionRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository, TechnicianRepository technicianRepository, CustomerRepository customerRepository) {
         this.testExecutionRepository = testExecutionRepository;
-        this.testResultRepository = testResultRepository;
-        this.testCriteriaRepository = testCriteriaRepository;
         this.testTypeRepository = testTypeRepository;
         this.bikeRepository = bikeRepository;
         this.technicianRepository = technicianRepository;
@@ -48,7 +44,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         BikeTestExecution execution = new BikeTestExecution();
         execution.setTestType(testType);
         execution.setBike(bike);
-        execution.setExecutedAt(LocalDate.now().atStartOfDay());
+        execution.setExecutedAt(LocalDateTime.now());
         //using the expected values from testrequestdto(torque etc etc) to determine pass/fail?
 
         return testExecutionRepository.save(execution);
@@ -77,6 +73,11 @@ public class TestExecutionServiceImpl implements TestExecutionService {
             }
         }
         return latest;
+    }
+
+    @Override
+    public BikeTestExecution getLatestTestForTechnician(int technicianId) {
+        return testExecutionRepository.findFirstByBike_Customer_Technician_IdOrderByExecutedAtDesc(technicianId);
     }
 
     @Override

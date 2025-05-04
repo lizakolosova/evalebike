@@ -66,6 +66,7 @@ public class CustomerController {
     }
 
     @GetMapping("/test-detail/{id}")
+    @Transactional
     public String getTest(@PathVariable Integer id, @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 

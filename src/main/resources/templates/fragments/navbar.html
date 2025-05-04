@@ -87,12 +87,12 @@
                     </th:block>
 
                     <!-- TECHNICIAN MENU -->
-                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'', ''ADMIN'')')}">
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
                         <a th:href="@{/technicians/main-page}" class="list-group-item list-group-item-action">
                             <i class="fas fa-wrench me-2"></i> Technician Dashboard
                         </a>
                     </th:block>
-                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'', ''ADMIN'')')}">
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
                         <a th:href="@{/technicians/history}" class="list-group-item list-group-item-action">
                             <i class="fas fa-clock-rotate-left me-2"></i> Test History
                         </a>

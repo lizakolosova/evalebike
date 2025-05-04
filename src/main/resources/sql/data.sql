@@ -54,7 +54,6 @@ INSERT INTO customers (id, name, phone_number, technician_id, created_date, surn
                                                                                          (15, 'Mia', '4449876543', 5, '2025-03-10', 'Martin'),
                                                                                          (16, 'Benjamin', '4449876543', 5, '2025-03-10', 'Lee');
 
-
 -- Insert into admin_locations
 INSERT INTO admin_locations ( admin_id, location_id) VALUES
                                                             ( 2, 1),

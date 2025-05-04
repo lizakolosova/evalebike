@@ -47,7 +47,9 @@ public class TechnicianController {
     }
 
     @GetMapping("/main-page")
-    public String homePage() {
+    public String homePage(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
+        model.addAttribute("testId", execution.getId());
         return "technician/main-page";
     }
 
@@ -143,8 +145,6 @@ public class TechnicianController {
         model.addAttribute("bikeOptions", bikeService.getMotorTypesByTechnicianId(userDetails.getId()));
         return "/technician/test-history";
     }
-
-
 
     @GetMapping("/completedtest/{id}")
     public String showCompletedTest(@PathVariable Integer id, Model model) {
