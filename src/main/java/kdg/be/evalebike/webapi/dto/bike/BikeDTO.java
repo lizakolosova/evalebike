@@ -1,7 +1,7 @@
 package kdg.be.evalebike.webapi.dto.bike;
 
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.Bench;
+import java.util.Map;
 
 public class BikeDTO {
 
@@ -11,12 +11,16 @@ public class BikeDTO {
     private String description;
     private Customer customer;
 
-    public BikeDTO(Integer id, String brand, String motorType, String description, Customer customer) {
+    private Map<String, Integer> inspectionResults;  // Map for visual inspection test results
+
+    public BikeDTO(Integer id, String brand, String motorType, String description, Customer customer,
+                   Map<String, Integer> inspectionResults) {
         this.id = id;
         this.brand = brand;
         this.motorType = motorType;
         this.description = description;
         this.customer = customer;
+        this.inspectionResults = inspectionResults;  // Map is passed instead of individual fields
     }
 
     public Integer getId() {
@@ -59,4 +63,11 @@ public class BikeDTO {
         this.customer = customer;
     }
 
+    public Map<String, Integer> getInspectionResults() {
+        return inspectionResults;
+    }
+
+    public void setInspectionResults(Map<String, Integer> inspectionResults) {
+        this.inspectionResults = inspectionResults;
+    }
 }

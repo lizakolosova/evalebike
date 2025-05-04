@@ -195,11 +195,15 @@ public class TestExecutionServiceImpl implements TestExecutionService {
             data.put("batteryScore", batteryHealthScore);
             data.put("deviationScore", (int) Math.round(100 - avgDeviation));
             Map<String, Boolean> testResults = new LinkedHashMap<>();
+            Map<String, Integer> values = bike.getInspectionResults();
             testResults.put("Battery Capacity Test", batteryHealthScore>80);
-            testResults.put("Brake Test", false);
-            testResults.put("Lighting Test", false);
-            testResults.put("Tire Quality Test", false);
             testResults.put("Power Test", avgDeviation<=10);
+            if(values!=null){
+                testResults.put("Lighting Test",  values.containsKey("lightning") && (values.get("lightning") == 3 || values.get("lightning") == 4));
+                testResults.put("Brake Test",  values.containsKey("brake") && (values.get("brake") == 3 || values.get("brake") == 4));
+                testResults.put("Tire Quality Test", values.containsKey("tireQuality") && (values.get("tireQuality") == 3 || values.get("tireQuality") == 4));
+            }
+
             data.put("testResults", testResults);
             //i know, this logic should be in a different class(testresultservice), but for now ill keep here becaus i want tomaintainmy sanit y
         }

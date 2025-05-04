@@ -86,8 +86,54 @@
             <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
           </div>
 
+          <button type="button" class="btn btn-success" onclick="showInspectionDetails()">
+            <i class="fas fa-check-circle me-2"></i>Next
+          </button>
+        </div>
+
+        <!-- Inspection Ratings -->
+        <div id="inspectionDetails" style="display: none;">
+          <h1>Inspection Ratings</h1>
+          <p>Rate the following aspects of the bike:</p>
+
+          <div class="form-group">
+            <label for="lightningRating">Lightning</label>
+            <select class="form-control" id="lightningRating" name="lightningRating" required>
+              <option value="0">- (Very Bad)</option>
+              <option value="1">- (Bad)</option>
+              <option value="2">**** (Neutral)</option>
+              <option value="3">+ (Good)</option>
+              <option value="4">++ (Very Good)</option>
+              <option value="5">n.v.t (Not Applicable)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="brakeRating">Brake</label>
+            <select class="form-control" id="brakeRating" name="brakeRating" required>
+              <option value="0">- (Very Bad)</option>
+              <option value="1">- (Bad)</option>
+              <option value="2">**** (Neutral)</option>
+              <option value="3">+ (Good)</option>
+              <option value="4">++ (Very Good)</option>
+              <option value="5">n.v.t (Not Applicable)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tireRating">Tire Quality</label>
+            <select class="form-control" id="tireRating" name="tireRating" required>
+              <option value="0">- (Very Bad)</option>
+              <option value="1">- (Bad)</option>
+              <option value="2">**** (Neutral)</option>
+              <option value="3">+ (Good)</option>
+              <option value="4">++ (Very Good)</option>
+              <option value="5">n.v.t (Not Applicable)</option>
+            </select>
+          </div>
+
           <button type="button" class="btn btn-success" onclick="showSummary()">
-            <i class="fas fa-check-circle me-2"></i>Continue
+            <i class="fas fa-check-circle me-2"></i>Next
           </button>
         </div>
 
@@ -117,6 +163,11 @@
             <p><strong>Engine Power Nominal (W):</strong> <span id="summaryEnginePowerNominal"></span></p>
             <p><strong>Engine Torque (Nm):</strong> <span id="summaryEngineTorque"></span></p>
 
+            <h3>Ratings</h3>
+            <p><strong>Lightning:</strong> <span id="summaryLightningRating"></span></p>
+            <p><strong>Brake:</strong> <span id="summaryBrakeRating"></span></p>
+            <p><strong>Tire Quality:</strong> <span id="summaryTireRating"></span></p>
+
             <div class="d-flex justify-content-between mt-3">
               <button type="button" class="btn btn-secondary" onclick="goToSummaryStep1()">
                 <i class="fas fa-arrow-left me-2"></i>Back
@@ -127,7 +178,6 @@
             </div>
           </div>
         </div>
-
 
       </form>
     </div>

@@ -4,6 +4,7 @@ import { csrfToken, csrfHeaderName } from "./util/csrf.js";
 function showBikeDetails() {
     document.getElementById('bikeDetails').style.display = 'block';
     document.getElementById('otherDetails').style.display = 'none';
+    document.getElementById('inspectionDetails').style.display = 'none';
     document.getElementById('summaryDetails').style.display = 'none';
 }
 
@@ -11,6 +12,15 @@ function showBikeDetails() {
 function showOtherDetails() {
     document.getElementById('bikeDetails').style.display = 'none';
     document.getElementById('otherDetails').style.display = 'block';
+    document.getElementById('inspectionDetails').style.display = 'none';
+    document.getElementById('summaryDetails').style.display = 'none';
+}
+
+// Show Inspection Ratings section
+function showInspectionDetails() {
+    document.getElementById('bikeDetails').style.display = 'none';
+    document.getElementById('otherDetails').style.display = 'none';
+    document.getElementById('inspectionDetails').style.display = 'block';
     document.getElementById('summaryDetails').style.display = 'none';
 }
 
@@ -18,6 +28,7 @@ function showOtherDetails() {
 function showSummary() {
     document.getElementById('bikeDetails').style.display = 'none';
     document.getElementById('otherDetails').style.display = 'none';
+    document.getElementById('inspectionDetails').style.display = 'none';
     document.getElementById('summaryDetails').style.display = 'block';
 
     // Set values
@@ -29,6 +40,11 @@ function showSummary() {
     document.getElementById('summaryEnginePowerMax').innerText = document.getElementById('enginePowerMax').value;
     document.getElementById('summaryEnginePowerNominal').innerText = document.getElementById('enginePowerNominal').value;
     document.getElementById('summaryEngineTorque').innerText = document.getElementById('engineTorque').value;
+
+    // Add inspection ratings to the summary
+    document.getElementById('summaryLightningRating').innerText = getRatingLabel(document.getElementById('lightningRating').value);
+    document.getElementById('summaryBrakeRating').innerText = getRatingLabel(document.getElementById('brakeRating').value);
+    document.getElementById('summaryTireRating').innerText = getRatingLabel(document.getElementById('tireRating').value);
 
     // Show summary step 1 initially
     goToSummaryStep1();
@@ -43,6 +59,19 @@ function goToSummaryStep1() {
 function goToSummaryStep2() {
     document.getElementById('summaryStep1').style.display = 'none';
     document.getElementById('summaryStep2').style.display = 'block';
+}
+
+// Get the label for the rating based on the value
+function getRatingLabel(value) {
+    switch (value) {
+        case '0': return "- (Very Bad)";
+        case '1': return "0 (Bad)";
+        case '2': return "1 (Neutral)";
+        case '3': return "2 (Good)";
+        case '4': return "3 (Very Good)";
+        case '5': return "4 (Not Applicable)";
+        default: return "Unknown";
+    }
 }
 
 // Submit form
@@ -70,7 +99,12 @@ function submitForm(event) {
         maxSupport: parseFloat(document.getElementById("maxSupport").value),
         enginePowerMax: parseFloat(document.getElementById("enginePowerMax").value),
         enginePowerNominal: parseFloat(document.getElementById("enginePowerNominal").value),
-        engineTorque: parseFloat(document.getElementById("engineTorque").value)
+        engineTorque: parseFloat(document.getElementById("engineTorque").value),
+        inspectionResults: {
+            lightning: parseInt(document.getElementById("lightningRating").value),
+            brake: parseInt(document.getElementById("brakeRating").value),
+            tireQuality: parseInt(document.getElementById("tireRating").value)
+        }
     };
 
     // Submit
@@ -102,6 +136,7 @@ function submitForm(event) {
 // Expose to window (so buttons can call them)
 window.showBikeDetails = showBikeDetails;
 window.showOtherDetails = showOtherDetails;
+window.showInspectionDetails = showInspectionDetails;
 window.showSummary = showSummary;
 window.goToSummaryStep1 = goToSummaryStep1;
 window.goToSummaryStep2 = goToSummaryStep2;
