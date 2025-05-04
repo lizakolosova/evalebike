@@ -1,13 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 
-window.addEventListener('pageshow', function() {
-    if (sessionStorage.getItem('shouldReload')) {
-        sessionStorage.removeItem('shouldReload');
-        window.location.reload();
-    }
-});
-
-
 document.addEventListener('DOMContentLoaded', () => {
     const actionButtons = document.querySelectorAll('.user-action-btn');
 
