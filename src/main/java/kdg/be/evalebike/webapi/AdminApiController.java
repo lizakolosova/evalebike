@@ -116,12 +116,7 @@ public class AdminApiController {
     @PatchMapping("/{id}")
     public ResponseEntity<AdminPatchDTO> patchAdmin(
             @PathVariable("id") final Integer id,
-            @RequestBody @Valid final AdminPatchDTO patchAdminDto,
-            BindingResult bindingResult) {
-
-        if (bindingResult.hasErrors()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid admin data");
-        } else {
+            @RequestBody @Valid final AdminPatchDTO patchAdminDto) {
             final Admin admin = adminService.patch(
                     id,
                     patchAdminDto.email(),
@@ -131,6 +126,5 @@ public class AdminApiController {
             );
             return ResponseEntity.status(HttpStatus.NO_CONTENT)
                     .body(adminMapper.toDto(admin));
-        }
     }
 }
