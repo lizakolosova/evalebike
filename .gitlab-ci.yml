@@ -13,6 +13,7 @@ services:
 variables:
   DOCKER_DRIVER: overlay2
   DEPLOY_URL: https://team3.westeurope.cloudapp.azure.com/
+  DOCKER_HOST: tcp://docker:2375  # Ensure Docker client talks to the Docker daemon
 
 cache:
   paths:
@@ -86,4 +87,3 @@ destroy:
   when: manual
   only:
     - main
-    
