@@ -31,7 +31,8 @@ document.getElementById('register-customer-form').addEventListener('submit', asy
         })
         .then(message => {
             console.log("Response:", message);
-            window.location.href = "/admins";
+            sessionStorage.setItem('shouldReload', 'true');
+            window.history.back();
         })
         .catch(error => {
             console.error("Error:", error);

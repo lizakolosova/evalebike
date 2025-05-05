@@ -16,7 +16,7 @@ public interface CustomerService {
     List<Customer> getAllCustomers();
     List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId);
     List<Customer> findAll();
-    Optional<Customer> getCustomerByEmail(String email);
+    Customer getCustomerByEmail(String email);
     Optional<Bike> getBikesForCustomer(Integer customerId);
     Customer patch(final Integer customerId, final String email, final String name, final String surname, final String phoneNumber);
     Map<String, Object> getTestResultForCustomer(Integer testExecutionId);

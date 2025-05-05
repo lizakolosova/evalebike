@@ -10,41 +10,69 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <!-- csrf stuff -->
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 
+    <!-- scripts -->
     <script src="/js/run-test.js" type="module"></script>
-    <link rel="stylesheet" th:href="@{/css/run-test.css}">
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<main class="main-content">
-    <div class="container text-center mt-5 form-container">
-        <h1>Automated Test</h1>
-        <p>Test Configuration</p>
+<main class="dashboard-container">
+    <div class="container py-4">
 
-        <!-- Test Type Selection -->
-        <div class="mb-3">
-            <label for="testType" class="form-label">Test Type</label>
-            <select class="form-select" id="testType">
-                <option value="stress">Stress</option>
-                <option value="efficiency">Efficiency</option>
-                <option value="manual">Manual</option>
-                <option value="fast">Fast</option>
-            </select>
+        <div class="dashboard-header mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1>Test Type</h1>
+                    <p>Final configuration for your test</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button class="btn btn-primary btn-lg" id="doneBtn" style="margin-left: 20px;">
+                            <i class="fas fa-play"></i> Run Test
+                        </button>
+                    </div>
+
+                </div>
+            </div>
         </div>
 
-        <!-- Bench Selection -->
-        <div class="mb-3">
-            <label for="benchSelect" class="form-label">Select Bench</label>
-            <select class="form-select" id="benchSelect">
-                <!-- Options to be populated by JS -->
-            </select>
+        <div class="customer-list mb-4">
+            <div class="search-info-card">
+
+                <!-- Test Type Selection -->
+                <div class="mb-3">
+                    <label for="testType" class="form-label">Test Type</label>
+                    <select class="form-select" id="testType">
+                        <option value="stress">Stress</option>
+                        <option value="efficiency">Efficiency</option>
+                        <option value="manual">Manual</option>
+                        <option value="fast">Fast</option>
+                    </select>
+                </div>
+
+                <!-- Bench Selection -->
+                <div class="mb-3">
+                    <label for="benchSelect" class="form-label">Select Bench</label>
+                    <select class="form-select" id="benchSelect">
+                        <!-- Options to be populated by JS -->
+                    </select>
+                </div>
+
+            </div>
         </div>
 
-        <button class="btn btn-success" id="doneBtn">Done</button>
     </div>
 </main>
 

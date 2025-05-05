@@ -6,146 +6,115 @@
     <title>eVALeBike - Admins</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
-    <link rel="stylesheet" th:href="@{/css/user-list.css}">
+
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+
     <script src="/js/delete-customer.js" type="module"></script>
     <script src="/js/delete-technician.js" type="module"></script>
     <script src="/js/approve-reject-account.js" type="module"></script>
+    <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+
 </head>
 
 
 <body data-auth-required="true">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<div class="container mt-5">
-    <div class="text-center">
-        <h1 style="color: #007BFF">Users List</h1>
+<div class="dashboard-container">
+    <div class="container py-4">
 
-        <div class="mb-3">
-            <a href="/admin-register" class="btn btn-primary me-2"><i class="fas fa-user-plus me-1"></i>Create Admin</a>
-            <a href="/customers/register" class="btn btn-success me-2"><i class="fas fa-user-plus me-1"></i>Create Customer</a>
-            <a href="/technician-register" class="btn btn-info"><i class="fas fa-user-plus me-1"></i>Create Technician</a>
+        <div class="dashboard-header mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1>Users List</h1>
+                    <p>List of all user (Customers, Technicians and Admins)</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="mb-3">
+                        <a href="/admin-register" class="btn btn-primary me-2"><i class="fas fa-user-plus me-1"></i>Create Admin</a>
+                        <a href="/customers/register" class="btn btn-success me-2"><i class="fas fa-user-plus me-1"></i>Create Customer</a>
+                        <a href="/technician-register" class="btn btn-info"><i class="fas fa-user-plus me-1"></i>Create Technician</a>
+                    </div>
+                </div>
+            </div>
         </div>
+
+        <div class="customer-list-container">
+            <div class="customer-list mb-4">
+                <div class="search-info-card">
+                    <!-- Table Header -->
+                    <div class="d-flex border-bottom py-3 fw-bold fs-5">
+                        <div class="col-2">Username</div>
+                        <div class="col-2">Name</div>
+                        <div class="col-2">Phone Number</div>
+                        <div class="col-2">Role</div>
+                        <div class="col-2">Status</div>
+                        <div class="col-2">Actions</div>
+                    </div>
+
+                    <!-- Customer Rows -->
+                    <div th:each="customer : ${customers}" class="d-flex border-bottom py-3 align-items-center fs-5">
+                        <div class="col-2 text-muted" th:text="${customer.email}"></div>
+                        <div class="col-2 text-muted" th:text="${customer.name}"></div>
+                        <div class="col-2 text-muted" th:text="${customer.phoneNumber}"></div>
+                        <div class="col-2 text-muted" th:text="${customer.role}"></div>
+                        <div class="col-2 text-muted" th:text="${customer.getStatus()}"></div>
+                        <div class="col-2">
+                            <button
+                                    class="btn btn-light btn-sm user-action-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#userModal"
+                                    th:attr="data-id=${customer.id}, data-name=${customer.name}, data-surname=${customer.surname}, data-phone=${customer.phoneNumber}, data-role=${customer.role}, data-status=${customer.status}">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Admin Rows -->
+                    <div th:each="admin : ${admins}" class="d-flex border-bottom py-3 align-items-center fs-5">
+                        <div class="col-2 text-muted" th:text="${admin.email}"></div>
+                        <div class="col-2 text-muted" th:text="${admin.surname}"></div>
+                        <div class="col-2 text-muted" th:text="${admin.phoneNumber}"></div>
+                        <div class="col-2 text-muted" th:text="${admin.role}"></div>
+                        <div class="col-2 text-muted" th:text="${admin.getStatus()}"></div>
+                        <div class="col-2">
+                            <button
+                                    class="btn btn-light btn-sm user-action-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#userModal"
+                                    th:attr="data-id=${admin.id}, data-name=${admin.email}, data-surname=${admin.surname}, data-phone=${admin.phoneNumber}, data-role=${admin.role}, data-status=${admin.status}, data-type='admin'">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Technician Rows -->
+                    <div th:each="technician : ${technicians}" class="d-flex border-bottom py-3 align-items-center fs-5">
+                        <div class="col-2 text-muted" th:text="${technician.email}"></div>
+                        <div class="col-2 text-muted" th:text="${technician.name}"></div>
+                        <div class="col-2 text-muted" th:text="${technician.phoneNumber}"></div>
+                        <div class="col-2 text-muted" th:text="${technician.role}"></div>
+                        <div class="col-2 text-muted" th:text="${technician.getStatus()}"></div>
+                        <div class="col-2">
+                            <button
+                                    class="btn btn-light btn-sm user-action-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#userModal"
+                                    th:attr="data-id=${technician.id}, data-name=${technician.name}, data-surname=${technician.surname}, data-phone=${technician.phoneNumber}, data-role=${technician.role}, data-status=${technician.status}, data-type='technician'">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
-
-    <table class="table">
-        <thead>
-        <tr>
-            <th>Username</th>
-            <th>Surname</th>
-            <th>Phone Number</th>
-            <th>Role</th>
-            <th>Status</th>
-        </tr>
-        </thead>
-        <tbody>
-
-        <tr th:each="customer : ${customers}">
-            <td th:text="${customer.name}"></td>
-            <td th:text="${customer.surname}"></td>
-            <td th:text="${customer.phoneNumber}"></td>
-            <td th:text="${customer.role}"></td>
-            <td th:text="${customer.getStatus()}"></td>
-
-<!--            <td>-->
-<!--                <button th:attr="onclick=|deleteCustomer(${customer.id})|" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</button>-->
-<!--            </td>-->
-            <td>
-                <button
-                        class="btn btn-light btn-sm user-action-btn"
-                        data-bs-toggle="modal"
-                        data-bs-target="#userModal"
-                        th:attr="data-id=${customer.id}, data-name=${customer.name}, data-surname=${customer.surname}, data-phone=${customer.phoneNumber}, data-role=${customer.role}, data-status=${customer.status}"
-                        >
-                    <i class="fas fa-ellipsis-v"></i>
-                </button>
-            </td>
-        </tr>
-
-        <tr th:each="admin : ${admins}">
-            <td th:text="${admin.email}"></td>
-            <td th:text="${admin.surname}"></td>
-            <td th:text="${admin.phoneNumber}"></td>
-            <td th:text="${admin.role}"></td>
-            <td th:text="${admin.getStatus()}"></td>
-
-<!--            <td>-->
-<!--                <a th:href="@{/admins/delete(id=${admin.id})}" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</a>-->
-<!--            </td>-->
-
-            <td>
-                <button
-                        class="btn btn-light btn-sm user-action-btn"
-                        data-bs-toggle="modal"
-                        data-bs-target="#userModal"
-                        th:attr="data-id=${admin.id}, data-name=${admin.email}, data-surname=${admin.surname}, data-phone=${admin.phoneNumber}, data-role=${admin.role}, data-status=${admin.status}, data-type='admin'"
-                        >
-                    <i class="fas fa-ellipsis-v"></i>
-                </button>
-<!--            </td>-->
-<!--                &lt;!&ndash; Approve Button for Admin (only visible if status is PENDING) &ndash;&gt;-->
-<!--                <button class="btn btn-success btn-sm approve-btn"-->
-<!--                        th:attr="data-id=${admin.id}"-->
-<!--                        th:if="${admin.status == T(kdg.be.evalebike.domain.UserStatus).PENDING}">-->
-<!--                    <i class="fas fa-check me-1"></i>Approve-->
-<!--                </button>-->
-<!--            </td>-->
-<!--            <td>-->
-<!--                &lt;!&ndash; Reject Button for Admin (only visible if status is PENDING) &ndash;&gt;-->
-<!--                <button class="btn btn-danger btn-sm reject-btn"-->
-<!--                        th:attr="data-id=${admin.id}"-->
-<!--                        th:if="${admin.status == T(kdg.be.evalebike.domain.UserStatus).PENDING}">-->
-<!--                    <i class="fas fa-ban me-1"></i>Reject-->
-<!--                </button>-->
-<!--            </td>-->
-
-
-        </tr>
-
-        <tr th:each="technician : ${technicians}">
-            <td th:text="${technician.name}"></td>
-            <td th:text="${technician.surname}"></td>
-            <td th:text="${technician.phoneNumber}"></td>
-            <td th:text="${technician.role}"></td>
-            <td th:text="${technician.getStatus()}"></td>
-
-
-<!--            <td>-->
-<!--                <button th:attr="onclick=|deleteTechnician(${technician.id})|" class="btn btn-danger btn-sm"><i class="fas fa-trash-alt me-1"></i>Delete</button>-->
-<!--            </td>-->
-            <td>
-                <button
-                        class="btn btn-light btn-sm user-action-btn"
-                        data-bs-toggle="modal"
-                        data-bs-target="#userModal"
-                        th:attr="data-id=${technician.id}, data-name=${technician.name}, data-surname=${technician.surname}, data-phone=${technician.phoneNumber}, data-role=${technician.role}, data-status=${technician.status}, data-type='technician'">
-                    <i class="fas fa-ellipsis-v"></i>
-                </button>
-            <td>
-
-<!--            <td>-->
-<!--                &lt;!&ndash; Approve Button for Technician (only visible if status is PENDING) &ndash;&gt;-->
-<!--                <button class="btn btn-success btn-sm approve-btn"-->
-<!--                        th:attr="data-id=${technician.id}"-->
-<!--                        th:if="${technician.status == T(kdg.be.evalebike.domain.UserStatus).PENDING}">-->
-<!--                    <i class="fas fa-check me-1"></i>Approve-->
-<!--                </button>-->
-<!--            </td>-->
-<!--            <td>-->
-<!--                &lt;!&ndash; Reject Button for Technician (only visible if status is PENDING) &ndash;&gt;-->
-<!--                <button class="btn btn-danger btn-sm reject-btn"-->
-<!--                        th:attr="data-id=${technician.id}"-->
-<!--                        th:if="${technician.status == T(kdg.be.evalebike.domain.UserStatus).PENDING}">-->
-<!--                    <i class="fas fa-ban me-1"></i>Reject-->
-<!--                </button>-->
-<!--            </td>-->
-
-        </tr>
-        </tbody>
-    </table>
-
 </div>
 
 <!-- User Modal -->
@@ -169,6 +138,49 @@
                     <button class="btn btn-warm-blue btn-warning w-100 mb-2" onclick="rejectButton()">Reject</button>
                     <button type="button" class="btn btn-warm-blue btn-danger w-100" onclick="deleteUser()">Delete</button>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    <input type="hidden" id="editUserRole">
+
+                    <div class="mb-3">
+                        <label for="editName" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="editName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editSurname" class="form-label">Surname</label>
+                        <input type="text" class="form-control" id="editSurname" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editEmail" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editPhone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="editPhone" required>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

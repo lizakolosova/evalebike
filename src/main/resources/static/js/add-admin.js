@@ -23,7 +23,8 @@ form.addEventListener('submit', async e => {
         const data = await response.json();
         console.log('Admin created successfully:', data);
         alert('Admin created successfully!');
-        form.reset();
+        sessionStorage.setItem('shouldReload', 'true');
+        window.history.back();
     } else {
         const errorData = await response.json();
         console.error('Failed to create admin:', errorData);
