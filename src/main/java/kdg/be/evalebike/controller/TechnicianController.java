@@ -48,8 +48,8 @@ public class TechnicianController {
 
     @GetMapping("/main-page")
     public String homePage(@AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
-        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
-        model.addAttribute("testId", execution.getId());
+//        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
+//        model.addAttribute("testId", execution.getId());
         return "technician/main-page";
     }
 
