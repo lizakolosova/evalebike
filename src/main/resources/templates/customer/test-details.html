@@ -18,6 +18,7 @@
     <link rel="stylesheet" th:href="@{/css/customer.css}">
     <link rel="stylesheet" th:href="@{/css/test-details.css}">
 
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
 </head>
@@ -30,24 +31,34 @@
     <div class="container py-4">
 
         <!-- Header -->
-        <div class="dashboard-header text-center mb-5">
-            <h1>Your Latest eBike Test</h1>
-            <p class="text-muted">Test Date:
-                <span th:text="${#dates.format(date, 'dd MMM yyyy')}">March 21, 2025</span>
-            </p>
+        <div class="dashboard-header mb-5">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1>Your Latest eBike Test</h1>
+                    <p>Test Date: <span th:text="${#dates.format(date, 'dd MMM yyyy')}">March 21, 2025</span></p>
+                </div>
+                <div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
+                        <i class="fas fa-qrcode me-2"></i> Show QR Code
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-file-pdf"></i> PDF Download
+                    </button>
+                </div>
+            </div>
         </div>
 
         <div class="row g-4">
             <!-- Bike Details -->
             <div class="col-md-6">
-                <div class="card p-4">
+                <div class="card2 p-4">
                     <h3 class="mb-3">Bike Details</h3>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item">
+                        <li class="list-group-item2">
                             <strong>Brand:</strong>
                             <span th:text="${bikeBrand}">eVALeBike</span>
                         </li>
-                        <li class="list-group-item">
+                        <li class="list-group-item2">
                             <strong>Motor Type:</strong>
                             <span th:text="${bikeType}">Mid Drive</span>
                         </li>
@@ -57,7 +68,7 @@
 
             <!-- Rating -->
             <div class="col-md-6">
-                <div class="card p-4">
+                <div class="card2 p-4">
                     <h3 class="mb-3">Bike Quality Rating</h3>
 
                     <!-- Rating Bar -->
@@ -119,7 +130,7 @@
         <!-- Test Results -->
         <div class="row mt-5">
             <div class="col-md-12">
-                <div class="card p-4">
+                <div class="card2 p-4">
                     <h3 class="mb-3">Test Results</h3>
                     <ul class="list-group">
                         <li class="list-group-item" th:each="entry : ${testResults}">
