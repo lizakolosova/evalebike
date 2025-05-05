@@ -7,43 +7,125 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" th:href="@{/css/navbar.css}">
-</head>
+    <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+    <script th:src="@{/js/select-test-execution.js}"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}"></head>
+
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <!-- Main Content -->
-<div class="container my-5">
-    <div class="row">
-        <div class="col-md-12">
-            <h2>Test History</h2>
-            <p>Below is the list of executed tests:</p>
-            <table class="table">
-                <thead>
-                <tr>
-                    <th>Test ID</th>
-                    <th>Test Type</th>
-                    <th>Date</th>
-                    <th>Customer</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="testExecution : ${testExecutions}">
-                    <td th:text="${testExecution.id}"></td>
-                    <td th:text="${testExecution.testType.testName}"></td>
-                    <td th:text="${testExecution.getExecutedAt() != null ? #temporals.format(testExecution.getExecutedAt(), 'dd/MM/yyyy') : '?'}"></td>
-                    <td th:text="${testExecution.getBike() != null && customers[testExecution.getBike().id] != null  ? customers[testExecution.getBike().id].name + ' ' + customers[testExecution.getBike().id].surname : '?'}"></td>
-                    <td>
-                        <a th:href="@{'/technicians/completedtest/' + ${testExecution.id}}" class="btn btn-primary">Show Test</a>
-                    </td>
-                </tr>
-                </tbody>
+<div class="dashboard-container">
+    <div class="container py-4">
 
-            </table>
+        <div class="dashboard-header mb-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1>Test History</h1>
+                    <p>Below is the list of executed tests:</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="search-container me-2">
+                        <input type="text" class="form-control search-input" id="testSearch" placeholder="Search">
+                    </div>
+                    <a class="btn btn-primary btn-lg" th:href="@{/technicians/customer}" style="margin-left: 20px;">
+                        <i class="fas fa-flask"></i> New Test
+                    </a>
+                    <button id="compareButton" class="btn btn-primary btn-lg" disabled onclick="compareExecutions()">
+                        <i class="fas fa-balance-scale"></i>Compare Selected Tests
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="customer-list-container">
+
+            <!-- Search Customer -->
+            <div class="customer-list mb-4">
+
+                <div class="search-info-card ">
+                    <!-- Table Header -->
+                    <div class="d-flex border-bottom py-3 fw-bold fs-5">
+                        <div class="col-4">Test ID</div>
+                        <div class="col-4">Test Type</div>
+                        <div class="col-4">Date</div>
+                        <div class="col-4">Customer</div>
+                    </div>
+
+                    <!-- Table Rows -->
+                    <div th:each="testExecution : ${testExecutions}" class="d-flex border-bottom py-3 align-items-center fs-5 test-row"
+                         th:attr="data-id=${testExecution.id}"
+                         onclick="toggleSelection(this)">
+
+                        <div class="col-4 text-muted" th:text="${testExecution.id}"></div>
+                        <div class="col-4 text-muted" th:text="${testExecution.testType.testName}"></div>
+                        <div class="col-4 text-muted" th:text="${testExecution.getExecutedAt() != null ? #temporals.format(testExecution.getExecutedAt(), 'dd/MM/yyyy') : '?'}"></div>
+                        <div class="col-3 text-muted" th:text="${testExecution.getBike() != null && testExecution.bike.customer != null  ? testExecution.bike.customer.name + ' ' + testExecution.bike.customer.surname : '?'}"></div>
+                        <a th:href="@{'/technicians/completedtest/' + ${testExecution.id}}" class="btn btn-outline-primary">
+                            Show
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<form id="filterForm" method="get" th:action="@{/technicians/history}">
+    <input type="hidden" name="brand" id="filterBrand" th:value="${param.brand}">
+    <input type="hidden" name="type" id="filterType" th:value="${param.type}">
+</form>
+
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="filterModalLabel"><i class="fas fa-filter me-2"></i>Filter Executions</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <form>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Brand</label>
+                        <select class="form-select" id="brandSelect">
+                            <option value="">All Brands</option>
+                            <option th:each=" brand : ${brandOptions}"
+                                    th:value="${brand}"
+                                    th:text="${brand}"
+                                    th:selected="${brand == param.brand}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Motor Type</label>
+                        <select class="form-select" id="typeSelect">
+                            <option value="">All Types</option>
+                            <option th:each=" type : ${bikeOptions}"
+                                    th:value="${type}"
+                                    th:text="${type}"
+                                    th:selected="${type == param.type}"></option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light px-4">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-danger" onclick="resetFilters()">
+                    <i class="fas fa-rotate-left me-1"></i>Reset Filters
+                </button>
+                <button type="button" class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-check me-1"></i>Apply Filters
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
+<script th:src="@{/js/test-history.js}"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

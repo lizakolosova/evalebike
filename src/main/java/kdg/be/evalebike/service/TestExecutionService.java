@@ -13,16 +13,13 @@ import java.util.Map;
 public interface TestExecutionService {
 
     BikeTestExecution saveTestExecution(TestRequestDTO testRequest);
-    BikeTestResult saveTestResults(BikeTestExecution execution, Map<String, Double> resultValues);
-
     List<BikeTestExecution> findExecutions();
     BikeTestExecution findByIdWithDetails(Integer id);
-
-    BikeTestExecution getLatestTest();
+    public BikeTestExecution getLatestTest();
     Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions);
-
     Map<String, Object> getCustomerTestDetails(BikeTestExecution execution);
-
     List<Bike> getBikesFromTestExecutions(List<BikeTestExecution> testExecutions);
-
+    Map<String, Object> findResultsAndCalculateAvg(Integer id);
+    List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type);
+    public BikeTestExecution getLatestTestForTechnician(int technicianId);
 }
