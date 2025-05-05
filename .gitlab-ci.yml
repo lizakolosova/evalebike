@@ -20,8 +20,8 @@ deploy:
     - name: docker:dind
       command: ["--mtu=1450"]
   environment:
-    name: production  # You can change this to any environment name you want to deploy to
-    url: $DEPLOY_URL  # The variable for your application URL (if available)
+    name: production  # WE can change this to any environment name we want to deploy to
+    url: $DEPLOY_URL  # The variable for application URL (if available)
   before_script:
     - echo "Logging into Docker Registry..."
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
@@ -33,4 +33,4 @@ deploy:
     - echo "Deploying application using docker-compose..."
     - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && sudo docker compose pull && sudo docker compose up -d --force-recreate app"
   only:
-    - main  # Or the branch from which you want to deploy
+    - main  # Or the branch from which you want to deploy, bhuhu pls work
