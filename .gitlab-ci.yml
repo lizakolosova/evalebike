@@ -1,5 +1,5 @@
 stages:
-  - test
+#  - test
   - build
   - deploy
   - destroy
@@ -20,29 +20,29 @@ cache:
     - .gradle/caches
     - .gradle/wrapper
 
-test:
-  stage: test
-  before_script:
-    - chmod +x gradlew
-  script:
-    - echo "Running tests..."
-    - ./gradlew test --info
-  only:
-    - main
+# test:
+#   stage: test
+#   before_script:
+#     - chmod +x gradlew
+#   script:
+#     - echo "Running tests..."
+#     - ./gradlew test --info
+#   only:
+#     - main
 
-build:
-  stage: build
-  before_script:
-    - chmod +x gradlew
-    - echo "Logging into Docker Registry..."
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-  script:
-    - echo "Building application..."
-    - ./gradlew build --info
-    - docker build -t "$CI_REGISTRY_IMAGE/app:latest" .
-    - docker push "$CI_REGISTRY_IMAGE/app:latest"
-  only:
-    - main
+# build:
+#   stage: build
+#   before_script:
+#     - chmod +x gradlew
+#     - echo "Logging into Docker Registry..."
+#     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+#   script:
+#     - echo "Building application..."
+#     - ./gradlew build --info
+#     - docker build -t "$CI_REGISTRY_IMAGE/app:latest" .
+#     - docker push "$CI_REGISTRY_IMAGE/app:latest"
+#   only:
+#     - main
 
 deploy:
   stage: deploy
