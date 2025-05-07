@@ -31,6 +31,6 @@ deploy:
     - mkdir -p ~/.ssh
     - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
     - echo "Deploying application using docker-compose..."
-    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && sudo docker compose pull && sudo docker compose up -d --force-recreate app"
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && git pull && sudo docker compose pull && sudo docker compose build && sudo docker compose up -d --force-recreate app"
   only:
     - main  # Or the branch from which we want to deploy, bhuhu pls work
