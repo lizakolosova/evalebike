@@ -86,7 +86,8 @@ function submitForm(event) {
         name: document.getElementById("customerName").value,
         surname: document.getElementById("customerSurname").value,
         email: document.getElementById("customerEmail").value,
-        phoneNumber: document.getElementById("customerPhone").value
+        phoneNumber: document.getElementById("customerPhone").value,
+
     };
 
     // Create headers object

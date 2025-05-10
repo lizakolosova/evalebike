@@ -3,6 +3,7 @@ package kdg.be.evalebike.webapi.dto.bike;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.Map;
 
 public record BikeAddedDTO(
         @NotBlank(message = "Brand is required")
@@ -20,17 +21,19 @@ public record BikeAddedDTO(
         Integer customerId,
 
         @NotNull(message = "Battery capacity is required")
-        Double batteryCapacity,  // added field
+        Double batteryCapacity,
 
         @NotNull(message = "Max support is required")
-        Double maxSupport,  // added field
+        Double maxSupport,
 
         @NotNull(message = "Engine power max is required")
-        Double enginePowerMax,  // added field
+        Double enginePowerMax,
 
         @NotNull(message = "Engine power nominal is required")
-        Double enginePowerNominal,  // added field
+        Double enginePowerNominal,
 
         @NotNull(message = "Engine torque is required")
-        Double engineTorque  // added field
+        Double engineTorque,
+
+        Map<String, Integer> inspectionResults
 ) {}
