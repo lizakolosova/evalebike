@@ -203,7 +203,7 @@ public class TestApiServiceImpl implements TestApiService {
                 if ("timestamp".equalsIgnoreCase(criteriaName)) continue;
 
                 String rawValue = j < values.length ? values[j] : "";
-                if (rawValue == null || rawValue.isBlank()) {
+                if (rawValue == null || rawValue.isBlank() || rawValue.equalsIgnoreCase("null")) {
                     continue;
                 }
 
@@ -217,7 +217,7 @@ public class TestApiServiceImpl implements TestApiService {
                 BikeTestResult result = new BikeTestResult();
                 result.setBikeTestExecution(execution);
                 result.setBikeTestCriteria(criteria);
-                result.setValue(rawValue);
+                result.setValue(from(rawValue));
                 result.setTimestamp(rowTimestamp);
 
                 testResultRepository.save(result);
@@ -233,6 +233,12 @@ public class TestApiServiceImpl implements TestApiService {
         responseData.put("customerInfo", String.format("Name: %s %s", customer.getName(), customer.getSurname()));
 
         return ResponseEntity.ok(responseData);
+    }
+
+    public Double from(String raw){
+        if(raw.equalsIgnoreCase("false"))return 0.0;
+        if(raw.equalsIgnoreCase("true"))return 1.0;
+        return Double.parseDouble(raw);
     }
 
     @Override

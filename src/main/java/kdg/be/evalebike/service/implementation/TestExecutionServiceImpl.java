@@ -113,17 +113,17 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
         //max value per criteria
         double maxEnginePowerWatt = enginePowerWattResults.stream()
-                .mapToDouble(result -> parseDouble(result.getValue()))
+                .mapToDouble(BikeTestResult::getValue)
                 .max()
                 .orElse(0);
 
         double maxRollTorque = rollTorqueResults.stream()
-                .mapToDouble(result -> parseDouble(result.getValue()))
+                .mapToDouble(BikeTestResult::getValue)
                 .max()
                 .orElse(0);
 
         double maxWheelPower = wheelPowerResults.stream()
-                .mapToDouble(result -> parseDouble(result.getValue()))
+                .mapToDouble(BikeTestResult::getValue)
                 .max()
                 .orElse(0);
 
@@ -164,7 +164,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                 double timeIntervalHours = timeDifferenceMillis / 1000.0 / 3600.0;
 
                 // Calculate energy (Wh) for the time interval
-                double energy = parseDouble(currentVoltage.getValue()) * parseDouble(currentCurrent.getValue()) * timeIntervalHours;
+                double energy = currentVoltage.getValue() * currentCurrent.getValue() * timeIntervalHours;
                 totalCapacity += energy;
                 totalTime += timeIntervalHours;
             }
@@ -243,9 +243,9 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                         tr -> tr.getBikeTestCriteria().getCriteria(),
                         Collectors.collectingAndThen(Collectors.toList(), list -> {
                             try {
-                                list.forEach(result -> Double.parseDouble(result.getValue()));
+                                list.forEach(BikeTestResult::getValue);
                                 return list.stream()
-                                        .map(result -> Double.parseDouble(result.getValue()))
+                                        .map(BikeTestResult::getValue)
                                         .collect(Collectors.averagingDouble(Double::doubleValue));
                             } catch (NumberFormatException e) {
                                 return list.get(list.size() - 1).getValue();
