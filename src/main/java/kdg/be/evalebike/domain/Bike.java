@@ -34,10 +34,6 @@ public class Bike {
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     private Customer customer;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bench_id", referencedColumnName = "id")
-    private Bench bench;
-
     @Column(name = "battery_capacity")
     private Double batteryCapacity;
 

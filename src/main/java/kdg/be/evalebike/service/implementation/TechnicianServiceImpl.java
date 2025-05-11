@@ -36,14 +36,6 @@ public class TechnicianServiceImpl implements TechnicianService {
                 throw new RuntimeException("Email is empty"); // Add message to exception
             }
 
-            // Fetch Admin by ID from the database
-            Admin admin = adminRepository.findById(technician.getAdmin().getId())
-                    .orElseThrow(() -> new RuntimeException("Admin not found"));
-
-
-            // Associate Admin with Technician
-            technician.setAdmin(admin);
-
             // Save Technician to the repository
             return technicianRepository.save(technician);
 

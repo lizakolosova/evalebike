@@ -1,8 +1,7 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
-import kdg.be.evalebike.controller.viewmodel.CustomerViewModel;
-import kdg.be.evalebike.domain.Bike;
+import kdg.be.evalebike.controller.viewmodel.CustomerWithBikesViewModel;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.security.CustomUserDetails;
@@ -15,7 +14,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
@@ -41,16 +39,17 @@ public class CustomerController {
     }
 
     @GetMapping("/register")
-    public String showRegisterPage(Model model) {
-        model.addAttribute("technicians", technicianService.getAllTechnicians());
-        return "technician/register-customer";
+    public ModelAndView showRegisterPage() {
+        ModelAndView modelAndView = new ModelAndView("technician/register-customer");
+        modelAndView.addObject("technicians", technicianService.getAllTechnicians());
+        return modelAndView;
     }
 
     @GetMapping("/main-page")
     @Transactional
     public ModelAndView homePage(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
         var mav = new ModelAndView("customer/customer-dashboard");
-        mav.addObject("customer", CustomerViewModel.fromCustomer(customerService.getCustomerByEmail(customUserDetails.getUsername())));
+        mav.addObject("customer", CustomerWithBikesViewModel.fromCustomer(customerService.getCustomerByEmail(customUserDetails.getUsername())));
         return mav;
     }
 
@@ -67,7 +66,8 @@ public class CustomerController {
 
     @GetMapping("/test-detail/{id}")
     @Transactional
-    public String getTest(@PathVariable Integer id, @AuthenticationPrincipal CustomUserDetails userDetails, Model model) {
+    public ModelAndView getTest(@PathVariable Integer id, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        ModelAndView modelAndView = new ModelAndView( "customer/test-details");
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
         if (execution == null) {
@@ -80,22 +80,22 @@ public class CustomerController {
         }
 
         Map<String, Object> viewData = testExecutionService.getCustomerTestDetails(execution);
-        model.addAllAttributes(viewData);
-
-        return "customer/test-details";
+        modelAndView.addAllObjects(viewData);
+        return modelAndView;
     }
 
 
     @GetMapping("/history-test")
-    public String viewTestHistory(Authentication authentication, Model model) {
+    public ModelAndView viewTestHistory(Authentication authentication) {
+        ModelAndView mav = new ModelAndView("customer/history-testResults");
         List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(authentication.getName());
         Customer customer = customerService.getCustomerByEmail(authentication.getName());
 
-        model.addAttribute("testHistory", history);
-        model.addAttribute("bikeOptions", bikeService.getBikesByCustomerId(customer.getId()));
-        model.addAttribute("brandOptions", bikeService.getBrands(customer.getId()));
+        mav.addObject("testHistory", history);
+        mav.addObject("bikeOptions", bikeService.getBikesByCustomerId(customer.getId()));
+        mav.addObject("brandOptions", bikeService.getBrands(customer.getId()));
 
-        return "customer/history-testResults";
+        return mav;
     }
 
 
@@ -105,7 +105,7 @@ public class CustomerController {
 
         var mav = new ModelAndView("customer/account-overview");
         Customer customer = customerService.getCustomerByEmail(customUserDetails.getUsername());
-        mav.addObject("customer", CustomerViewModel.fromCustomer(customer));
+        mav.addObject("customer", CustomerWithBikesViewModel.fromCustomer(customer));
         List<BikeViewModel> bikes = customer.getBikes().stream()
                 .map(BikeViewModel::fromBike)
                 .toList();
@@ -120,7 +120,7 @@ public class CustomerController {
     private BikeViewModel getLastBike(List<BikeViewModel> bikes) {
         if(bikes == null || bikes.isEmpty())return null;
         return bikes.get(bikes.toArray().length - 1);
-    }
+    } //?? I think you shouldn't have it here
 
     @GetMapping("/update")
     public ModelAndView updateUserForm(@AuthenticationPrincipal CustomUserDetails userDetails) {

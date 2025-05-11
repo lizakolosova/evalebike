@@ -3,8 +3,8 @@ package kdg.be.evalebike.controller;
 import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.service.AdminService;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
 
@@ -22,10 +22,11 @@ public class LoginController {
     }
 
     @GetMapping("technician-register")
-    public String registerTechnician(Model model) {
+    public ModelAndView registerTechnician() {
+        ModelAndView mav = new ModelAndView("technician/register-technician");
         List<Admin> adminList = adminService.findAllAdmins();
-        model.addAttribute("adminList", adminList);
-        return "technician/register-technician";
+        mav.addObject("adminList", adminList);
+        return mav;
     }
 
     @GetMapping("/admin-register")
