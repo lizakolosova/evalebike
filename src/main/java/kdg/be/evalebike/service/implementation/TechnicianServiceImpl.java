@@ -41,7 +41,7 @@ public class TechnicianServiceImpl implements TechnicianService {
 
     @Override
     public Technician patch(final Integer technicianId, final String email, final String name, final String surname, final String phoneNumber){
-        final Technician technician = technicianRepository.findById(technicianId).orElseThrow(NotFoundException.);
+        final Technician technician = technicianRepository.findById(technicianId).orElseThrow();
         if (email != null && !email.isEmpty()) {
             technician.setEmail(email);
         }

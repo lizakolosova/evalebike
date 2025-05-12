@@ -30,7 +30,7 @@ public class AdminController {
 
     @GetMapping("/user-list")
     public ModelAndView getAdmins() {
-        ModelAndView mav = new ModelAndView("admin/add-location");
+        ModelAndView mav = new ModelAndView("superadmin/users-list");
         List<Admin> admins = adminService.findAllAdmins();
         List<Customer> customers = customerService.getAllCustomers();
         List<Technician> technicians = technicianService.getAllTechnicians();
