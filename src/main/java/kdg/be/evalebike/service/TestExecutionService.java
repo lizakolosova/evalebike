@@ -17,7 +17,7 @@ public interface TestExecutionService {
     Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions);
     Map<String, Object> getCustomerTestDetails(BikeTestExecution execution);
     List<Bike> getBikesFromTestExecutions(List<BikeTestExecution> testExecutions);
-    Map<String, Object> findResultsAndCalculateAvg(Integer id);
     List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type);
-    public BikeTestExecution getLatestTestForTechnician(int technicianId);
+    BikeTestExecution getLatestTestForTechnician(int technicianId);
+    Map<String, Map<String, Double>> findResultsAndCalculateStats(Integer id);
 }
