@@ -1,14 +1,21 @@
 package kdg.be.evalebike.exception;
 
 public class NotFoundException  extends RuntimeException{
-    private NotFoundException(final String message){
+    public NotFoundException(final String message){
         super(message);
     }
-    public static NotFoundException forAdmins(final int adminId){
-        return new NotFoundException("Admin does not exist".formatted(adminId));
+    public static NotFoundException forAdmin(final int adminId){
+        return new NotFoundException(
+                "Admin with ID %d was not found"
+                        .formatted(adminId)
+        );
     }
 
     public static NotFoundException forCustomer(final int customerId){
-        return new NotFoundException("Admin does not exist".formatted(customerId));
+        return new NotFoundException("Customer with ID %d does not exist".formatted(customerId));
+    }
+
+    public static NotFoundException forTechnician(final int technicianId){
+        return new NotFoundException("Technician with ID %d does not exist".formatted(technicianId));
     }
 }

@@ -28,10 +28,4 @@ public class Bench {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
-
-    @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
-    private List<TestTypeBench> testTypeBenches;
-
-    @OneToMany(mappedBy = "bench", fetch = FetchType.LAZY)
-    private List<TechnicianBench> technicianBenches;
 }

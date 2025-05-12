@@ -22,10 +22,4 @@ public class BikeTestType {
 
     @Column(name = "test_name")
     private String testName;
-
-    @OneToMany(mappedBy ="bikeTestType", fetch = FetchType.LAZY)
-    private List<TestTypeBench> testTypeBenches;
-
-    @OneToMany(mappedBy ="bikeTestType", fetch = FetchType.LAZY)
-    private List<TestTypeCriteria> testTypeCriteria;
 }

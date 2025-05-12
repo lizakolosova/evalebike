@@ -19,7 +19,6 @@ import java.util.List;
 @PrimaryKeyJoinColumn(name = "id") // Uses the same primary key as User
 public class Admin extends UserAccount {
 
-
     @Column(name = "name")
     private String name;
 
@@ -32,10 +31,6 @@ public class Admin extends UserAccount {
     @Column(name = "created_date")
     private LocalDate createdDate;
 
-    @OneToMany(mappedBy = "admin",  fetch = FetchType.LAZY)
-    private List<Technician> technicians;
-
-
     @OneToMany(mappedBy = "admin", fetch = FetchType.LAZY)
-    private List<AdminLocation> adminLocations;
+    private List<Location> locations;
 }

@@ -7,17 +7,9 @@ import kdg.be.evalebike.webapi.dto.bench.BenchDTO;
 import java.util.List;
 
 public interface BenchService {
-
     Bench getAvailableBench();
-
-    Bench occupyBench();
-
-    BenchDTO getAvailableBenchDTO();
-    List<BenchDTO> getAvailableBenchDTOs();
-    BenchDTO occupyBench(Integer benchId);
-
-    boolean releaseBench(Long id);
-
+    List<Bench> getAvailableBenches();
+    Bench occupyBench(Integer benchId);
+    boolean releaseBench(Integer id);
     Bench save(Bench bench);
-
 }
