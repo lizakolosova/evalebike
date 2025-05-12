@@ -236,8 +236,8 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     }
 
     @Override
-    public Map<String, Object> findResultsAndCalculateAvg(Integer id) {
-        logger.info("Calculating average test results for execution id: {}", id);
+    public Map<String, Map<String, Double>> findResultsAndCalculateStats(Integer id) {
+        logger.info("Calculating statistics for execution id: {}", id);
         BikeTestExecution execution = testExecutionRepository.findByIdWithTestResults(id);
         if (execution == null) {
             throw new NotFoundException("Test execution not found for id: " + id);
@@ -245,16 +245,40 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return execution.getTestResults().stream()
                 .collect(Collectors.groupingBy(
                         tr -> tr.getBikeTestCriteria().getCriteria(),
-                        Collectors.collectingAndThen(Collectors.toList(), list -> {
-                            try {
-                                return list.stream().map(BikeTestResult::getValue)
-                                        .collect(Collectors.averagingDouble(Double::doubleValue));
-                            } catch (NumberFormatException e) {
-                                return list.get(list.size() - 1).getValue();
-                            }
-                        })
+                        Collectors.collectingAndThen(Collectors.toList(), this::calculateStats)
                 ));
     }
+
+    private Map<String, Double> calculateStats(List<BikeTestResult> results) {
+        List<Double> values = results.stream()
+                .map(BikeTestResult::getValue)
+                .collect(Collectors.toList());
+        double avg = calculateAverage(values);
+        double stddev = calculateStdDev(values, avg);
+        double min = values.stream().mapToDouble(Double::doubleValue).min().orElse(0.0);
+        double max = values.stream().mapToDouble(Double::doubleValue).max().orElse(0.0);
+
+        Map<String, Double> stats = new HashMap<>();
+        stats.put("average", avg);
+        stats.put("stddev", stddev);
+        stats.put("min", min);
+        stats.put("max", max);
+        return stats;
+    }
+
+
+    private double calculateAverage(List<Double> values) {
+        return values.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+    }
+
+    private double calculateStdDev(List<Double> values, double avg) {
+        if (values.size() <= 1) return 0.0;
+        double variance = values.stream()
+                .mapToDouble(v -> Math.pow(v - avg, 2))
+                .sum() / values.size();
+        return Math.sqrt(variance);
+    }
+
 
     @Override
     public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type) {
