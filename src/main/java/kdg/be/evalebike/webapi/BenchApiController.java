@@ -55,7 +55,7 @@ public class BenchApiController {
     }
 
     @PostMapping("/release-bench/{id}")
-    public ResponseEntity<String> releaseBench(@PathVariable Long id) {
+    public ResponseEntity<String> releaseBench(@PathVariable Integer id) {
         boolean resp = benchService.releaseBench(id);
         if (!resp) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Bench not found.");

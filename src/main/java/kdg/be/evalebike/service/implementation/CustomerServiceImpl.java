@@ -2,6 +2,7 @@ package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
 import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.UserAccountService;
@@ -38,18 +39,15 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public void remove(Integer customerId) {
-        // Find customer or throw exception if not found
         final Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> NotFoundException.forCustomer(customerId));
 
-        // Nullify the reference to the technician
         customer.setTechnician(null);
         customerRepository.save(customer);
 
-        // Delete bikes associated with the customer manually (if cascade is not enabled)
         List<Bike> bikes = customer.getBikes();
         if (bikes != null) {
-            bikeRepository.deleteByCustomerId(customerId);  // Delete all bikes associated with the customer
+            bikeRepository.deleteByCustomerId(customerId);
         }
         customerRepository.delete(customer);
     }
@@ -60,7 +58,7 @@ public class CustomerServiceImpl implements CustomerService {
         try {
             if (customer.getName() == null || customer.getName().isEmpty()) {
                 logger.error("Customer name is invalid: {}", customer.getName());
-                throw new RuntimeException();
+                throw NotFoundException.forCustomer(customer.getId());
             }
             customer.setStatus(UserStatus.APPROVED);
             customerRepository.save(customer);
@@ -74,7 +72,7 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public Customer getByID(Integer id) {
-        return customerRepository.findById(id).get();
+        return customerRepository.findById(id).orElseThrow(() -> NotFoundException.forCustomer(id));
     }
 
     @Override
@@ -102,40 +100,38 @@ public class CustomerServiceImpl implements CustomerService {
     public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
         logger.info("Filtering customers by - Name: {}, Surname: {}, Technician ID: {}", name, surname, technicianId);
 
-        List<Customer> customers = new ArrayList<>();
-
-        // Apply name filter if provided
-        if (name != null && !name.isEmpty()) {
-            logger.info("Filtering by name: {}", name);
-            customers.addAll(customerRepository.filterCustomerByFirstName(name));
-        }
-
-        // Apply surname filter if provided
-        if (surname != null && !surname.isEmpty()) {
-            logger.info("Filtering by surname: {}", surname);
-            customers.addAll(customerRepository.filterCustomerBySurname(surname));
-        }
-
-        // Apply email filter if provided
-        if (email != null && !email.isEmpty()) {
-            logger.info("Filtering by email: {}", email);
-            customers.addAll(customerRepository.findByEmailCustomer(email));
-        }
-
-        // Apply technicianId filter if provided
-        if (technicianId != null && technicianId > 0) {
-            logger.info("Filtering by technicianId: {}", technicianId);
-            customers.addAll(customerRepository.filterCustomerByTechnicianID(technicianId));
-        }
-
-        // Remove duplicates and return the final list
-        if (customers.isEmpty()) {
+        if ((name == null || name.isEmpty()) &&
+                (surname == null || surname.isEmpty()) &&
+                (email == null || email.isEmpty()) &&
+                (technicianId == null || technicianId <= 0)) {
             logger.info("No filters applied, returning all customers");
-            return new ArrayList<>();  // Return empty list if no filters
+            return customerRepository.findAll();
         }
 
-        // Remove duplicates (if any)
-        return customers.stream().distinct().collect(Collectors.toList());
+        List<Customer> customers = customerRepository.findAll();
+
+        if (name != null && !name.isEmpty()) {
+            customers = customers.stream()
+                    .filter(c -> name.equalsIgnoreCase(c.getName()))
+                    .collect(Collectors.toList());
+        }
+        if (surname != null && !surname.isEmpty()) {
+            customers = customers.stream()
+                    .filter(c -> surname.equalsIgnoreCase(c.getSurname()))
+                    .collect(Collectors.toList());
+        }
+        if (email != null && !email.isEmpty()) {
+            customers = customers.stream()
+                    .filter(c -> email.equalsIgnoreCase(c.getEmail()))
+                    .collect(Collectors.toList());
+        }
+        if (technicianId != null && technicianId > 0) {
+            customers = customers.stream()
+                    .filter(c -> c.getTechnician() != null && technicianId.equals(c.getTechnician().getId()))
+                    .collect(Collectors.toList());
+        }
+
+        return customers;
     }
 
 
@@ -183,7 +179,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public List<Map<String, Object>> getTestHistoryForCustomer(String username) {
         Customer customer = customerRepository.findByEmail(username)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new NotFoundException("Customer not found"));
 
         List<Map<String, Object>> history = new ArrayList<>();
         List<Bike> bikes = customer.getBikes();

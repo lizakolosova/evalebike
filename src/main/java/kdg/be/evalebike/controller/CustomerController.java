@@ -59,8 +59,8 @@ public class CustomerController {
     }
 
     @GetMapping("/test-detail")
-    public String getLatestTest(){
-        BikeTestExecution latest = testExecutionService.getLatestTest();
+    public String getLatestTest(CustomUserDetails userDetails) {
+        BikeTestExecution latest = testExecutionService.getLatestTest(userDetails.getUsername());
         return latest==null ? "redirect:/customers/main-page" : "redirect:/customers/test-detail/" + latest.getId();
     }
 

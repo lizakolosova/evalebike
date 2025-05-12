@@ -25,6 +25,5 @@ public record AddAdminDTO(
 
         @NotBlank(message = "Password cannot be empty")
         @Size(min = 8, max = 30, message = "Password must be between 8 and 30 characters")
-        String password,
-        int super_admin_id
+        String password
 ) {}

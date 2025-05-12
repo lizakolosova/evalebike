@@ -3,6 +3,7 @@ package kdg.be.evalebike.service.implementation;
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.domain.UserStatus;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.AdminRepository;
 import kdg.be.evalebike.service.AdminService;
 import lombok.extern.slf4j.Slf4j;
@@ -42,15 +43,14 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public Admin find(String email) {
-       return adminRepository.findByEmail(email).orElseThrow(RuntimeException::new);
+       return adminRepository.findByEmail(email).orElseThrow();
     }
 
     @Override
     public Admin patch(Integer adminId, String email, String name, String surname, String phoneNumber) {
         Admin admin = adminRepository.findById(adminId)
-                .orElseThrow(() -> new RuntimeException("Admin not found with id: " + adminId));
+                .orElseThrow(() -> new NotFoundException("Admin not found with id: " + adminId));
 
-        // Only update fields that are not null
         if (email != null && !email.isEmpty()) {
             admin.setEmail(email);
         }

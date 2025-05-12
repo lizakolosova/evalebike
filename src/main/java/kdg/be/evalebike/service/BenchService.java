@@ -10,6 +10,6 @@ public interface BenchService {
     Bench getAvailableBench();
     List<Bench> getAvailableBenches();
     Bench occupyBench(Integer benchId);
-    boolean releaseBench(Long id);
+    boolean releaseBench(Integer id);
     Bench save(Bench bench);
 }

@@ -2,6 +2,8 @@ package kdg.be.evalebike.service.implementation;
 
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Bench;
+import kdg.be.evalebike.exception.BenchAlreadyOccupiedException;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.BenchRepository;
 import kdg.be.evalebike.service.BenchService;
 import org.springframework.stereotype.Service;
@@ -12,49 +14,51 @@ import java.util.List;
 @Transactional
 public class BenchServiceImpl implements BenchService {
 
-    private final BenchRepository repository;
+    private final BenchRepository benchRepository;
 
-    public BenchServiceImpl(BenchRepository repository) {
-        this.repository = repository;
+    public BenchServiceImpl(BenchRepository benchRepository) {
+        this.benchRepository = benchRepository;
     }
 
     @Override
     public Bench getAvailableBench() {
-        List<Bench> availableBenches = repository.findAvailableBench();
+        List<Bench> availableBenches = benchRepository.findAvailableBench();
         return availableBenches.isEmpty() ? null : availableBenches.get(0);
     }
 
     @Override
     public List<Bench> getAvailableBenches() {
-        return repository.findAvailableBench();
+        return benchRepository.findAvailableBench();
     }
 
     @Override
     public Bench occupyBench(Integer benchId) {
-        return repository.findAvailableBench().stream()
-                .filter(b -> b.getId().equals(benchId))
-                .findFirst()
-                .map(bench -> {
-                    bench.setActive(true);
-                    return repository.save(bench);
-                })
-                .orElse(null);
+        Bench bench = benchRepository.findById(benchId)
+                .orElseThrow(() -> new NotFoundException("Bench not found"));
+        if (bench.isActive()) {
+            throw new BenchAlreadyOccupiedException("Bench is already occupied");
+        }
+        bench.setActive(true);
+        return benchRepository.save(bench);
     }
 
+
     @Override
-    public boolean releaseBench(Long id) {
-        return repository.findById(id)
-                .map(bench -> {
-                    bench.setActive(false);
-                    repository.save(bench);
-                    return true;
-                })
-                .orElse(false);
+    public boolean releaseBench(Integer id) {
+        Bench bench = benchRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Bench not found"));
+        if (!bench.isActive()) {
+
+            return false;
+        }
+        bench.setActive(false);
+        benchRepository.save(bench);
+        return true;
     }
 
 
     @Override
     public Bench save(Bench bench) {
-        return repository.save(bench);
+        return benchRepository.save(bench);
     }
 }

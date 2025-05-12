@@ -2,28 +2,35 @@ package kdg.be.evalebike.service.implementation;
 
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.exception.NotFoundException;
+import kdg.be.evalebike.exception.InvalidTokenException;
 import kdg.be.evalebike.repository.PasswordResetTokenRepository;
 import kdg.be.evalebike.repository.UserAccountRepository;
 import kdg.be.evalebike.security.util.TokenUtil;
 import kdg.be.evalebike.service.UserAccountService;
-import org.springframework.mail.MailSender;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 @Service
 @Transactional
 public class UserAccountServiceImpl implements UserAccountService {
 
+    private static final Logger logger = LoggerFactory.getLogger(UserAccountServiceImpl.class);
+
     private final UserAccountRepository userAccountRepository;
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final MailService mailService;
 
-    public UserAccountServiceImpl(UserAccountRepository userAccountRepository, PasswordResetTokenRepository tokenRepository, PasswordEncoder passwordEncoder, MailService mailService) {
+    public UserAccountServiceImpl(UserAccountRepository userAccountRepository,
+                                  PasswordResetTokenRepository tokenRepository,
+                                  PasswordEncoder passwordEncoder,
+                                  MailService mailService) {
         this.userAccountRepository = userAccountRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
@@ -31,35 +38,29 @@ public class UserAccountServiceImpl implements UserAccountService {
     }
 
     @Override
-    public List<UserAccount> getPendingUsers() {
-        return userAccountRepository.findByStatus(UserStatus.PENDING);
-    }
-
-    @Override
     public boolean approveUser(Integer id) {
-        UserAccount userAccount = userAccountRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
-        if(userAccount instanceof Admin || userAccount instanceof Technician) {
-            if(userAccount.getStatus() != UserStatus.PENDING && userAccount.getStatus() != UserStatus.REJECTED) {
-                return false;
-            }
-            userAccount.setStatus(UserStatus.APPROVED);
-            userAccountRepository.save(userAccount);
-            return true;
-        }
-        return false;
+        return changeUserStatus(id, UserStatus.APPROVED, UserStatus.PENDING, UserStatus.REJECTED);
     }
 
     @Override
     public boolean rejectUser(Integer id) {
-        UserAccount userAccount = userAccountRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
-        if(userAccount instanceof Admin || userAccount instanceof Technician) {
-            if(userAccount.getStatus() != UserStatus.PENDING && userAccount.getStatus() != UserStatus.APPROVED) {
-                return false;
+        return changeUserStatus(id, UserStatus.REJECTED, UserStatus.PENDING, UserStatus.APPROVED);
+    }
+
+    private boolean changeUserStatus(Integer id, UserStatus newStatus, UserStatus... allowedCurrentStatuses) {
+        UserAccount userAccount = userAccountRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        if (userAccount instanceof Admin || userAccount instanceof Technician) {
+            for (UserStatus allowed : allowedCurrentStatuses) {
+                if (userAccount.getStatus() == allowed) {
+                    userAccount.setStatus(newStatus);
+                    userAccountRepository.save(userAccount);
+                    logger.info("User {} status changed to {}", id, newStatus);
+                    return true;
+                }
             }
-            userAccount.setStatus(UserStatus.REJECTED);
-            userAccountRepository.save(userAccount);
-            return true;
         }
+        logger.warn("User {} status change to {} not allowed", id, newStatus);
         return false;
     }
 
@@ -75,33 +76,36 @@ public class UserAccountServiceImpl implements UserAccountService {
 
         String link = "http://localhost:8080/users/set-password?token=" + token + "&userId=" + user.getId();
         mailService.sendPasswordSetupEmail(user.getEmail(), link);
+        logger.info("Password setup email sent to user {}", user.getId());
     }
 
     @Override
     public void setInitialPassword(Long userId, String token, String newPassword) {
         PasswordResetToken resetToken = tokenRepository.findByToken(token)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid token"));
+                .orElseThrow(() -> new InvalidTokenException("Invalid token"));
 
         if (resetToken.isUsed() || resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new IllegalStateException("Token expired or used");
+            throw new InvalidTokenException("Token expired or used");
         }
 
         UserAccount user = resetToken.getUser();
+        if (!user.getId().equals(userId.intValue())) {
+            throw new InvalidTokenException("Token does not belong to the specified user");
+        }
         user.setPassword(passwordEncoder.encode(newPassword));
         userAccountRepository.save(user);
 
         resetToken.setUsed(true);
         tokenRepository.save(resetToken);
+
+        logger.info("Initial password set for user {}", userId);
     }
 
     @Override
     public void changePassword(UserAccount currentUser, String oldPassword, String newPassword) {
-        if (!passwordEncoder.matches(oldPassword, currentUser.getPassword())) {
-            throw new SecurityException("Incorrect current password");
-        }
-
         currentUser.setPassword(passwordEncoder.encode(newPassword));
         userAccountRepository.save(currentUser);
+        logger.info("Password changed for user {}", currentUser.getId());
     }
 
     @Override
@@ -128,5 +132,5 @@ public class UserAccountServiceImpl implements UserAccountService {
 
         return Optional.empty();
     }
-
 }
+
