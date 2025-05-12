@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -45,7 +46,19 @@ public class TechnicianServiceUnitTest {
 
     @Test
     void shouldPatchTechnician() {
+        // arrange
         final Technician technician = new Technician();
+        when(technicianRepository.findById(1)).thenReturn(Optional.of(technician));
+
+        // act
+        final Technician patchedTechnician = sut.patch(1,"new_email","new_name","new_surname","254435432");
+
+        // assert
+        assertEquals("new_email", patchedTechnician.getEmail());
+        assertEquals("new_name", patchedTechnician.getName());
+        assertEquals("new_surname", patchedTechnician.getSurname());
+        assertEquals("254435432", patchedTechnician.getPhoneNumber());
+        assertEquals(technician,patchedTechnician);
 
     }
 
