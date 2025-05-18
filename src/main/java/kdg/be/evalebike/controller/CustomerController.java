@@ -110,7 +110,7 @@ public class CustomerController {
                 .map(BikeViewModel::fromBike)
                 .toList();
         if (!bikes.isEmpty()) {
-            mav.addObject("bike", getLastBike(bikes)); //continue edo
+            mav.addObject("bike", getLastBike(bikes));
         } else {
             mav.addObject("bike", null);
         }

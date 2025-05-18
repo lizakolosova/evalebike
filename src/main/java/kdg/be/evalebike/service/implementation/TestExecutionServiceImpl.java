@@ -24,26 +24,26 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     private final BikeTestExecutionRepository testExecutionRepository;
     private final BikeTestTypeRepository testTypeRepository;
     private final BikeRepository bikeRepository;
-    private final TechnicianRepository technicianRepository;
     private final CustomerRepository customerRepository;
     private final TestResultRepository testResultRepository;
     private final TestCriteriaRepository testCriteriaRepository;
+    private final CustomerTechnicianRepository customerTechnicianRepository;
 
     public TestExecutionServiceImpl(
             BikeTestExecutionRepository testExecutionRepository,
             BikeTestTypeRepository testTypeRepository,
             BikeRepository bikeRepository,
-            TechnicianRepository technicianRepository,
             CustomerRepository customerRepository,
             TestResultRepository testResultRepository,
-            TestCriteriaRepository testCriteriaRepository) {
+            TestCriteriaRepository testCriteriaRepository,
+            CustomerTechnicianRepository customerTechnicianRepository) {
         this.testExecutionRepository = testExecutionRepository;
         this.testTypeRepository = testTypeRepository;
         this.bikeRepository = bikeRepository;
-        this.technicianRepository = technicianRepository;
         this.customerRepository = customerRepository;
         this.testResultRepository = testResultRepository;
         this.testCriteriaRepository = testCriteriaRepository;
+        this.customerTechnicianRepository = customerTechnicianRepository;
     }
 
     @Override
@@ -92,7 +92,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     @Override
     public BikeTestExecution getLatestTestForTechnician(int technicianId) {
         logger.info("Fetching latest test execution for technicianId: {}", technicianId);
-        BikeTestExecution execution = testExecutionRepository.findFirstByBike_Customer_Technician_IdOrderByExecutedAtDesc(technicianId);
+        BikeTestExecution execution = testExecutionRepository.findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(technicianId);
         if (execution == null) {
             throw new NotFoundException("No test executions found for technicianId: " + technicianId);
         }
@@ -279,19 +279,17 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return Math.sqrt(variance);
     }
 
-
     @Override
     public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type) {
         logger.info("Fetching all executions for location of technicianId: {}, brand: {}, type: {}", technicianId, brand, type);
         if (brand != null && brand.isBlank()) brand = null;
         if (type != null && type.isBlank()) type = null;
 
-        int locationId = technicianRepository.findById(technicianId)
-                .orElseThrow(() -> new NotFoundException("Technician not found"))
-                .getLocation()
-                .getId();
+        List<Integer> customerIds = customerTechnicianRepository.findCustomerIdsByTechnicianId(technicianId);
+        logger.info("Customer IDs: {}", customerIds);
 
-        List<Customer> customers = customerRepository.findByLocationIdWithBikes(locationId);
+        List<Customer> customers = customerRepository.findByIdInWithBikes(customerIds);
+        logger.info("Customers: {}", customers);
 
         String finalBrand = brand;
         String finalType = type;
@@ -303,9 +301,13 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                 )
                 .map(Bike::getId)
                 .toList();
+        logger.info("Filtered Bike IDs: {}", filteredBikeIds);
 
-        return filteredBikeIds.stream()
+        List<BikeTestExecution> executions = filteredBikeIds.stream()
                 .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
                 .toList();
+        logger.info("Executions found: {}", executions.size());
+
+        return executions;
     }
 }

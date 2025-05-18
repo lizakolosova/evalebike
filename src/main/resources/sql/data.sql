@@ -41,18 +41,21 @@ INSERT INTO technicians (id, name, phone_number, created_date, surname, location
                                                                                                    (5, 'Emily', '8765432109',  '2025-03-10', 'Reed', 2);
 
 -- Insert into customers
-INSERT INTO customers (id, name, phone_number, technician_id, created_date, surname) VALUES
-                                                                                         (6, 'Oliver', '5551234567', 4, '2025-03-10', 'Smith'),
-                                                                                         (7, 'Sophia', '4449876543', 5, '2025-03-10', 'Johnson'),
-                                                                                         (8, 'Ethan', '4449876543', 5, '2025-03-10', 'White'),
-                                                                                         (9, 'Isabella', '4449876543', 5, '2025-03-10', 'Davis'),
-                                                                                         (10, 'Liam', '4449876543', 4, '2025-03-10', 'Moore'),
-                                                                                         (11, 'Chloe', '4449876543', 4, '2025-03-10', 'Taylor'),
-                                                                                         (12, 'Noah', '4449876543', 5, '2025-03-10', 'Anderson'),
-                                                                                         (13, 'Ava', '4449876543', 4, '2025-03-10', 'Thomas'),
-                                                                                         (14, 'William', '4449876543', 5, '2025-03-10', 'Jackson'),
-                                                                                         (15, 'Mia', '4449876543', 5, '2025-03-10', 'Martin'),
-                                                                                         (16, 'Benjamin', '4449876543', 5, '2025-03-10', 'Lee');
+INSERT INTO customers (id, name, phone_number, created_date, surname) VALUES
+                                                                                         (6, 'Oliver', '5551234567',  '2025-03-10', 'Smith'),
+                                                                                         (7, 'Sophia', '4449876543',  '2025-03-10', 'Johnson'),
+                                                                                         (8, 'Ethan', '4449876543',  '2025-03-10', 'White'),
+                                                                                         (9, 'Isabella', '4449876543',  '2025-03-10', 'Davis'),
+                                                                                         (10, 'Liam', '4449876543',  '2025-03-10', 'Moore'),
+                                                                                         (11, 'Chloe', '4449876543',  '2025-03-10', 'Taylor'),
+                                                                                         (12, 'Noah', '4449876543',  '2025-03-10', 'Anderson'),
+                                                                                         (13, 'Ava', '4449876543',  '2025-03-10', 'Thomas'),
+                                                                                         (14, 'William', '4449876543',  '2025-03-10', 'Jackson'),
+                                                                                         (15, 'Mia', '4449876543',  '2025-03-10', 'Martin'),
+                                                                                         (16, 'Benjamin', '4449876543',  '2025-03-10', 'Lee');
+
+INSERT INTO customer_technicians (customer_id, technician_id) VALUES
+                                                                  (6,4);
 -- Insert additional benches
 INSERT INTO benches (is_active, location_id) VALUES
                                                  (true, 1),  -- Active bench (location_id = 3)
@@ -93,31 +96,6 @@ INSERT INTO test_executions (id, test_type_id) VALUES (5, 1);
 -- Insert into test_types (for the STRESS test type)
 INSERT INTO test_types (test_name) VALUES
     ('STRESS'),('FAST'),('EFFICIENT'),('MANUAL');
-
--- Insert into test_criterias
-INSERT INTO test_criterias (criteria, units) VALUES
-                                                 ('timestamp', NULL),
-                                                 ('batteryVoltage', 'V'),
-                                                 ('batteryCurrent', 'A'),
-                                                 ('batteryCapacity', 'Ah'),
-                                                 ('batteryTemperatureCelsius', '°C'),
-                                                 ('chargeStatus', NULL),
-                                                 ('assistanceLevel', NULL),
-                                                 ('torqueCrankNm', 'Nm'),
-                                                 ('bikeWheelSpeedKmh', 'km/h'),
-                                                 ('cadanceRpm', 'rpm'),
-                                                 ('engineRpm', 'rpm'),
-                                                 ('enginePowerWatt', 'W'),
-                                                 ('wheelPowerWatt', 'W'),
-                                                 ('rollTorque', 'Nm'),
-                                                 ('loadcellN', 'N'),
-                                                 ('rolHz', 'Hz'),
-                                                 ('horizontalInclination', '°'),
-                                                 ('verticalInclination', '°'),
-                                                 ('loadPower', 'W'),
-                                                 ('statusPlug', NULL);
-
-
 
 -- Insert additional error logs
 INSERT INTO error_logs (description, error_date, bench_id) VALUES

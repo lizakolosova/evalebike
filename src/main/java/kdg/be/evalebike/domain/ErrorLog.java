@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "error_logs") // Ensure the table name matches your database
+@Table(name = "error_logs")
 public class ErrorLog {
 
     @Id
@@ -29,5 +29,5 @@ public class ErrorLog {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bench_id", referencedColumnName = "id")
-    private Bench bench; // Link the error to a specific bench
+    private Bench bench;
 }

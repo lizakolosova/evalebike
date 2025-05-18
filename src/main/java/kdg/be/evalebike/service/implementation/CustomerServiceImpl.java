@@ -1,13 +1,14 @@
 package kdg.be.evalebike.service.implementation;
 
-import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.*;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.UserAccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.support.BeanDefinitionDsl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,7 +43,7 @@ public class CustomerServiceImpl implements CustomerService {
         final Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> NotFoundException.forCustomer(customerId));
 
-        customer.setTechnician(null);
+        customer.setCustomerTechnicians(null);
         customerRepository.save(customer);
 
         List<Bike> bikes = customer.getBikes();
@@ -53,17 +54,27 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer save(Customer customer) {
+    public Customer save(Customer customer, CustomUserDetails customUserDetails) {
         logger.info("Create new customer");
         try {
             if (customer.getName() == null || customer.getName().isEmpty()) {
                 logger.error("Customer name is invalid: {}", customer.getName());
                 throw NotFoundException.forCustomer(customer.getId());
             }
-            customer.setStatus(UserStatus.APPROVED);
-            customerRepository.save(customer);
-            userAccountService.sendPasswordSetupEmail(customer);
-            return customer;
+            if(Objects.equals(customUserDetails.getUser().getRole(), "ADMIN") || Objects.equals(customUserDetails.getUser().getRole(), "SUPERADMIN")) {
+                customer.setStatus(UserStatus.APPROVED);
+                customer.setCustomerTechnicians(customer.getCustomerTechnicians());
+                customerRepository.save(customer);
+                userAccountService.sendPasswordSetupEmail(customer);
+                return customer;
+            }
+            else {
+                customer.setStatus(UserStatus.APPROVED);
+                customer.setCustomerTechnicians(customer.setCustomerTechnicians(.););
+                customerRepository.save(customer);
+                userAccountService.sendPasswordSetupEmail(customer);
+                return customer;
+            }
         } catch (RuntimeException e) {
             logger.error(e.getMessage());
             throw e;
@@ -81,20 +92,9 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<Customer> findAll() {
-        return customerRepository.findAll();
-    }
-
-    @Override
     public Customer getCustomerByEmail(String email) {
         return customerRepository.findByEmail(email).orElseThrow();
     }
-
-    @Override
-    public Optional<Bike> getBikesForCustomer(Integer customerId) {
-        return bikeRepository.findByCustomerId(customerId);
-    }
-
 
     @Override
     public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
@@ -127,10 +127,12 @@ public class CustomerServiceImpl implements CustomerService {
         }
         if (technicianId != null && technicianId > 0) {
             customers = customers.stream()
-                    .filter(c -> c.getTechnician() != null && technicianId.equals(c.getTechnician().getId()))
+                    .filter(c -> c.getCustomerTechnicians() != null &&
+                            c.getCustomerTechnicians().stream()
+                                    .map(CustomerTechnician::getTechnician)
+                                    .anyMatch(t -> t.getId().equals(technicianId)))
                     .collect(Collectors.toList());
         }
-
         return customers;
     }
 
