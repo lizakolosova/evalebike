@@ -24,6 +24,7 @@ public class SecurityConfig {
                                 antMatcher("/api/users/*/password")).permitAll()
                         .requestMatchers("/login", "/register").permitAll()
                         .requestMatchers("/admins/**").hasAnyRole("ADMIN", "SUPERADMIN")
+                        .requestMatchers("/api/admins/errors/**").hasRole("ADMIN")
                         .requestMatchers("/admins").hasAnyRole("ADMIN", "SUPERADMIN")
                         .requestMatchers("/technicians/**").hasAnyRole("TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers("/superadmins/**").hasRole("SUPERADMIN")

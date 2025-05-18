@@ -33,8 +33,9 @@
     color: #dc3545; /* Red for Errors */
 }
 .activity-list {
-    list-style-type: none;
+    list-style: none;
     padding: 0;
+    margin: 0;
 }
 
 .activity-list,
@@ -46,7 +47,8 @@
 .activity-item {
     background-color: #f9f9f9;
     margin: 5px 0;
-    padding: 10px;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f1f1f1;
     border-left: 5px solid #ff4444;
     transition: transform 0.2s, box-shadow 0.2s;
 }
@@ -56,4 +58,56 @@
 }
 .activity-item.update {
     border-left-color: #007bff;
+}
+
+.error-count-link {
+    font-size: 1.5rem;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.error-count-link:hover {
+    color: #dc3545;
+    text-decoration: underline;
+}
+
+/* Error Status Container */
+.error-status-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.error-status-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.status-number {
+    font-weight: bold;
+    font-size: 1.1rem;
+    min-width: 1.5rem;
+    text-align: right;
+}
+
+/* Status-specific number colors */
+.status-number {
+    color: #dc3545; /* Red for NEW */
+}
+
+.status-number.in-progress {
+    color: #ffc107; /* Yellow for IN PROGRESS */
+}
+
+.status-number.resolved {
+    color: #28a745; /* Green for RESOLVED */
+}
+
+.status-text {
+    font-size: 0.9rem;
+    color: #495057;
 }
