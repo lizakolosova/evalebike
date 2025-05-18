@@ -47,25 +47,8 @@ public class AdminApiController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid admin data");
         }
 
-        // Get current user details from the authentication object
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        // Retrieve the actual User object (Admin, SuperAdmin, etc.)
-        Object currentUser = customUserDetails.getUser();
+        UserStatus status = getUserStatus(authentication);
 
-        UserStatus status;
-
-        // Check if the current user is a SuperAdmin
-        if (currentUser instanceof SuperAdmin) {
-            status = UserStatus.APPROVED; // SuperAdmin adds Admin -> APPROVED
-        } else if (currentUser instanceof Admin currentAdmin) {
-            // Determine if the admin is adding themselves or another admin
-            status = UserStatus.PENDING;
-        } else {
-            // Unauthorized user type
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
-        }
-
-        // Now create the new admin with the determined status
         Admin admin = adminService.add(
                 addAdminDto.name(),
                 addAdminDto.surname(),
@@ -79,6 +62,22 @@ public class AdminApiController {
                 .body(adminMapper.toAdminDto(admin));
     }
 
+    private static UserStatus getUserStatus(Authentication authentication) {
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        Object currentUser = customUserDetails.getUser();
+
+        UserStatus status;
+
+        if (currentUser instanceof SuperAdmin) {
+            status = UserStatus.APPROVED;
+        } else if (currentUser instanceof Admin) {
+            status = UserStatus.PENDING;
+        } else {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
+        }
+        return status;
+    } //I think I can move it to user service
+
     @PostMapping("/{id}/locations")
     public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
@@ -90,7 +89,6 @@ public class AdminApiController {
 
     }
 
-    //As an administrator, I want to be able to go to the user page and search a user using filters so that I can easily find any user, no matter if they are a technician or a customer.
     @PostMapping("/filter")
     public ResponseEntity<List<CustomerFilterDTO>> filter(@RequestParam(required = false) Integer id,
                                                           @RequestParam(required = false) String name,
@@ -98,15 +96,12 @@ public class AdminApiController {
                                                           @RequestParam(required = false) String email,
                                                           @RequestParam(required = false) Integer technicianId) {
 
-        // Set technicianId to 0 if not provided
         technicianId = technicianId != null ? technicianId : 0;
 
-        // Call service to filter customers
         List<Customer> customers = customerService.filterCustomers(id,name, surname, email, technicianId);
 
-        // Convert to CustomerFilterDTO
         List<CustomerFilterDTO> responseDTOs = customers.stream()
-                .map(customerMapper::toFilterDTO) // Use the new mapping method
+                .map(customerMapper::toFilterDTO)
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(responseDTOs);

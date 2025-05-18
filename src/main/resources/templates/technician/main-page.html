@@ -57,7 +57,7 @@
                     </div>
                     <div class="customer-content">
                         <p>Check out your latest test.</p>
-                        <a th:href="@{/technicians/customer}" class="btn btn-primary">
+                        <a th:href="@{/technicians/completedtest/{id}(id=${testId})}" class="btn btn-primary">
                             Select <i class="fas fa-arrow-right ms-2"></i>
                         </a>
                     </div>

@@ -2,10 +2,10 @@ package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.service.UserAccountService;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Optional;
 
@@ -20,19 +20,18 @@ public class UserController {
     }
 
     @GetMapping("/set-password")
-    public String showSetPasswordPage(
+    public ModelAndView showSetPasswordPage(
             @RequestParam String token,
-            @RequestParam Integer userId,
-            Model model) {
-
+            @RequestParam Integer userId) {
         Optional<String> error = userAccountService.validatePasswordSetupToken(token, userId);
         if (error.isPresent()) {
-            model.addAttribute("error", error.get());
-            return "user/password-error";
+            ModelAndView modelAndView = new ModelAndView( "user/password-error");
+            modelAndView.addObject("error", error.get());
+            return modelAndView;
         }
-
-        model.addAttribute("token", token);
-        model.addAttribute("userId", userId);
-        return "user/password-set-form";
+        ModelAndView modelAndView = new ModelAndView( "user/password-set-form");
+        modelAndView.addObject("token", token);
+        modelAndView.addObject("userId", userId);
+        return modelAndView;
     }
 }

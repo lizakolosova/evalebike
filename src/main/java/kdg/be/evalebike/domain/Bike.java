@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Map;
+
 @Setter
 @Getter
 @NoArgsConstructor
@@ -32,10 +34,6 @@ public class Bike {
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     private Customer customer;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bench_id", referencedColumnName = "id")
-    private Bench bench;
-
     @Column(name = "battery_capacity")
     private Double batteryCapacity;
 
@@ -50,6 +48,12 @@ public class Bike {
 
     @Column(name = "engine_torque")
     private Double engineTorque;
+
+    @ElementCollection
+    @CollectionTable(name = "bike_inspection_results", joinColumns = @JoinColumn(name = "bike_id"))
+    @MapKeyColumn(name = "inspection_type")
+    @Column(name = "inspection_result")
+    private Map<String, Integer> inspectionResults; //visual inspection
 
     @Override
     public String toString() {

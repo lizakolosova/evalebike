@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -124,100 +125,163 @@
 
                         <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
 
-                            <!-- Bike Details Section -->
-                            <div id="bikeDetails">
-                                <h1 class="modal-text">Bike Details</h1>
-                                <p class="modal-text">Enter bike information below</p>
+                        <!-- Bike Details Section -->
+                        <div id="bikeDetails">
+                            <h1 class="modal-text">Bike Details</h1>
+                            <p class="modal-text">Enter bike information below</p>
 
-                                <div class="form-group">
-                                    <label for="bikeBrand">Bike Brand</label>
-                                    <input type="text" class="form-control" id="bikeBrand" name="bikeBrand" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="motorType">Motor Type</label>
-                                    <input type="text" class="form-control" id="motorType" name="motorType" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="visualInspection">Visual Inspection Notes</label>
-                                    <textarea class="form-control" id="visualInspection" name="visualInspection" rows="3" required></textarea>
-                                </div>
-
-                                <button type="button" class="btn btn-success" onclick="showOtherDetails()">
-                                    <i class="fas fa-check-circle me-2"></i>Next
-                                </button>
-
+                            <div class="form-group">
+                                <label for="bikeBrand">Bike Brand</label>
+                                <input type="text" class="form-control" id="bikeBrand" name="bikeBrand" required>
                             </div>
 
-                            <!-- Additional Bike Details Section -->
-                            <div id="otherDetails" style="display: none;">
-                                <h1 class="modal-text">Additional Details</h1>
-                                <p class="modal-text">Enter additional bike information below</p>
-
-                                <div class="form-group">
-                                    <label for="batteryCapacity">Battery Capacity (Wh)</label>
-                                    <input type="number" class="form-control" id="batteryCapacity" name="batteryCapacity" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="maxSupport">Max Support (kg)</label>
-                                    <input type="number" class="form-control" id="maxSupport" name="maxSupport" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="enginePowerMax">Engine Power Max (W)</label>
-                                    <input type="number" class="form-control" id="enginePowerMax" name="enginePowerMax" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="enginePowerNominal">Engine Power Nominal (W)</label>
-                                    <input type="number" class="form-control" id="enginePowerNominal" name="enginePowerNominal" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="engineTorque">Engine Torque (Nm)</label>
-                                    <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
-                                </div>
-
-                                <button type="button" class="btn btn-success" onclick="showSummary()">
-                                    <i class="fas fa-check-circle me-2"></i>Continue
-                                </button>
+                            <div class="form-group">
+                                <label for="motorType">Motor Type</label>
+                                <input type="text" class="form-control" id="motorType" name="motorType" required>
                             </div>
 
-                                <!-- Summary part -->
-                                <div id="summaryDetails" style="display: none;">
+                            <div class="form-group">
+                                <label for="visualInspection">Visual Inspection Notes</label>
+                                <textarea class="form-control" id="visualInspection" name="visualInspection" rows="3" required></textarea>
+                            </div>
 
-                                    <div class="tab-content" id="summaryTabContent">
+                            <button type="button" class="btn btn-success" onclick="showOtherDetails()">
+                                <i class="fas fa-check-circle me-2"></i>Next
+                            </button>
 
-                                        <h1 class="modal-text">Summary</h1>
+                        </div>
 
-                                        <!-- Bike Summary Tab -->
-                                        <div class="tab-pane fade" id="bikeSummary" role="tabpanel" aria-labelledby="bike-tab">
-                                            <p><strong>Bike Brand:</strong> <span id="summaryBikeBrand"></span></p>
-                                            <p><strong>Motor Type:</strong> <span id="summaryMotorType"></span></p>
-                                            <p><strong>Visual Inspection:</strong> <span id="summaryVisualInspection"></span></p>
-                                        </div>
+                        <!-- Additional Bike Details Section -->
+                        <div id="otherDetails" style="display: none;">
+                            <h1 class="modal-text">Additional Details</h1>
+                            <p class="modal-text">Enter additional bike information below</p>
 
-                                        <!-- Additional Details Summary Tab -->
-                                        <div class="tab-pane fade" id="additionalSummary" role="tabpanel" aria-labelledby="additional-tab">
-                                            <p><strong>Battery Capacity (Wh):</strong> <span id="summaryBatteryCapacity"></span></p>
-                                            <p><strong>Max Support (kg):</strong> <span id="summaryMaxSupport"></span></p>
-                                            <p><strong>Engine Power Max (W):</strong> <span id="summaryEnginePowerMax"></span></p>
-                                            <p><strong>Engine Power Nominal (W):</strong> <span id="summaryEnginePowerNominal"></span></p>
-                                            <p><strong>Engine Torque (Nm):</strong> <span id="summaryEngineTorque"></span></p>
-                                        </div>
-                                    </div>
-                                    <!-- submit and back buttons -->
-                                    <div class="d-flex justify-content-between mt-3">
-                                        <button type="button" class="btn btn-secondary" onclick="showOtherDetails()">
-                                            <i class="fas fa-arrow-left me-2"></i>Back
-                                        </button>
-                                        <button type="button" class="btn btn-success" onclick="submitForm(event)" th:data-customer-id="${customerId}">
-                                            <i class="fas fa-check me-2"></i>Submit
-                                        </button>
-                                    </div>
+                            <div class="form-group">
+                                <label for="batteryCapacity">Battery Capacity (Wh)</label>
+                                <input type="number" class="form-control" id="batteryCapacity" name="batteryCapacity" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="maxSupport">Max Support (kg)</label>
+                                <input type="number" class="form-control" id="maxSupport" name="maxSupport" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="enginePowerMax">Engine Power Max (W)</label>
+                                <input type="number" class="form-control" id="enginePowerMax" name="enginePowerMax" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="enginePowerNominal">Engine Power Nominal (W)</label>
+                                <input type="number" class="form-control" id="enginePowerNominal" name="enginePowerNominal" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="engineTorque">Engine Torque (Nm)</label>
+                                <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
+                            </div>
+
+                            <button type="button" class="btn btn-success" onclick="showInspectionDetails()">
+                                <i class="fas fa-check-circle me-2"></i>Continue
+                            </button>
+                        </div>
+
+                        <!-- Inspection Ratings -->
+                        <div id="inspectionDetails" style="display: none;">
+                            <h1 class="modal-text">Inspection Ratings</h1>
+                            <p class="modal-text">Rate the following aspects of the bike:</p>
+
+                            <div class="form-group">
+                                <label for="lightningRating">Lightning</label>
+                                <select class="form-control" id="lightningRating" name="lightningRating" required>
+                                    <option value="0">- (Very Bad)</option>
+                                    <option value="1">- (Bad)</option>
+                                    <option value="2">**** (Neutral)</option>
+                                    <option value="3">+ (Good)</option>
+                                    <option value="4">++ (Very Good)</option>
+                                    <option value="5">n.v.t (Not Applicable)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="brakeRating">Brake</label>
+                                <select class="form-control" id="brakeRating" name="brakeRating" required>
+                                    <option value="0">- (Very Bad)</option>
+                                    <option value="1">- (Bad)</option>
+                                    <option value="2">**** (Neutral)</option>
+                                    <option value="3">+ (Good)</option>
+                                    <option value="4">++ (Very Good)</option>
+                                    <option value="5">n.v.t (Not Applicable)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tireRating">Tire Quality</label>
+                                <select class="form-control" id="tireRating" name="tireRating" required>
+                                    <option value="0">- (Very Bad)</option>
+                                    <option value="1">- (Bad)</option>
+                                    <option value="2">**** (Neutral)</option>
+                                    <option value="3">+ (Good)</option>
+                                    <option value="4">++ (Very Good)</option>
+                                    <option value="5">n.v.t (Not Applicable)</option>
+                                </select>
+                            </div>
+
+                            <button type="button" class="btn btn-success" onclick="showSummary()">
+                                <i class="fas fa-check-circle me-2"></i>Continue
+                            </button>
+                        </div>
+
+                        <!-- Summary part -->
+                        <div id="summaryDetails" style="display: none;">
+                            <h1 class="modal-text">Summary</h1>
+                            <p class="modal-text">Please review the bike information</p>
+
+                            <!-- Nav tabs for summary -->
+                            <ul class="nav nav-tabs" id="summaryTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="bike-tab" data-bs-toggle="tab" data-bs-target="#bikeSummary" type="button" role="tab" aria-controls="bikeSummary" aria-selected="true">Bike Details</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="additional-tab" data-bs-toggle="tab" data-bs-target="#additionalSummary" type="button" role="tab" aria-controls="additionalSummary" aria-selected="false">Technical Specs</button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content pt-3" id="summaryTabContent">
+                                <!-- Bike Summary Tab -->
+                                <div class="tab-pane fade show active" id="bikeSummary" role="tabpanel" aria-labelledby="bike-tab">
+                                    <h3>Basic Info</h3>
+                                    <p><strong>Bike Brand:</strong> <span id="summaryBikeBrand"></span></p>
+                                    <p><strong>Motor Type:</strong> <span id="summaryMotorType"></span></p>
+                                    <p><strong>Visual Inspection:</strong> <span id="summaryVisualInspection"></span></p>
+
+                                    <h3>Ratings</h3>
+                                    <p><strong>Lightning:</strong> <span id="summaryLightningRating"></span></p>
+                                    <p><strong>Brake:</strong> <span id="summaryBrakeRating"></span></p>
+                                    <p><strong>Tire Quality:</strong> <span id="summaryTireRating"></span></p>
                                 </div>
+
+                                <!-- Additional Details Summary Tab -->
+                                <div class="tab-pane fade" id="additionalSummary" role="tabpanel" aria-labelledby="additional-tab">
+                                    <h3>Technical Specifications</h3>
+                                    <p><strong>Battery Capacity (Wh):</strong> <span id="summaryBatteryCapacity"></span></p>
+                                    <p><strong>Max Support (kg):</strong> <span id="summaryMaxSupport"></span></p>
+                                    <p><strong>Engine Power Max (W):</strong> <span id="summaryEnginePowerMax"></span></p>
+                                    <p><strong>Engine Power Nominal (W):</strong> <span id="summaryEnginePowerNominal"></span></p>
+                                    <p><strong>Engine Torque (Nm):</strong> <span id="summaryEngineTorque"></span></p>
+                                </div>
+                            </div>
+
+                            <!-- submit and back buttons -->
+                            <div class="d-flex justify-content-between mt-3">
+                                <button type="button" class="btn btn-secondary" onclick="showInspectionDetails()">
+                                    <i class="fas fa-arrow-left me-2"></i>Back
+                                </button>
+                                <button type="button" class="btn btn-success" onclick="submitForm(event)" th:data-customer-id="${customerId}">
+                                    <i class="fas fa-check me-2"></i>Submit
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -1,17 +1,88 @@
-
 stages:
+  - test
+  - build
   - deploy
+  - destroy
 
+image: gradle:7.6.1-jdk17
 
-deploy:
-  image: ubuntu:24.04
-  stage: deploy
+services:
+  - name: docker:dind
+    command: ["--mtu=1450"]
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DEPLOY_URL: https://team3.westeurope.cloudapp.azure.com/
+
+cache:
+  paths:
+    - .gradle/caches
+    - .gradle/wrapper
+
+test:
+  stage: test
+  before_script:
+    - chmod +x gradlew
+  script:
+    - echo "Running tests..."
+    - ./gradlew test --info
   only:
     - main
+
+build:
+  stage: build
   before_script:
-    - install -m 600 -D /dev/null ~/.ssh/id_rsa
-    - ssh-keyscan -H 20.56.28.123 >> ~/.ssh/known_hosts
+    - chmod +x gradlew
+    - echo "Logging into Docker Registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-      - ssh $SSH_USER@$SSH_HOST "cd $WORK_DIR && git checkout @MAIN_BRANCH && git pull & exit"
-  # after_script:
-  #   -rm -rf /.ssh    
+    - echo "Building application..."
+    - ./gradlew build --info
+    - docker build -t "$CI_REGISTRY_IMAGE/app:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/app:latest"
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  image: docker:latest
+  services:
+    - name: docker:dind
+      command: ["--mtu=1450"]
+  environment:
+    name: production
+    url: $DEPLOY_URL
+  before_script:
+    - echo "Logging into Docker Registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - echo "$SSH_PRIVATE_KEY" > id_ed25519
+    - chmod 600 id_ed25519
+    - mkdir -p ~/.ssh
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+    - echo "Deploying application using docker-compose..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && sudo docker compose pull && sudo docker compose up -d --force-recreate app"
+  only:
+    - main
+
+destroy:
+  stage: destroy
+  script:
+    - echo "$SSH_PRIVATE_KEY" > id_ed25519
+    - chmod 600 id_ed25519
+    - mkdir -p ~/.ssh
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+    - echo "Removing unused Docker images (not running)..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "sudo docker image prune -af"
+
+    - echo "Removing unused Docker volumes..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "sudo docker volume prune -f"
+
+    - echo "Removing unused Docker networks..."
+    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "sudo docker network prune -f"
+
+    - echo "Clean complete — application remains running and accessible."
+  when: manual
+  only:
+    - main

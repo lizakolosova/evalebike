@@ -36,7 +36,7 @@ public class Customer extends UserAccount {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "technician_id", referencedColumnName = "id",foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
-    private Technician technician;
+    private Technician technician; //// look it up
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     private List<Bike> bikes;
@@ -45,11 +45,6 @@ public class Customer extends UserAccount {
         if(this.bikes==null)this.bikes=new ArrayList<>();
         b.setCustomer(this);
         this.bikes.add(b);
-    }
-
-    public Bike getLastBike(){
-        if(this.bikes == null || this.bikes.isEmpty())return null;
-        return this.bikes.get(bikes.toArray().length - 1);
     }
 
     @Override

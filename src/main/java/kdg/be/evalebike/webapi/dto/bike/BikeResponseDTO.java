@@ -1,6 +1,6 @@
 package kdg.be.evalebike.webapi.dto.bike;
 
-import org.antlr.v4.runtime.misc.NotNull;
+import java.util.Map;
 
 public record BikeResponseDTO(
         Integer id,
@@ -8,9 +8,10 @@ public record BikeResponseDTO(
         String motorType,
         String description,
         Integer customerId,
-        Double batteryCapacity,  // added field
-        Double maxSupport,  // added field
-        Double enginePowerMax,  // added field
-        Double enginePowerNominal,  // added field
-        Double engineTorque  // added field
+        Double batteryCapacity,
+        Double maxSupport,
+        Double enginePowerMax,
+        Double enginePowerNominal,
+        Double engineTorque,
+        Map<String, Integer> inspectionResults
 ) {}

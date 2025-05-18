@@ -16,18 +16,17 @@
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">>
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/test-details.css}">
+
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
-
-
 </head>
 <body>
 
 <!-- NAVBAR -->
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<!-- CONTENT -->
 <div class="dashboard-container">
     <div class="container py-4">
 
@@ -55,8 +54,14 @@
                 <div class="card2 p-4">
                     <h3 class="mb-3">Bike Details</h3>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item2"><strong>Brand:</strong> <span th:text="${bikeBrand}">eVALeBike</span></li>
-                        <li class="list-group-item2"><strong>Motor Type:</strong> <span th:text="${bikeType}">Mid Drive</span></li>
+                        <li class="list-group-item2">
+                            <strong>Brand:</strong>
+                            <span th:text="${bikeBrand}">eVALeBike</span>
+                        </li>
+                        <li class="list-group-item2">
+                            <strong>Motor Type:</strong>
+                            <span th:text="${bikeType}">Mid Drive</span>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -67,20 +72,57 @@
                     <h3 class="mb-3">Bike Quality Rating</h3>
 
                     <!-- Rating Bar -->
-                    <div class="rating-bar-container">
-                        <div class="rating-arrow" id="rating-arrow">
+                    <div class="rating-bar-container position-relative">
+                        <div class="rating-arrow position-absolute" id="rating-arrow">
                             <i class="fas fa-caret-down"></i>
                         </div>
                     </div>
 
                     <!-- Grade Labels -->
-                    <div class="grade-labels">
+                    <div class="grade-labels d-flex justify-content-between">
                         <span>F</span><span>D</span><span>C</span><span>B</span><span>A</span><span>A+</span>
                     </div>
 
                     <!-- Rating Text -->
-                    <div class="rating-text text-center fw-bold" id="rating-text"></div>
-                    <div class="rating-description text-center" id="rating-description"></div>
+                    <div class="rating-text text-center fw-bold"
+                         id="rating-text"
+                         th:attr="data-rating=${rating}, data-battery-score=${batteryScore}, data-deviation-score=${deviationScore}"
+                         th:text="${rating}">A</div>
+                    <div class="rating-description text-center text-muted" id="rating-description"></div>
+
+                    <!-- More Info Button -->
+                    <div class="text-center mt-3">
+                        <button class="info-toggle-btn" id="toggle-details-btn" title="More Info">
+                            <i class="fas fa-info"></i>
+                        </button>
+                    </div>
+
+
+                    <!-- Slide-Down Section -->
+                    <div id="rating-details" class="rating-details-collapsible">
+                        <div class="p-3 border rounded bg-light shadow-sm d-flex flex-column gap-3">
+
+                            <!-- Battery Health -->
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fas fa-battery-half fa-2x text-success" id="battery-icon"></i>
+                                <div>
+                                    <div class="fw-semibold">Battery Health Score</div>
+                                    <div id="battery-score" th:text="${batteryScore}">--</div>
+                                </div>
+                            </div>
+
+                            <!-- Performance Deviation -->
+                            <div class="d-flex align-items-center gap-3">
+                                <i class="fas fa-tachometer-alt fa-2x text-warning"></i>
+                                <div>
+                                    <div class="fw-semibold">Performance Deviation Score</div>
+                                    <div id="deviation-score" th:text="${deviationScore}">--</div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -91,7 +133,7 @@
                 <div class="card2 p-4">
                     <h3 class="mb-3">Test Results</h3>
                     <ul class="list-group">
-                        <li class="list-group-item2" th:each="entry : ${testResults}">
+                        <li class="list-group-item" th:each="entry : ${testResults}">
                             <strong th:text="${entry.key} + ':'"></strong>
                             <i class="fas"
                                th:classappend="${entry.value} ? 'fa-check-circle text-success' : 'fa-times-circle text-danger'">
@@ -104,10 +146,14 @@
         </div>
 
     </div>
+    <div class="text-center mt-4">
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
+            <i class="fas fa-qrcode me-2"></i> Show QR Code
+        </button>
+    </div>
 </div>
 
-<script src="/js/test-details.js" type="module"></script>
-
+<!-- QR Modal -->
 <div class="modal fade" id="qrCodeModal" tabindex="-1" aria-labelledby="qrCodeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content text-center">
@@ -122,6 +168,9 @@
         </div>
     </div>
 </div>
+
+<!-- Custom JS -->
+<script src="/js/test-details.js" type="module"></script>
 
 </body>
 </html>

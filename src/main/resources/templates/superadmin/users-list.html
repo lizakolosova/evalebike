@@ -49,7 +49,7 @@
                 <div class="search-info-card">
                     <div class="d-flex border-bottom py-3 fw-bold fs-5">
                         <div class="col-2">Username</div>
-                        <div class="col-2">Surname</div>
+                        <div class="col-2">Name</div>
                         <div class="col-2">Phone Number</div>
                         <div class="col-2">Role</div>
                         <div class="col-2">Status</div>
@@ -57,8 +57,8 @@
                     </div>
 
                     <div th:each="customer : ${customers}" class="d-flex border-bottom py-3 align-items-center fs-5">
+                        <div class="col-2 text-muted" th:text="${customer.email}"></div>
                         <div class="col-2 text-muted" th:text="${customer.name}"></div>
-                        <div class="col-2 text-muted" th:text="${customer.surname}"></div>
                         <div class="col-2 text-muted" th:text="${customer.phoneNumber}"></div>
                         <div class="col-2 text-muted" th:text="${customer.role}"></div>
                         <div class="col-2 text-muted" th:text="${customer.getStatus()}"></div>
@@ -91,8 +91,8 @@
                     </div>
 
                     <div th:each="technician : ${technicians}" class="d-flex border-bottom py-3 align-items-center fs-5">
+                        <div class="col-2 text-muted" th:text="${technician.email}"></div>
                         <div class="col-2 text-muted" th:text="${technician.name}"></div>
-                        <div class="col-2 text-muted" th:text="${technician.surname}"></div>
                         <div class="col-2 text-muted" th:text="${technician.phoneNumber}"></div>
                         <div class="col-2 text-muted" th:text="${technician.role}"></div>
                         <div class="col-2 text-muted" th:text="${technician.getStatus()}"></div>
