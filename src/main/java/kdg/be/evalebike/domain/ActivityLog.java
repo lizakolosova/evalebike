@@ -18,4 +18,8 @@ public class ActivityLog {
     private String description;
     private LocalDateTime timestamp;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bench_id")
+    private Bench bench;
+
 }

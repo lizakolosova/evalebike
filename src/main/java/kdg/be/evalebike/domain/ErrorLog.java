@@ -13,21 +13,38 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "error_logs") // Ensure the table name matches your database
+@Table(name = "error_logs")
 public class ErrorLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Integer id;
 
-    @Column(name = "description")
+    @Column(nullable = false)
     private String description;
 
-    @Column(name = "error_date")
+    @Column(name = "error_date", nullable = false)
     private LocalDateTime errorDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bench_id", referencedColumnName = "id")
-    private Bench bench; // Link the error to a specific bench
+    @JoinColumn(name = "bench_id")
+    private Bench bench;
+
+    @Column(nullable = false)
+    private String severity = "MEDIUM"; // CRITICAL, HIGH, MEDIUM, LOW
+
+    @Column(nullable = false)
+    private String status = "NEW"; // NEW, IN_PROGRESS, RESOLVED
+
+    @Column(length = 1000)
+    private String details;
+
+    @Column(name = "resolution_notes", length = 1000)
+    private String resolutionNotes;
+
+    // Add these helper methods
+    public boolean isResolved() {
+        return "RESOLVED".equals(status);
+    }
+
 }
