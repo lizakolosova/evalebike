@@ -1,12 +1,7 @@
-
-
-// Define CSRF handling without imports
 let csrfToken = '';
 let csrfHeaderName = '';
 
-// Get CSRF token from the meta tag
 document.addEventListener('DOMContentLoaded', function() {
-    // Method 1: Get from meta tags
     const csrfMeta = document.querySelector('meta[name="_csrf"]');
     if (csrfMeta) {
         csrfToken = csrfMeta.getAttribute('content');
@@ -19,11 +14,10 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log("CSRF Header from meta:", csrfHeaderName);
     }
 
-    // Method 2: Get from input field (backup method)
     const csrfInput = document.querySelector('input[name="_csrf"]');
     if (csrfInput && !csrfToken) {
         csrfToken = csrfInput.value;
-        csrfHeaderName = 'X-CSRF-TOKEN'; // Spring Security default
+        csrfHeaderName = 'X-CSRF-TOKEN';
         console.log("CSRF Token from input:", csrfToken);
     }
 

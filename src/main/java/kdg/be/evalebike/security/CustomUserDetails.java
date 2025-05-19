@@ -10,7 +10,7 @@ import java.util.Collection;;
 @Getter
 public class CustomUserDetails extends org.springframework.security.core.userdetails.User {
     private final Integer id;
-    private final UserAccount user;  // This will hold the actual user (Admin, Customer, etc.)
+    private final UserAccount user;
 
     public CustomUserDetails(Integer id, String username, String password,
                              Collection<? extends GrantedAuthority> authorities, UserAccount user) {
@@ -18,7 +18,6 @@ public class CustomUserDetails extends org.springframework.security.core.userdet
         this.id = id;
         this.user = user;
     }
-
 }
 
 

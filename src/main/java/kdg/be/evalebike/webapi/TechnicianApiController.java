@@ -34,18 +34,15 @@ public class TechnicianApiController {
     @PostMapping()
     public ResponseEntity<TechnicianResponseDTO> technicianRegister(@Valid @RequestBody TechnicianAddedDTO technicianDTO,
                                                                     Authentication authentication) {
-        // // Get the current user's details from authentication
 
-        // Get current user details from the authentication object
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        // Retrieve the actual User object (Admin, SuperAdmin, etc.)
         Object currentUser = customUserDetails.getUser();
 
         UserStatus status;
 
-        Technician technician = technicianMapper.toEntity(technicianDTO); // Convert DTO to Entity
+        Technician technician = technicianMapper.toEntity(technicianDTO);
         if (currentUser instanceof SuperAdmin) {
-            status = UserStatus.APPROVED; // SuperAdmin adds Admin -> APPROVED
+            status = UserStatus.APPROVED;
         } else if (currentUser instanceof Technician) {
             status = UserStatus.PENDING;
         } else {
@@ -53,8 +50,8 @@ public class TechnicianApiController {
         }
 
         technician.setStatus(status);
-        Technician savedTechnician = technicianService.addTechnician(technician); // Save Technician
-        TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician); // Convert Entity to Response DTO
+        Technician savedTechnician = technicianService.addTechnician(technician);
+        TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 

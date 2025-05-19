@@ -3,7 +3,6 @@ import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 document.getElementById('register-customer-form').addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Collect form data into an object
     var customerData = {
         name: document.getElementById("name").value,
         surname: document.getElementById("surname").value,
@@ -13,7 +12,6 @@ document.getElementById('register-customer-form').addEventListener('submit', asy
 
     console.log("Sending data:", customerData);
 
-    // Send data to REST API using Fetch API
     fetch("/api/customers", {
         method: "POST",
         headers: {

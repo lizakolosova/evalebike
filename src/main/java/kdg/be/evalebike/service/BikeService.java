@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 public interface BikeService {
 
     Bike save(Bike customer, Integer customerId);
-    List<Bike> getBikesFromUser(Customer customer);
     List<Bike> getAllBikes();
     List<Bike> getBikesByCustomerId(Integer customerId);
     Set<String> getBrands(Integer customerId);

@@ -59,7 +59,7 @@ public class Bike {
     @CollectionTable(name = "bike_inspection_results", joinColumns = @JoinColumn(name = "bike_id"))
     @MapKeyColumn(name = "inspection_type")
     @Column(name = "inspection_result")
-    private Map<String, Integer> inspectionResults;
+    private Map<String, Integer> inspectionResults; //visual inspection
 
     @Override
     public String toString() {

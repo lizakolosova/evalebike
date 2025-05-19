@@ -25,9 +25,9 @@ function openEditModal(id, name, surname, email, phoneNumber, role) {
     if (role === "ADMIN") {
     url = `/api/admins/${id}`;
 } else if (role === "CUSTOMER") {
-    url = `/api/customers/${id}`; // Assuming you have a customer patch endpoint
+    url = `/api/customers/${id}`;
 } else if (role === "TECHNICIAN") {
-    url = `/api/technicians/${id}`; // Assuming you have a technician patch endpoint
+    url = `/api/technicians/${id}`;
 }
 
     try {

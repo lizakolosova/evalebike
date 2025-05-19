@@ -24,26 +24,26 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     private final BikeTestExecutionRepository testExecutionRepository;
     private final BikeTestTypeRepository testTypeRepository;
     private final BikeRepository bikeRepository;
-    private final TechnicianRepository technicianRepository;
     private final CustomerRepository customerRepository;
     private final TestResultRepository testResultRepository;
     private final TestCriteriaRepository testCriteriaRepository;
+    private final CustomerTechnicianRepository customerTechnicianRepository;
 
     public TestExecutionServiceImpl(
             BikeTestExecutionRepository testExecutionRepository,
             BikeTestTypeRepository testTypeRepository,
             BikeRepository bikeRepository,
-            TechnicianRepository technicianRepository,
             CustomerRepository customerRepository,
             TestResultRepository testResultRepository,
-            TestCriteriaRepository testCriteriaRepository) {
+            TestCriteriaRepository testCriteriaRepository,
+            CustomerTechnicianRepository customerTechnicianRepository) {
         this.testExecutionRepository = testExecutionRepository;
         this.testTypeRepository = testTypeRepository;
         this.bikeRepository = bikeRepository;
-        this.technicianRepository = technicianRepository;
         this.customerRepository = customerRepository;
         this.testResultRepository = testResultRepository;
         this.testCriteriaRepository = testCriteriaRepository;
+        this.customerTechnicianRepository = customerTechnicianRepository;
     }
 
     @Override
@@ -92,7 +92,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     @Override
     public BikeTestExecution getLatestTestForTechnician(int technicianId) {
         logger.info("Fetching latest test execution for technicianId: {}", technicianId);
-        BikeTestExecution execution = testExecutionRepository.findFirstByBike_Customer_Technician_IdOrderByExecutedAtDesc(technicianId);
+        BikeTestExecution execution = testExecutionRepository.findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(technicianId);
         if (execution == null) {
             throw new NotFoundException("No test executions found for technicianId: " + technicianId);
         }
@@ -237,8 +237,8 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     }
 
     @Override
-    public Map<String, Object> findResultsAndCalculateAvg(Integer id) {
-        logger.info("Calculating average test results for execution id: {}", id);
+    public Map<String, Map<String, Double>> findResultsAndCalculateStats(Integer id) {
+        logger.info("Calculating statistics for execution id: {}", id);
         BikeTestExecution execution = testExecutionRepository.findByIdWithTestResults(id);
         if (execution == null) {
             throw new NotFoundException("Test execution not found for id: " + id);
@@ -246,15 +246,38 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return execution.getTestResults().stream()
                 .collect(Collectors.groupingBy(
                         tr -> tr.getBikeTestCriteria().getCriteria(),
-                        Collectors.collectingAndThen(Collectors.toList(), list -> {
-                            try {
-                                return list.stream().map(BikeTestResult::getValue)
-                                        .collect(Collectors.averagingDouble(Double::doubleValue));
-                            } catch (NumberFormatException e) {
-                                return list.get(list.size() - 1).getValue();
-                            }
-                        })
+                        Collectors.collectingAndThen(Collectors.toList(), this::calculateStats)
                 ));
+    }
+
+    private Map<String, Double> calculateStats(List<BikeTestResult> results) {
+        List<Double> values = results.stream()
+                .map(BikeTestResult::getValue)
+                .collect(Collectors.toList());
+        double avg = calculateAverage(values);
+        double stddev = calculateStdDev(values, avg);
+        double min = values.stream().mapToDouble(Double::doubleValue).min().orElse(0.0);
+        double max = values.stream().mapToDouble(Double::doubleValue).max().orElse(0.0);
+
+        Map<String, Double> stats = new HashMap<>();
+        stats.put("average", avg);
+        stats.put("stddev", stddev);
+        stats.put("min", min);
+        stats.put("max", max);
+        return stats;
+    }
+
+
+    private double calculateAverage(List<Double> values) {
+        return values.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+    }
+
+    private double calculateStdDev(List<Double> values, double avg) {
+        if (values.size() <= 1) return 0.0;
+        double variance = values.stream()
+                .mapToDouble(v -> Math.pow(v - avg, 2))
+                .sum() / values.size();
+        return Math.sqrt(variance);
     }
 
     @Override
@@ -263,12 +286,11 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         if (brand != null && brand.isBlank()) brand = null;
         if (type != null && type.isBlank()) type = null;
 
-        int locationId = technicianRepository.findById(technicianId)
-                .orElseThrow(() -> new NotFoundException("Technician not found"))
-                .getLocation()
-                .getId();
+        List<Integer> customerIds = customerTechnicianRepository.findCustomerIdsByTechnicianId(technicianId);
+        logger.info("Customer IDs: {}", customerIds);
 
-        List<Customer> customers = customerRepository.findByLocationIdWithBikes(locationId);
+        List<Customer> customers = customerRepository.findByIdInWithBikes(customerIds);
+        logger.info("Customers: {}", customers);
 
         String finalBrand = brand;
         String finalType = type;
@@ -280,9 +302,13 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                 )
                 .map(Bike::getId)
                 .toList();
+        logger.info("Filtered Bike IDs: {}", filteredBikeIds);
 
-        return filteredBikeIds.stream()
+        List<BikeTestExecution> executions = filteredBikeIds.stream()
                 .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
                 .toList();
+        logger.info("Executions found: {}", executions.size());
+
+        return executions;
     }
 }

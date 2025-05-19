@@ -157,8 +157,8 @@ public class TechnicianController {
     public ModelAndView compareExecutions(@RequestParam("first") int firstId,
                                     @RequestParam("second") int secondId) {
         ModelAndView modelAndView = new ModelAndView("technician/compare-tests");
-        Map<String, Object> firstAverages = testExecutionService.findResultsAndCalculateAvg(firstId);
-        Map<String, Object> secondAverages = testExecutionService.findResultsAndCalculateAvg(secondId);
+        Map<String, Map<String, Double>> firstAverages = testExecutionService.findResultsAndCalculateStats(firstId);
+        Map<String, Map<String, Double>>  secondAverages = testExecutionService.findResultsAndCalculateStats(secondId);
 
         modelAndView.addObject("firstAvg", firstAverages);
         modelAndView.addObject("secondAvg", secondAverages);

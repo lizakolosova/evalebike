@@ -53,7 +53,7 @@ public class TestApiServiceImpl implements TestApiService {
         dt.setBikeId(dto.bikeId());
         dt.setTestType(dto.testType());
 
-        Bike bike = bikeRepository.getById(dto.bikeId());
+        Bike bike = bikeRepository.findById(dto.bikeId()).orElseThrow(NoSuchElementException::new);
         dt.setBatteryCapacity(bike.getBatteryCapacity());
         dt.setEngineTorque(bike.getEngineTorque());
         dt.setMaxSupport(bike.getMaxSupport());
@@ -226,7 +226,7 @@ public class TestApiServiceImpl implements TestApiService {
             if ("timestamp".equalsIgnoreCase(criteriaNames[i].trim())) {
                 timestampIndex = i;
                 break;
-            }//find timestamp column
+            }
         }
 
         BikeTestExecution execution = testExecutionService.saveTestExecution(testRequest);
@@ -246,7 +246,6 @@ public class TestApiServiceImpl implements TestApiService {
             for (int j = 0; j < criteriaNames.length; j++) {
                 String criteriaName = criteriaNames[j].trim();
 
-                // Skip the timestamp column from being stored as a criterion
                 if ("timestamp".equalsIgnoreCase(criteriaName)) continue;
 
                 String rawValue = j < values.length ? values[j] : "";
@@ -319,7 +318,6 @@ public class TestApiServiceImpl implements TestApiService {
     public Map<String, Object> getTestCsv() {
         Map<String, Object> result = new HashMap<>();
         try {
-            // Step 1: Get the test ID
             HttpHeaders headers = new HttpHeaders();
             headers.set("X-Api-Key", X_KEY);
             HttpEntity<Void> request = new HttpEntity<>(headers);
@@ -331,7 +329,6 @@ public class TestApiServiceImpl implements TestApiService {
             if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
                 String testId = response.getBody();
 
-                // Step 2: Fetch the CSV report
                 String url = API_URL + "/" + testId + "/report";
                 ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
                 log.info("Response from API part 2: {}", csvResponse.getBody());
