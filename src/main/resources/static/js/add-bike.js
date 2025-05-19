@@ -1,89 +1,43 @@
 let csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
 let csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
 
-window.showBikeDetails = function() {
+function showSection(sectionId) {
+    const sections = ['bikeDetails', 'otherDetails', 'inspectionDetails', 'summaryDetails'];
     const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'block';
-        modal.querySelector('#otherDetails').style.display = 'none';
-        modal.querySelector('#inspectionDetails').style.display = 'none';
-        modal.querySelector('#summaryDetails').style.display = 'none';
-    }
-};
+    if (!modal) return;
 
-window.showOtherDetails = function() {
+    sections.forEach(id => {
+        const section = modal.querySelector(`#${id}`);
+        if (section) section.style.display = id === sectionId ? 'block' : 'none';
+    });
+}
+
+window.showBikeDetails = () => showSection('bikeDetails');
+window.showOtherDetails = () => showSection('otherDetails');
+window.showInspectionDetails = () => showSection('inspectionDetails');
+
+function getValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+}
+
+function getFloat(id) {
+    const val = parseFloat(getValue(id));
+    return isNaN(val) ? 0 : val;
+}
+
+function getInt(id) {
+    const val = parseInt(getValue(id));
+    return isNaN(val) ? 0 : val;
+}
+
+function setSummaryText(fieldId, summaryId, formatter = v => v || '') {
     const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'none';
-        modal.querySelector('#otherDetails').style.display = 'block';
-        modal.querySelector('#inspectionDetails').style.display = 'none';
-        modal.querySelector('#summaryDetails').style.display = 'none';
-    }
-};
-
-window.showInspectionDetails = function() {
-    const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'none';
-        modal.querySelector('#otherDetails').style.display = 'none';
-        modal.querySelector('#inspectionDetails').style.display = 'block';
-        modal.querySelector('#summaryDetails').style.display = 'none';
-    }
-};
-
-window.showSummary = function() {
-    const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        // Hide all other sections
-        modal.querySelector('#bikeDetails').style.display = 'none';
-        modal.querySelector('#otherDetails').style.display = 'none';
-        modal.querySelector('#inspectionDetails').style.display = 'none';
-
-        // Show summary section
-        modal.querySelector('#summaryDetails').style.display = 'block';
-
-        // Make both summary tabs visible by default
-        const bikeSummary = modal.querySelector('#bikeSummary');
-        const additionalSummary = modal.querySelector('#additionalSummary');
-        if (bikeSummary) bikeSummary.classList.add('show', 'active');
-        if (additionalSummary) additionalSummary.classList.add('show', 'active');
-
-        // Set summary details
-        if (modal.querySelector('#summaryBikeBrand')) {
-            modal.querySelector('#summaryBikeBrand').innerText = modal.querySelector('#bikeBrand').value;
-        }
-        if (modal.querySelector('#summaryMotorType')) {
-            modal.querySelector('#summaryMotorType').innerText = modal.querySelector('#motorType').value;
-        }
-        if (modal.querySelector('#summaryVisualInspection')) {
-            modal.querySelector('#summaryVisualInspection').innerText = modal.querySelector('#visualInspection').value;
-        }
-        if (modal.querySelector('#summaryBatteryCapacity')) {
-            modal.querySelector('#summaryBatteryCapacity').innerText = modal.querySelector('#batteryCapacity').value;
-        }
-        if (modal.querySelector('#summaryMaxSupport')) {
-            modal.querySelector('#summaryMaxSupport').innerText = modal.querySelector('#maxSupport').value;
-        }
-        if (modal.querySelector('#summaryEnginePowerMax')) {
-            modal.querySelector('#summaryEnginePowerMax').innerText = modal.querySelector('#enginePowerMax').value;
-        }
-        if (modal.querySelector('#summaryEnginePowerNominal')) {
-            modal.querySelector('#summaryEnginePowerNominal').innerText = modal.querySelector('#enginePowerNominal').value;
-        }
-        if (modal.querySelector('#summaryEngineTorque')) {
-            modal.querySelector('#summaryEngineTorque').innerText = modal.querySelector('#engineTorque').value;
-        }
-        if (modal.querySelector('#summaryLightningRating')) {
-            modal.querySelector('#summaryLightningRating').innerText = getRatingLabel(modal.querySelector('#lightningRating').value);
-        }
-        if (modal.querySelector('#summaryBrakeRating')) {
-            modal.querySelector('#summaryBrakeRating').innerText = getRatingLabel(modal.querySelector('#brakeRating').value);
-        }
-        if (modal.querySelector('#summaryTireRating')) {
-            modal.querySelector('#summaryTireRating').innerText = getRatingLabel(modal.querySelector('#tireRating').value);
-        }
-    }
-};
+    if (!modal) return;
+    const summary = modal.querySelector(`#${summaryId}`);
+    const value = getValue(fieldId);
+    if (summary) summary.innerText = formatter(value);
+}
 
 function getRatingLabel(value) {
     switch (value) {
@@ -97,7 +51,34 @@ function getRatingLabel(value) {
     }
 }
 
-window.submitForm = function(event) {
+window.showSummary = function () {
+    const modal = document.getElementById('addBikeModal');
+    if (!modal) return;
+
+    showSection('summaryDetails');
+
+    const bikeSummary = modal.querySelector('#bikeSummary');
+    const additionalSummary = modal.querySelector('#additionalSummary');
+    if (bikeSummary) bikeSummary.classList.add('show', 'active');
+    if (additionalSummary) additionalSummary.classList.add('show', 'active');
+
+    // Populate summary
+    setSummaryText('bikeBrand', 'summaryBikeBrand');
+    setSummaryText('motorType', 'summaryMotorType');
+    setSummaryText('visualInspection', 'summaryVisualInspection');
+    setSummaryText('batteryCapacity', 'summaryBatteryCapacity');
+    setSummaryText('maxSupport', 'summaryMaxSupport');
+    setSummaryText('enginePowerMax', 'summaryEnginePowerMax');
+    setSummaryText('enginePowerNominal', 'summaryEnginePowerNominal');
+    setSummaryText('engineTorque', 'summaryEngineTorque');
+    setSummaryText('lightningRating', 'summaryLightningRating', getRatingLabel);
+    setSummaryText('brakeRating', 'summaryBrakeRating', getRatingLabel);
+    setSummaryText('tireRating', 'summaryTireRating', getRatingLabel);
+    setSummaryText('vibrMin', 'summaryVibrMin');
+    setSummaryText('vibrMax', 'summaryVibrMax');
+};
+
+window.submitForm = function (event) {
     event.preventDefault();
 
     if (!csrfToken || !csrfHeaderName) {
@@ -112,23 +93,24 @@ window.submitForm = function(event) {
     }
 
     const submitButton = event.target || document.querySelector('button[data-customer-id]');
-    const customerId = submitButton.getAttribute('data-customer-id');
-    console.log("Customer ID:", customerId);
+    const customerId = submitButton?.getAttribute('data-customer-id') || '';
 
     const bikeData = {
-        brand: document.getElementById("bikeBrand").value.trim(),
-        motorType: document.getElementById("motorType").value.trim(),
-        description: document.getElementById("visualInspection").value.trim(),
+        brand: getValue("bikeBrand"),
+        motorType: getValue("motorType"),
+        description: getValue("visualInspection"),
         customerId: customerId,
-        batteryCapacity: parseFloat(document.getElementById("batteryCapacity").value),
-        maxSupport: parseFloat(document.getElementById("maxSupport").value),
-        enginePowerMax: parseFloat(document.getElementById("enginePowerMax").value),
-        enginePowerNominal: parseFloat(document.getElementById("enginePowerNominal").value),
-        engineTorque: parseFloat(document.getElementById("engineTorque").value),
+        batteryCapacity: getFloat("batteryCapacity"),
+        maxSupport: getFloat("maxSupport"),
+        enginePowerMax: getFloat("enginePowerMax"),
+        enginePowerNominal: getFloat("enginePowerNominal"),
+        engineTorque: getFloat("engineTorque"),
+        vibrMin: getFloat("vibrMin"),
+        vibrMax: getFloat("vibrMax"),
         inspectionResults: {
-            lightning: parseInt(document.getElementById("lightningRating").value),
-            brake: parseInt(document.getElementById("brakeRating").value),
-            tireQuality: parseInt(document.getElementById("tireRating").value)
+            lightning: getInt("lightningRating"),
+            brake: getInt("brakeRating"),
+            tireQuality: getInt("tireRating")
         }
     };
 
@@ -141,9 +123,10 @@ window.submitForm = function(event) {
         },
         body: JSON.stringify(bikeData)
     })
-        .then(response => {
+        .then(async response => {
             if (!response.ok) {
-                throw new Error("Error creating bike: " + response.statusText);
+                const errorText = await response.text();
+                throw new Error(`Server error: ${response.status} - ${errorText}`);
             }
             return response.json();
         })
@@ -157,20 +140,15 @@ window.submitForm = function(event) {
         });
 };
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Get CSRF tokens if not already retrieved
+document.addEventListener('DOMContentLoaded', function () {
     if (!csrfToken || !csrfHeaderName) {
         csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
         csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
     }
 
-    console.log("showOtherDetails function exists in global scope:", typeof window.showOtherDetails === 'function');
-    console.log("showSummary function exists in global scope:", typeof window.showSummary === 'function');
-    console.log("submitForm function exists in global scope:", typeof window.submitForm === 'function');
-
     const modal = document.getElementById('addBikeModal');
     if (modal) {
-        modal.addEventListener('shown.bs.modal', function() {
+        modal.addEventListener('shown.bs.modal', function () {
             window.showBikeDetails();
         });
     }

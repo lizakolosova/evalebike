@@ -15,7 +15,6 @@
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
-
 </head>
 <body>
 
@@ -32,12 +31,13 @@
                     <p>Detailed analysis of the completed test results</p>
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
-                    <div class="d-flex justify-content-between mt-4">
-                        <a class="btn btn-primary btn-lg" th:href="@{/technicians/history}" style="margin-left: 20px;">
-                            <i class="fas fa-arrow-left"></i> Back
-                        </a>
-                    </div>
+                <div class="d-flex align-items-center gap-2 mt-4">
+                    <a class="btn btn-primary btn-lg" th:href="@{/technicians/history}">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    <button id="showDeviationBtn" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-ruler-combined me-1"></i> Show Deviation
+                    </button>
                 </div>
             </div>
         </div>
@@ -62,7 +62,6 @@
 
             <!-- Customer and Bike Details -->
             <div class="details-container">
-                <!-- Customer Details -->
                 <div class="mb-4">
                     <div id="customerDetails" class="section-content">
                         <div class="detail-card">
@@ -74,8 +73,8 @@
                 </div>
 
                 <!-- Bike Details -->
-                <div class="mb-4">
-                    <div id="bikeDetails" class="section-content">
+                <div class="mb-4" id="bikeDetails">
+                    <div class="section-content">
                         <div class="detail-card">
                             <p class="section-title">Bike Details</p>
                             <p><b>Brand:</b> <span id="bikeBrand">Trek</span></p>
@@ -84,24 +83,27 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Hidden Deviation Details for modal use -->
+                <div id="deviationDetails" style="display: none;">
+                    <span id="deviationVibration">High</span>
+                    <!-- Add more deviation fields here as needed -->
+                </div>
             </div>
 
-            <!-- Dropdown to Select a Criterion -->
+            <!-- Dropdown and Filter -->
             <div class="mb-3 custom-card">
                 <div class="row align-items-end">
                     <div class="col-md-6">
                         <label for="criteriaDropdown" class="form-label"><i class="fas fa-filter me-2"></i>Select Test Criterion:</label>
-                        <select id="criteriaDropdown" class="form-select" multiple size="5">
-                        </select>
+                        <select id="criteriaDropdown" class="form-select" multiple size="5"></select>
                     </div>
                     <div class="col-md-6">
-                        <!-- Filter by Time Range -->
                         <label for="timeFilterRange" class="form-label">
                             <i class="fas fa-clock me-2"></i>Filter by Time Range:
                             <span id="rangeValueLabel">All</span>
                         </label>
                         <input type="range" class="form-range" id="timeFilterRange" min="0" max="5" step="1">
-                        <!-- Toggle Button -->
                         <div class="mb-3 text-center">
                             <button id="toggleViewButton" class="btn btn-primary">
                                 <i class="fas fa-eye me-2"></i> Show Table
@@ -114,14 +116,12 @@
                 </div>
             </div>
 
-
-            <!-- Canvas for Chart -->
+            <!-- Graph and Table -->
             <div class="customer-card">
                 <div id="graphSection" class="table-responsive">
                     <canvas id="resultChart"></canvas>
                 </div>
 
-                <!-- Table for Data -->
                 <div id="tableSection" style="display: none;">
                     <table class="table table-striped">
                         <thead>
@@ -135,8 +135,24 @@
                 </div>
             </div>
         </div>
-
     </div>
 </main>
+
+<!-- Deviation Modal -->
+<div class="modal fade" id="deviationModal" tabindex="-1" aria-labelledby="deviationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deviationModalLabel"><i class="fas fa-ruler-combined me-2"></i>Deviation Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Vibration:</strong> <span id="modalDeviationVibration">Loading...</span></p>
+                <!-- Add more deviation values here if needed -->
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>

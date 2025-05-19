@@ -49,6 +49,12 @@ public class Bike {
     @Column(name = "engine_torque")
     private Double engineTorque;
 
+    @Column(name="vibration_min")
+    private Double vibrMin;
+
+    @Column(name="vibration_max")
+    private Double vibrMax;
+
     @ElementCollection
     @CollectionTable(name = "bike_inspection_results", joinColumns = @JoinColumn(name = "bike_id"))
     @MapKeyColumn(name = "inspection_type")

@@ -181,6 +181,16 @@
                                 <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
                             </div>
 
+                            <div class="form-group">
+                                <label for="vibrMin">Minimum Vibration (Hz)</label>
+                                <input type="number" class="form-control" id="vibrMin" name="vibrMin" step="0.01" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="vibrMax">Maximum Vibration (Hz)</label>
+                                <input type="number" class="form-control" id="vibrMax" name="vibrMax" step="0.01" required>
+                            </div>
+
                             <button type="button" class="btn btn-success" onclick="showInspectionDetails()">
                                 <i class="fas fa-check-circle me-2"></i>Continue
                             </button>
@@ -269,6 +279,8 @@
                                     <p><strong>Engine Power Max (W):</strong> <span id="summaryEnginePowerMax"></span></p>
                                     <p><strong>Engine Power Nominal (W):</strong> <span id="summaryEnginePowerNominal"></span></p>
                                     <p><strong>Engine Torque (Nm):</strong> <span id="summaryEngineTorque"></span></p>
+                                    <p><strong>Minimum Vibration (Hz):</strong> <span id="summaryVibrMin"></span></p>
+                                    <p><strong>Maximum Vibration (Hz):</strong> <span id="summaryVibrMax"></span></p>
                                 </div>
                             </div>
 

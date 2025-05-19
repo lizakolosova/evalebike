@@ -1,6 +1,7 @@
 package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.*;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.service.TestApiService;
 import kdg.be.evalebike.service.TestExecutionService;
@@ -125,10 +126,14 @@ public class TestApiServiceImpl implements TestApiService {
                     testExecution.getTestType().getTestName(),
                     testExecution.getId()
             ));
+            Bike bike = testExecution.getBike();
 
+
+            double deviation = calculateDeviation(testExecution);
+
+            response.put("deviationVibration", deviation);
             response.put("resultData", resultData);
 
-            Bike bike = testExecution.getBike();
             Customer customer = bike.getCustomer();
 
             response.put("customer", Map.of(
@@ -144,6 +149,48 @@ public class TestApiServiceImpl implements TestApiService {
         }
 
         return response;
+    }
+
+    public double calculateDeviation(BikeTestExecution testExecution){
+        List<BikeTestResult> horizontal = testResultRepository.findByExecutionAndCriteriaFetch(testExecution,
+                testCriteriaRepository.findByCriteria("horizontalInclination")
+                        .orElseThrow(() -> new NotFoundException("horizontalInclination criteria not found")));
+
+        List<BikeTestResult> vertical = testResultRepository.findByExecutionAndCriteriaFetch(testExecution,
+                testCriteriaRepository.findByCriteria("verticalInclination")
+                        .orElseThrow(() -> new NotFoundException("verticalInclination criteria not found")));
+
+
+        Bike bike = testExecution.getBike();
+
+        double maxHorizontal = horizontal.stream()
+                .mapToDouble(BikeTestResult::getValue)
+                .max().orElse(0);
+
+
+        double minHorizontal = horizontal.stream()
+                .mapToDouble(BikeTestResult::getValue)
+                .min().orElse(0);
+
+        double maxVertical = vertical.stream()
+                .mapToDouble(BikeTestResult::getValue)
+                .max().orElse(0);
+
+        double minVertical = vertical.stream()
+                .mapToDouble(BikeTestResult::getValue)
+                .min().orElse(0);
+
+
+           double healthyRange = bike.getVibrMax() - bike.getVibrMin();
+
+           double deviationHorizontal = (maxHorizontal - minHorizontal) / healthyRange;
+           double deviationVertical = (maxVertical - minVertical) / healthyRange;
+
+        return (deviationHorizontal + deviationVertical) / 2.0;
+    }
+
+    public String getGradeBasedOff(double deviation){
+        return deviation<= 1.5 ? "Good" : "Bad";
     }
 
     @Override

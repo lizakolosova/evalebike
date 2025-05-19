@@ -35,5 +35,11 @@ public record BikeAddedDTO(
         @NotNull(message = "Engine torque is required")
         Double engineTorque,
 
+        @NotNull(message = "Min Vibration is required")
+        Double vibrMin,
+
+        @NotNull(message = "Max Vibration is required")
+        Double vibrMax,
+
         Map<String, Integer> inspectionResults
 ) {}
