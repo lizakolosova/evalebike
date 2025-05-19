@@ -31,10 +31,10 @@ public class ErrorLog {
     private Bench bench;
 
     @Column(nullable = false)
-    private String severity = "MEDIUM"; // CRITICAL, HIGH, MEDIUM, LOW
+    private String severity = "MEDIUM";
 
     @Column(nullable = false)
-    private String status = "NEW"; // NEW, IN_PROGRESS, RESOLVED
+    private String status = "NEW";
 
     @Column(length = 1000)
     private String details;
@@ -42,7 +42,6 @@ public class ErrorLog {
     @Column(name = "resolution_notes", length = 1000)
     private String resolutionNotes;
 
-    // Add these helper methods
     public boolean isResolved() {
         return "RESOLVED".equals(status);
     }

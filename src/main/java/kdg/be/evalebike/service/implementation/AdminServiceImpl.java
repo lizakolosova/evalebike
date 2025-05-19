@@ -42,11 +42,6 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public Admin find(String email) {
-       return adminRepository.findByEmail(email).orElseThrow();
-    }
-
-    @Override
     public Admin patch(Integer adminId, String email, String name, String surname, String phoneNumber) {
         Admin admin = adminRepository.findById(adminId)
                 .orElseThrow(() -> new NotFoundException("Admin not found with id: " + adminId));

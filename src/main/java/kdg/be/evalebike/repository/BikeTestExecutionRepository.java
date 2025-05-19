@@ -27,11 +27,6 @@ public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecu
             "WHERE te.id = :id")
     BikeTestExecution findByIdWithBikeAndCustomer(@Param("id") Integer id);
 
-    @Query("SELECT te FROM BikeTestExecution te " +
-            "JOIN FETCH te.bike b " +
-            "JOIN FETCH b.customer c")
-    List<BikeTestExecution> findAllWithBikeAndCustomer();
-
     @Query("SELECT bte FROM BikeTestExecution bte " +
             "JOIN FETCH bte.testType tt " +
             "JOIN FETCH bte.bike b " +
@@ -49,6 +44,6 @@ public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecu
            """)
     BikeTestExecution findByIdWithTestResults(@Param("id") Integer id);
 
-    BikeTestExecution findFirstByBike_Customer_Technician_IdOrderByExecutedAtDesc(int technicianId);
+    BikeTestExecution findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(int technicianId);
 
 }

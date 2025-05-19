@@ -7,6 +7,7 @@ import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.AdminService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,7 +42,7 @@ public class AdminController {
     }
 
     @GetMapping("/add-location")
-    public ModelAndView showAddLocationForm(CustomUserDetails userDetails) {
+    public ModelAndView showAddLocationForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
         ModelAndView mav = new ModelAndView("admin/add-location");
         mav.addObject("adminId", userDetails.getId());
         return mav;

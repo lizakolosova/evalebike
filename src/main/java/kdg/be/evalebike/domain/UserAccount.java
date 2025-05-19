@@ -22,7 +22,6 @@ public class UserAccount {
     private String email;
     private String password;
 
-    //wont be saved in db
     @Transient
     private String Role;
 
@@ -33,7 +32,6 @@ public class UserAccount {
     private List<PasswordResetToken> tokens;
 
     public String getRole() {
-        // Default role or determine based on class name
         return this.getClass().getSimpleName().toUpperCase();
     }
 }
