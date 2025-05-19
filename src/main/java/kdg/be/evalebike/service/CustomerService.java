@@ -20,4 +20,5 @@ public interface CustomerService {
     Customer patch(final Integer customerId, final String email, final String name, final String surname, final String phoneNumber);
     Map<String, Object> getTestResultForCustomer(Integer testExecutionId);
     List<Map<String, Object>> getTestHistoryForCustomer(String username);
+    byte[] exportTestToPdf(Integer testExecutionId);
 }

@@ -9,7 +9,10 @@ import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.service.TestExecutionService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -128,4 +131,26 @@ public class CustomerController {
         modelAndView.addObject("customerId", userDetails.getId());
         return modelAndView;
     }
+
+    @GetMapping("/test-detail/{id}/pdf")
+    public ResponseEntity<byte[]> exportTestToPdf(@PathVariable Integer id,
+                                                  @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
+
+        if (execution == null || !execution.getBike().getCustomer().getEmail().equals(userDetails.getUsername())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        byte[] pdfBytes = customerService.exportTestToPdf(id); // <== now this is the real implementation
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment", "test-details.pdf");
+
+        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
+    }
+
+
+
 }

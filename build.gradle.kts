@@ -42,6 +42,9 @@ dependencies {
     implementation ("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation ("org.springframework.boot:spring-boot-starter-mail")
+    implementation("org.thymeleaf:thymeleaf-spring6")
+    implementation ("com.openhtmltopdf:openhtmltopdf-pdfbox:1.0.10")
+    implementation ("org.xhtmlrenderer:flying-saucer-pdf:9.1.22")
 }
 
 tasks.withType<Test> {

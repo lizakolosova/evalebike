@@ -9,13 +9,19 @@ import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TestApiService;
 import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -30,13 +36,15 @@ public class TechnicianController {
     private final TestExecutionService testExecutionService;
     private final BikeService bikeService;
     private final TestApiService testApiService;
+    private final TechnicianServiceImpl technicianService;
 
     public TechnicianController(CustomerService customerService, BikeService bikeService, TestExecutionService testExecutionService
-            , TestApiService testApiService) {
+            , TestApiService testApiService, TechnicianServiceImpl technicianService) {
         this.customerService = customerService;
         this.bikeService=bikeService;
         this.testExecutionService=testExecutionService;
         this.testApiService=testApiService;
+        this.technicianService = technicianService;
     }
 
     @GetMapping("/main-page")
@@ -174,4 +182,26 @@ public class TechnicianController {
         modelAndView.addObject("SecondTestId", secondId);
         return modelAndView;
     }
+
+    @GetMapping("/completed-test/{id}/pdf")
+    public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id,
+                                                            @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        // Simply check if the test exists
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
+
+        if (execution == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found");
+        }
+
+        // Generate PDF without any authorization checks
+        byte[] pdfBytes = technicianService.exportTestToPdf(id);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment",
+                "technician-test-results-" + id + ".pdf");
+
+        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);  }
+
 }

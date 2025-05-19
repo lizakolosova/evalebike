@@ -41,9 +41,9 @@
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
                         <i class="fas fa-qrcode me-2"></i> Show QR Code
                     </button>
-                    <button class="btn btn-primary">
+                    <a th:href="@{'/customers/test-detail/' + ${id} + '/pdf'}" class="btn btn-primary">
                         <i class="fas fa-file-pdf"></i> PDF Download
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>
