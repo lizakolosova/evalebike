@@ -53,11 +53,6 @@ public class CustomerController {
         return mav;
     }
 
-    @GetMapping("/latest-test")
-    public String getTestResult() {
-        return "customer/latest-testResultX";
-    }
-
     @GetMapping("/test-detail")
     public String getLatestTest(CustomUserDetails userDetails) {
         BikeTestExecution latest = testExecutionService.getLatestTest(userDetails.getUsername());

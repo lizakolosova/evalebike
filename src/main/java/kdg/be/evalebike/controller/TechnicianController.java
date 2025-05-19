@@ -62,20 +62,6 @@ public class TechnicianController {
         return modelAndView;
     }
 
-
-    @GetMapping("/add-user")
-    public String addUserPage() {
-        return "technician/add-user-detailsX";
-    }
-
-
-    @GetMapping("/customers/{customerId}/add-bike")
-    public ModelAndView addBikePage(@PathVariable Integer customerId) {
-        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-detailsX");
-        modelAndView.addObject("customerId", customerId);
-        return modelAndView;
-    }
-
     @GetMapping("/checklist/{id}")
     public String checkListPage() {
         return "technician/checklist";
