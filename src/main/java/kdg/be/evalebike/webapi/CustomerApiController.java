@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -36,7 +37,7 @@ public class CustomerApiController {
     }
 
     @PostMapping
-    public ResponseEntity<CustomerResponseDTO> addCustomer(@Valid @RequestBody CustomerAddedDTO customerDTO, CustomUserDetails userDetails) {
+    public ResponseEntity<CustomerResponseDTO> addCustomer(@Valid @RequestBody CustomerAddedDTO customerDTO, @AuthenticationPrincipal CustomUserDetails userDetails) {
         logger.info("Adding customer {}", customerDTO);
         Customer customer = customerMapper.toEntity(customerDTO);
         Customer savedCustomer = customerService.save(customer, userDetails);

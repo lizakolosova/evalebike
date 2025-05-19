@@ -18,7 +18,6 @@ public class CustomUserDetails extends org.springframework.security.core.userdet
         this.id = id;
         this.user = user;
     }
-
 }
 
 

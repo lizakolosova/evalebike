@@ -27,15 +27,18 @@ public class CustomerServiceImpl implements CustomerService {
     private final BikeTestExecutionRepository testExecutionRepository;
     private final TestResultRepository testResultRepository;
     private final UserAccountService userAccountService;
-    private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
-    );
+    private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class);
+    private final TechnicianRepository technicianRepository;
+    private final CustomerTechnicianRepository customerTechnicianRepository;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository) {
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
         this.testExecutionRepository = testExecutionRepository;
         this.testResultRepository = testResultRepository;
         this.userAccountService = userAccountService;
+        this.technicianRepository = technicianRepository;
+        this.customerTechnicianRepository = customerTechnicianRepository;
     }
 
     @Override
@@ -56,25 +59,30 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Customer save(Customer customer, CustomUserDetails customUserDetails) {
         logger.info("Create new customer");
+        customer.setStatus(UserStatus.APPROVED);
         try {
             if (customer.getName() == null || customer.getName().isEmpty()) {
                 logger.error("Customer name is invalid: {}", customer.getName());
                 throw NotFoundException.forCustomer(customer.getId());
             }
-            if(Objects.equals(customUserDetails.getUser().getRole(), "ADMIN") || Objects.equals(customUserDetails.getUser().getRole(), "SUPERADMIN")) {
-                customer.setStatus(UserStatus.APPROVED);
-                customer.setCustomerTechnicians(customer.getCustomerTechnicians());
-                customerRepository.save(customer);
-                userAccountService.sendPasswordSetupEmail(customer);
-                return customer;
+
+            String role = customUserDetails.getUser().getRole();
+            Technician technician;
+            if ("TECHNICIAN".equalsIgnoreCase(role)) {
+                technician = technicianRepository.findById(customUserDetails.getUser().getId())
+                        .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
             }
             else {
-                customer.setStatus(UserStatus.APPROVED);
-                customer.setCustomerTechnicians(customer.setCustomerTechnicians(.););
-                customerRepository.save(customer);
-                userAccountService.sendPasswordSetupEmail(customer);
-                return customer;
+                technician = technicianRepository.findById(customer.getId())
+                        .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
             }
+            CustomerTechnician link = new CustomerTechnician();
+            link.setCustomer(customer);
+            link.setTechnician(technician);
+            customerRepository.save(customer);
+            customerTechnicianRepository.save(link);
+            userAccountService.sendPasswordSetupEmail(customer);
+            return customer;
         } catch (RuntimeException e) {
             logger.error(e.getMessage());
             throw e;
