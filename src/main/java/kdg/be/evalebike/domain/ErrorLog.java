@@ -18,16 +18,32 @@ public class ErrorLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
     private Integer id;
 
-    @Column(name = "description")
+    @Column(nullable = false)
     private String description;
 
-    @Column(name = "error_date")
+    @Column(name = "error_date", nullable = false)
     private LocalDateTime errorDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bench_id", referencedColumnName = "id")
+    @JoinColumn(name = "bench_id")
     private Bench bench;
+
+    @Column(nullable = false)
+    private String severity = "MEDIUM";
+
+    @Column(nullable = false)
+    private String status = "NEW";
+
+    @Column(length = 1000)
+    private String details;
+
+    @Column(name = "resolution_notes", length = 1000)
+    private String resolutionNotes;
+
+    public boolean isResolved() {
+        return "RESOLVED".equals(status);
+    }
+
 }
