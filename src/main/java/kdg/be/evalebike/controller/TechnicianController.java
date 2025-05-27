@@ -3,7 +3,6 @@ package kdg.be.evalebike.controller;
 import kdg.be.evalebike.controller.viewmodel.*;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
-import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
@@ -17,7 +16,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,9 +48,10 @@ public class TechnicianController {
 
     @GetMapping("/main-page")
     public ModelAndView homePage(@AuthenticationPrincipal CustomUserDetails userDetails) {
-        //        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
+        ModelAndView modelAndView = new ModelAndView("technician/main-page");
+//        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
 //        modelAndView.addObject("testId", execution.getId());
-        return new ModelAndView("technician/main-page");
+        return modelAndView;
     }
 
     @GetMapping("/customer")
@@ -111,7 +110,7 @@ public class TechnicianController {
     }
 
     @GetMapping("/filter")
-    public ModelAndView adminSearch(@RequestParam(required = false) Integer id,
+    public ModelAndView technicianSearch(@RequestParam(required = false) Integer id,
                               @RequestParam(required = false) String name,
                               @RequestParam(required = false) String surname,
                               @RequestParam(required = false) String email,
@@ -131,7 +130,7 @@ public class TechnicianController {
     public ModelAndView getTestHistoryPage(@AuthenticationPrincipal CustomUserDetails userDetails,
                                      @RequestParam(required = false) String brand,
                                      @RequestParam(required = false) String type) {
-        ModelAndView modelAndView = new ModelAndView("/technician/test-history");
+        ModelAndView modelAndView = new ModelAndView("test/test-history");
         List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId(), brand, type);
 
         modelAndView.addObject("testExecutions", executions);
@@ -141,39 +140,10 @@ public class TechnicianController {
         return modelAndView;
     }
 
-    @GetMapping("/completedtest/{id}")
-    public ModelAndView showCompletedTest(@PathVariable Integer id) {
-        ModelAndView modelAndView = new ModelAndView("technician/completedtest");
-        modelAndView.addObject("testId", id);
-        return modelAndView;
-    }
-
     @GetMapping("/update")
     public ModelAndView updateUserForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
         ModelAndView modelAndView = new ModelAndView("technician/update-technician");
         modelAndView.addObject("technicianId", userDetails.getId());
-        return modelAndView;
-    }
-
-    @GetMapping("/executions/compare")
-    public ModelAndView compareExecutions(@RequestParam("first") int firstId,
-                                    @RequestParam("second") int secondId) {
-        ModelAndView modelAndView = new ModelAndView("technician/compare-tests");
-        Map<String, Map<String, Double>> firstAverages = testExecutionService.findResultsAndCalculateStats(firstId);
-        Map<String, Map<String, Double>>  secondAverages = testExecutionService.findResultsAndCalculateStats(secondId);
-
-        modelAndView.addObject("firstAvg", firstAverages);
-        modelAndView.addObject("secondAvg", secondAverages);
-
-        return modelAndView;
-    }
-
-    @GetMapping("/executions/compare/visual")
-    public ModelAndView compareExecutionVisuals(@RequestParam("first") int firstId,
-                                          @RequestParam("second") int secondId) {
-        ModelAndView modelAndView = new ModelAndView("technician/compare-tests-visual");
-        modelAndView.addObject("FirstTestId", firstId);
-        modelAndView.addObject("SecondTestId", secondId);
         return modelAndView;
     }
 

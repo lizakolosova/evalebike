@@ -1,20 +1,16 @@
 package kdg.be.evalebike.service.implementation;
 
-import com.lowagie.text.DocumentException;
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.BikeTestResult;
 import kdg.be.evalebike.domain.Technician;
-import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.TechnicianService;
+import kdg.be.evalebike.service.implementation.util.PdfUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.xhtmlrenderer.pdf.ITextRenderer;
-
-import java.io.ByteArrayOutputStream;
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -83,7 +79,6 @@ public class TechnicianServiceImpl implements TechnicianService {
     }
 
     @Override
-    @Transactional
     public byte[] exportTestToPdf(Integer testExecutionId) {
         BikeTestExecution execution = testExecutionRepository.findByIdWithDetails(testExecutionId);
 
@@ -91,10 +86,8 @@ public class TechnicianServiceImpl implements TechnicianService {
             throw new IllegalArgumentException("Test execution not found");
         }
 
-        // Prepare data for PDF template
         Map<String, Object> model = new HashMap<>();
 
-        // Basic info
         model.put("testId", testExecutionId);
         model.put("customer", Map.of(
                 "name", execution.getBike().getCustomer().getName() + " " +
@@ -124,9 +117,8 @@ public class TechnicianServiceImpl implements TechnicianService {
 
             // Calculate statistics
             List<Double> numericValues = results.stream()
-                    .map(result -> result.getValue())
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toList());
+                    .map(BikeTestResult::getValue)
+                    .toList();
 
             double average = numericValues.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
             double min = numericValues.stream().mapToDouble(Double::doubleValue).min().orElse(0.0);
@@ -157,21 +149,8 @@ public class TechnicianServiceImpl implements TechnicianService {
         // Generate HTML and convert to PDF
         String html = thymeleafService.process("technician/pdf-completed-test", model);
 
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        ITextRenderer renderer = new ITextRenderer();
-        renderer.setDocumentFromString(html);
-        renderer.layout();
-
-        try {
-            renderer.createPDF(outputStream);
-        } catch (DocumentException e) {
-            throw new RuntimeException("Failed to generate PDF", e);
-        }
-
-        return outputStream.toByteArray();
+        return PdfUtil.getBytes(html);
     }
-
-
 
     @Override
     public List<Technician> getAllTechnicians() {

@@ -87,8 +87,6 @@ public class AdminDashboardController {
         List<ErrorLog> errors = errorLogServiceImpl.getAllErrors();
         modelAndView.addObject("errors", errors);
 
-
-        // Add this solution map
         Map<String, List<String>> solutionMap = new HashMap<>();
         solutionMap.put("Software crash", List.of(
                 "Restart the software application",

@@ -12,5 +12,7 @@ import java.util.List;
 public interface CustomerTechnicianRepository extends JpaRepository<CustomerTechnician, Integer> {
     @Query("SELECT ct.customer.id FROM CustomerTechnician ct WHERE ct.technician.id = :technicianId")
     List<Integer> findCustomerIdsByTechnicianId(@Param("technicianId") Integer technicianId);
+    @Query("SELECT ct.customer.id  FROM CustomerTechnician ct WHERE ct.technician.id IN :technicianIds")
+    List<Integer> findCustomerIdsByTechnicianIds(@Param("technicianIds") List<Integer> technicianIds);
 }
 
