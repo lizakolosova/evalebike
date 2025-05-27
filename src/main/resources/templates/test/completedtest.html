@@ -11,11 +11,14 @@
     <script defer src="/js/completedtest.js"></script>
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
     <link rel="stylesheet" th:href="@{/css/completedtest.css}">
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
-
+    <script th:src="@{/js/email.js}" type="module"></script>
 </head>
 <body>
 
@@ -38,9 +41,14 @@
                             <i class="fas fa-arrow-left"></i> Back
                         </a>
                         <a class="btn btn-success btn-lg"
-                           th:href="@{'/technicians/completed-test/' + ${testId} + '/pdf'}"
+                           th:href="@{'/api/tests/' + ${testId} + '/pdf'}"
                            style="margin-left: 10px;">
                             <i class="fas fa-file-pdf"></i> Export PDF
+                        </a>
+                        <a class="btn btn-success btn-lg"
+                           id="sendPdfByMailBtn"
+                           style="margin-left: 10px;">
+                            <i class="fas fa-envelope"></i> Send PDF to Customer
                         </a>
                     </div>
                 </div>

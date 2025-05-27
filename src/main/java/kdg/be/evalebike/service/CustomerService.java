@@ -1,13 +1,10 @@
 package kdg.be.evalebike.service;
 
-import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
-import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.security.CustomUserDetails;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 public interface CustomerService {
 
@@ -21,4 +18,5 @@ public interface CustomerService {
     Map<String, Object> getTestResultForCustomer(Integer testExecutionId);
     List<Map<String, Object>> getTestHistoryForCustomer(String username);
     byte[] exportTestToPdf(Integer testExecutionId);
+    void sendTestPdfByEmail(Integer testExecutionId, String username);
 }
