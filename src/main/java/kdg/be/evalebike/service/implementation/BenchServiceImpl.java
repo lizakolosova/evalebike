@@ -63,12 +63,12 @@ public class BenchServiceImpl implements BenchService {
     }
 
     @Override
-    public List<Bench> findByAdmin(Long adminId) {
+    public List<Bench> findByAdmin(int adminId) {
         return benchRepository.findByAdminId(adminId);
     }
 
     @Override
-    public List<Bench> findByAdminAndStatus(Long adminId, boolean isActive) {
+    public List<Bench> findByAdminAndStatus(int adminId, boolean isActive) {
         return benchRepository.findByAdminIdAndIsActive(adminId, isActive);
     }
 
