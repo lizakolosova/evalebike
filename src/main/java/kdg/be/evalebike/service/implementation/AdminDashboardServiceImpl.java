@@ -44,6 +44,17 @@ public class AdminDashboardServiceImpl {
     public List<ActivityLog> getRecentActivityLogs(){
         return activityLogRepository.findTop5ByOrderByTimestampDesc();
     }
+
+
+    public List<Bench> searchBenchesByAdmin(Long adminId, Boolean status) {
+        if (status == null) {
+            // Return all benches for this admin (no status filter)
+            return benchRepository.findByAdminId(adminId);
+        } else {
+            // Return benches filtered by both admin ID and status
+            return benchRepository.findByAdminIdAndIsActive(adminId, status);
+        }
+    }
 }
 
 
