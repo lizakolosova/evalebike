@@ -55,7 +55,7 @@ public class AdminController {
     }
 
     @GetMapping("/add-location")
-    public ModelAndView showAddLocationForm(CustomUserDetails userDetails) {
+    public ModelAndView showAddLocationForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
         ModelAndView mav = new ModelAndView("admin/add-location");
         mav.addObject("adminId", userDetails.getId());
         return mav;
