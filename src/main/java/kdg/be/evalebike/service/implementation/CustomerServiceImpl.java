@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.mail.MessagingException;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.*;
@@ -32,9 +33,10 @@ public class CustomerServiceImpl implements CustomerService {
     private final CustomerTechnicianRepository customerTechnicianRepository;
     private final TestExecutionService testExecutionService;
     private final ThymeleafService thymeleafService;
+    private final MailService mailService;
 
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository, TestExecutionService testExecutionService, ThymeleafService thymeleafService) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository, TestExecutionService testExecutionService, ThymeleafService thymeleafService, MailService mailService) {
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
         this.testExecutionRepository = testExecutionRepository;
@@ -44,6 +46,7 @@ public class CustomerServiceImpl implements CustomerService {
         this.customerTechnicianRepository = customerTechnicianRepository;
         this.testExecutionService = testExecutionService;
         this.thymeleafService = thymeleafService;
+        this.mailService = mailService;
     }
 
     @Override
@@ -236,21 +239,30 @@ public class CustomerServiceImpl implements CustomerService {
 
 
     @Override
-    @Transactional
     public byte[] exportTestToPdf(Integer testExecutionId) {
-
-        // Fetch the test execution and perform the necessary logic for generating PDF
         BikeTestExecution execution = testExecutionRepository.findByIdWithDetails(testExecutionId);
-
         if (execution == null) {
             throw new IllegalArgumentException("Test execution not found");
         }
-
-        // Generate the model and PDF as before
         Map<String, Object> model = testExecutionService.getCustomerTestDetails(execution);
         String html = thymeleafService.process("customer/pdf-test-details", model);
-
         return PdfUtil.getBytes(html);
+    }
 
+    @Override
+    public void sendTestPdfByEmail(Integer testExecutionId, String username) {
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(testExecutionId);
+
+        byte[] pdfBytes = exportTestToPdf(testExecutionId);
+
+        String email = execution.getBike().getCustomer().getEmail();
+        String subject = "Your Bike Test Details";
+        String text = "Dear customer,\n\nPlease find attached your bike test details as a PDF.\n\nBest regards,\nYour Team";
+
+        try {
+            mailService.sendPdf(email, subject, text, pdfBytes, "test-details.pdf");
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
     }
 }
