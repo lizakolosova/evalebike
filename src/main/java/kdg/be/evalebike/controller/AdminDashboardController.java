@@ -2,8 +2,10 @@ package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.domain.Bench;
 import kdg.be.evalebike.domain.ErrorLog;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.implementation.AdminDashboardServiceImpl;
 import kdg.be.evalebike.service.implementation.ErrorLogServiceImpl;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,19 +41,45 @@ public class AdminDashboardController {
         return modelAndView;
     }
 
-    @GetMapping("/searchBench")
-    public ModelAndView searchBench(@RequestParam(value = "status", required = false) Boolean status) {
+    @GetMapping("/benches")
+    public ModelAndView showBenches(Authentication authentication,
+                                    @RequestParam(value = "status", required = false) Boolean status) {
         ModelAndView modelAndView = new ModelAndView("admin/benches");
-        int activeBenchesCount = adminDashboardServiceImpl.getActiveBenches();
-        int totalBenchesCount = adminDashboardServiceImpl.getTotalBenches();
 
-        List<Bench> benches = adminDashboardServiceImpl.searchBenches(status);
+        boolean isSuperAdmin = authentication.getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_SUPERADMIN"));
 
-        modelAndView.addObject("activeBenches", activeBenchesCount);
-        modelAndView.addObject("totalBenches", totalBenchesCount);
+        List<Bench> benches;
+        int activeBenches;
+        int totalBenches;
+
+        if (isSuperAdmin) {
+            // Super admin sees all benches
+            benches = adminDashboardServiceImpl.searchBenches(status);
+            activeBenches = adminDashboardServiceImpl.getActiveBenches();
+            totalBenches = adminDashboardServiceImpl.getTotalBenches();
+        } else {
+            // Regular admin sees only benches in their shop
+            Long adminId = Long.valueOf(((CustomUserDetails) authentication.getPrincipal()).getId());
+            benches = adminDashboardServiceImpl.searchBenchesByAdmin(adminId, status);
+            activeBenches = (int) benches.stream().filter(Bench::isActive).count();
+            totalBenches = benches.size();
+        }
+
         modelAndView.addObject("benches", benches);
-        modelAndView.addObject("status", status); //add ViewModel
+        modelAndView.addObject("activeBenches", activeBenches);
+        modelAndView.addObject("totalBenches", totalBenches);
+        modelAndView.addObject("status", status);
+        modelAndView.addObject("isSuperAdmin", isSuperAdmin);
+
         return modelAndView;
+    }
+
+    @GetMapping("/searchBench")
+    public ModelAndView searchBench(@RequestParam(value = "status", required = false) Boolean status,
+                                    Authentication authentication) {
+        // Redirect to the benches endpoint with the status filter
+        return new ModelAndView("redirect:/admins/benches?status=" + (status != null ? status : ""));
     }
 
     @GetMapping("/errors")

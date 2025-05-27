@@ -1,17 +1,21 @@
 package kdg.be.evalebike.service.implementation;
 
+import com.lowagie.text.DocumentException;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.*;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.service.UserAccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.support.BeanDefinitionDsl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.xhtmlrenderer.pdf.ITextRenderer;
 
+import java.io.ByteArrayOutputStream;
 import java.util.*;
 
 import java.util.List;
@@ -30,8 +34,11 @@ public class CustomerServiceImpl implements CustomerService {
     private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class);
     private final TechnicianRepository technicianRepository;
     private final CustomerTechnicianRepository customerTechnicianRepository;
+    private final TestExecutionService testExecutionService;
+    private final ThymeleafService thymeleafService;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository) {
+
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository, TestExecutionService testExecutionService, ThymeleafService thymeleafService) {
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
         this.testExecutionRepository = testExecutionRepository;
@@ -39,6 +46,8 @@ public class CustomerServiceImpl implements CustomerService {
         this.userAccountService = userAccountService;
         this.technicianRepository = technicianRepository;
         this.customerTechnicianRepository = customerTechnicianRepository;
+        this.testExecutionService = testExecutionService;
+        this.thymeleafService = thymeleafService;
     }
 
     @Override
@@ -213,6 +222,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Customer patch(Integer customerId, String email, String name, String surname, String phoneNumber) {
         final Customer customer = getByID(customerId);
+
         if (email != null && !email.isEmpty()) {
             customer.setEmail(email);
         }
@@ -225,6 +235,39 @@ public class CustomerServiceImpl implements CustomerService {
         if (phoneNumber != null && !phoneNumber.isEmpty()) {
             customer.setPhoneNumber(phoneNumber);
         }
-        return customer;
+        return customerRepository.save(customer);
     }
+
+
+    @Override
+    @Transactional
+    public byte[] exportTestToPdf(Integer testExecutionId) {
+
+        // Fetch the test execution and perform the necessary logic for generating PDF
+        BikeTestExecution execution = testExecutionRepository.findByIdWithDetails(testExecutionId);
+
+        if (execution == null) {
+            throw new IllegalArgumentException("Test execution not found");
+        }
+
+        // Generate the model and PDF as before
+        Map<String, Object> model = testExecutionService.getCustomerTestDetails(execution);
+        String html = thymeleafService.process("customer/pdf-test-details", model);
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        ITextRenderer renderer = new ITextRenderer();
+        renderer.setDocumentFromString(html);
+        renderer.layout();
+
+        try {
+            renderer.createPDF(outputStream);
+        } catch (DocumentException e) {
+            throw new RuntimeException("Failed to generate PDF", e);
+        }
+
+        return outputStream.toByteArray();
+
+    }
+
+
 }

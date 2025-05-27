@@ -59,11 +59,15 @@ public class CustomerApiController {
                                                      @RequestBody @Valid final CustomerPatchDTO patchCustomerDto, BindingResult bindingResult) {
         if (bindingResult.hasErrors()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid customer data");
-        } else {
-            final Customer customer =
-                    customerService.patch(id, patchCustomerDto.email(), patchCustomerDto.name(), patchCustomerDto.surname(), patchCustomerDto.phoneNumber());
-            return ResponseEntity.status(HttpStatus.NO_CONTENT)
-                    .body(customerMapper.toDto(customer));
+        }
+        try {
+            final Customer customer = customerService.patch(id, patchCustomerDto.email(),
+                    patchCustomerDto.name(), patchCustomerDto.surname(), patchCustomerDto.phoneNumber());
+            CustomerResponseDTO responseDTO = customerMapper.toDto(customer);
+            return ResponseEntity.ok(responseDTO); // Return 200 OK with updated data
+        } catch (Exception e) {
+            logger.error("Error updating customer with id {}: {}", id, e.getMessage());
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to update customer");
         }
     }
 }

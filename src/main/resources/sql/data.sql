@@ -35,6 +35,11 @@ INSERT INTO locations (address, city, shop_name, zipcode) VALUES
                                                               ('789 Elm St', 'Villagetown', 'Pedal Point', '67890'),
                                                               ('321 Oak St', 'Hamletsville', 'Bike Garage', '09876');
 
+UPDATE locations SET admin_id = 2 WHERE id = 1;
+UPDATE locations SET admin_id = 3 WHERE id = 2;
+UPDATE locations SET admin_id = 2 WHERE id = 3;
+UPDATE locations SET admin_id = 2 WHERE id = 4;
+
 -- Insert into technicians
 INSERT INTO technicians (id, name, phone_number, created_date, surname, location_id) VALUES
                                                                                                    (4, 'Lucas', '9876543210',  '2025-03-10', 'Foster', 1),

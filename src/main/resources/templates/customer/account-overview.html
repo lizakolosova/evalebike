@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,11 +13,16 @@
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+    <script th:src="@{/js/update-customer.js}" type="module"></script>
+
 
     <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">>
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
+
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 
 </head>
 <body>
@@ -39,15 +45,61 @@
 
                     <!-- User Information -->
                     <div class="account-info" th:if="${customer != null}">
-                        <h2>Your Details</h2>
-                        <div class="info-item">
-                            <p>Name: <span th:text="${customer.name}"></span></p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2>Your Details</h2>
+                            <button type="button" class="btn btn-primary btn-sm" id="edit-details-btn">
+                                <i class="fas fa-edit"></i> Edit Details
+                            </button>
                         </div>
-                        <div class="info-item">
-                            <p>Surname: <span th:text="${customer.surname}"></span></p>
+
+                        <!-- Display Mode -->
+                        <div id="display-mode">
+                            <div class="info-item">
+                                <p>Name: <span th:text="${customer.name}"></span></p>
+                            </div>
+                            <div class="info-item">
+                                <p>Surname: <span th:text="${customer.surname}"></span></p>
+                            </div>
+                            <div class="info-item">
+                                <p>Email: <span th:text="${customer.email}"></span></p>
+                            </div>
+                            <div class="info-item">
+                                <p>Phone Number: <span th:text="${customer.phoneNumber}"></span></p>
+                            </div>
                         </div>
-                        <div class="info-item">
-                            <p>Phone Number: <span th:text="${customer.phoneNumber}"></span></p>
+
+                        <!-- Edit Mode (Initially Hidden) -->
+                        <div id="edit-mode" style="display: none;">
+                            <form id="patch-user-form" th:attr="data-customer-id=${customer.id}">
+                                <div class="mb-3">
+                                    <label for="edit-name" class="form-label">Name:</label>
+                                    <input type="text" class="form-control" id="edit-name"
+                                           th:value="${customer.name}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit-surname" class="form-label">Surname:</label>
+                                    <input type="text" class="form-control" id="edit-surname"
+                                           th:value="${customer.surname}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit-email" class="form-label">Email:</label>
+                                    <input type="email" class="form-control" id="edit-email"
+                                           th:value="${customer.email}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="edit-phoneNumber" class="form-label">Phone Number:</label>
+                                    <input type="tel" class="form-control" id="edit-phoneNumber"
+                                           th:value="${customer.phoneNumber}" required>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary" id="updateButton">
+                                        <i class="fas fa-save"></i> Save Changes
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="cancel-edit-btn">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                     <div class="account-info" th:if="${customer == null}">
@@ -74,9 +126,31 @@
                     </div>
                 </div>
             </div>
-
-
         </div>
-
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const editBtn = document.getElementById('edit-details-btn');
+        const cancelBtn = document.getElementById('cancel-edit-btn');
+        const displayMode = document.getElementById('display-mode');
+        const editMode = document.getElementById('edit-mode');
+
+        if (editBtn) {
+            editBtn.addEventListener('click', function() {
+                displayMode.style.display = 'none';
+                editMode.style.display = 'block';
+                editBtn.style.display = 'none';
+            });
+        }
+
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function() {
+                displayMode.style.display = 'block';
+                editMode.style.display = 'none';
+                editBtn.style.display = 'inline-block';
+            });
+        }
+    });
+</script>
