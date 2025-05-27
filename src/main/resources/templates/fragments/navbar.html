@@ -68,6 +68,9 @@
                     </th:block>
 
                     <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'')')}">
+                        <a th:href="@{/admins/searchBench}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-store-alt me-2"></i> Benches
+                        </a>
                         <a th:href="@{/admins/add-location}" class="list-group-item list-group-item-action">
                             <i class="fas fa-store-alt me-2"></i> Add Bench Location
                         </a>

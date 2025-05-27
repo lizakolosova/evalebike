@@ -12,4 +12,7 @@ public interface BenchService {
     Bench occupyBench(Integer benchId);
     boolean releaseBench(Integer id);
     Bench save(Bench bench);
+    List<Bench> findByAdmin(Long adminId);
+    List<Bench> findByAdminAndStatus(Long adminId, boolean isActive);
+
 }
