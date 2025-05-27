@@ -16,7 +16,7 @@ public interface BikeMapper {
     @Mapping(target = "enginePowerMax", source = "enginePowerMax")
     @Mapping(target = "enginePowerNominal", source = "enginePowerNominal")
     @Mapping(target = "engineTorque", source = "engineTorque")
-    @Mapping(target = "inspectionResults", source = "inspectionResults") // mapping the inspection results map
+    @Mapping(target = "inspectionResults", source = "inspectionResults")
     Bike toEntity(BikeAddedDTO dto);
 
     @Mapping(target = "customerId", source = "customer.id")
@@ -25,7 +25,7 @@ public interface BikeMapper {
     @Mapping(target = "enginePowerMax", source = "enginePowerMax")
     @Mapping(target = "enginePowerNominal", source = "enginePowerNominal")
     @Mapping(target = "engineTorque", source = "engineTorque")
-    @Mapping(target = "inspectionResults", source = "inspectionResults") // mapping the inspection results map
+    @Mapping(target = "inspectionResults", source = "inspectionResults")
     BikeResponseDTO toDto(Bike bike);
 
     @Named("mapCustomerId")

@@ -9,10 +9,6 @@ public record TechnicianResponseDTO(
         String email,
         String phoneNumber,
         LocalDate createdDate,
-        Integer adminId // ✅ Added to match the mapper
+        Integer adminId
 ) {
 }
-
-
-
-//For security reasons, We do NOT return the password in the API response.

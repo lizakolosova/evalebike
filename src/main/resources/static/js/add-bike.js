@@ -34,21 +34,17 @@ window.showInspectionDetails = function() {
 window.showSummary = function() {
     const modal = document.getElementById('addBikeModal');
     if (modal) {
-        // Hide all other sections
         modal.querySelector('#bikeDetails').style.display = 'none';
         modal.querySelector('#otherDetails').style.display = 'none';
         modal.querySelector('#inspectionDetails').style.display = 'none';
 
-        // Show summary section
         modal.querySelector('#summaryDetails').style.display = 'block';
 
-        // Make both summary tabs visible by default
         const bikeSummary = modal.querySelector('#bikeSummary');
         const additionalSummary = modal.querySelector('#additionalSummary');
         if (bikeSummary) bikeSummary.classList.add('show', 'active');
         if (additionalSummary) additionalSummary.classList.add('show', 'active');
 
-        // Set summary details
         if (modal.querySelector('#summaryBikeBrand')) {
             modal.querySelector('#summaryBikeBrand').innerText = modal.querySelector('#bikeBrand').value;
         }

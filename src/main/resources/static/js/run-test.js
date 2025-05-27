@@ -8,7 +8,7 @@ function fetchAvailableBenches() {
             if (!response.ok) {
                 throw new Error('No available benches.');
             }
-            return response.json(); // Parse the response as JSON
+            return response.json();
         })
         .then(benches => {
             const benchSelect = document.getElementById('benchSelect');

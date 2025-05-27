@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name="super_admins")
-@DiscriminatorValue("SUPERADMIN") // Optional when using JOINED strategy
+@DiscriminatorValue("SUPERADMIN")
 @PrimaryKeyJoinColumn(name = "id")
 public class SuperAdmin extends UserAccount {
 }

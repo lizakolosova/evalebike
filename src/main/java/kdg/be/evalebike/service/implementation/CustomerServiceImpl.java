@@ -1,16 +1,21 @@
 package kdg.be.evalebike.service.implementation;
 
-import kdg.be.evalebike.controller.viewmodel.BikeViewModel;
+import com.lowagie.text.DocumentException;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.*;
+import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
+import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.service.UserAccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.support.BeanDefinitionDsl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.xhtmlrenderer.pdf.ITextRenderer;
 
+import java.io.ByteArrayOutputStream;
 import java.util.*;
 
 import java.util.List;
@@ -26,15 +31,23 @@ public class CustomerServiceImpl implements CustomerService {
     private final BikeTestExecutionRepository testExecutionRepository;
     private final TestResultRepository testResultRepository;
     private final UserAccountService userAccountService;
-    private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class
-    );
+    private final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class);
+    private final TechnicianRepository technicianRepository;
+    private final CustomerTechnicianRepository customerTechnicianRepository;
+    private final TestExecutionService testExecutionService;
+    private final ThymeleafService thymeleafService;
 
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService) {
+
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository, TestExecutionService testExecutionService, ThymeleafService thymeleafService) {
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
         this.testExecutionRepository = testExecutionRepository;
         this.testResultRepository = testResultRepository;
         this.userAccountService = userAccountService;
+        this.technicianRepository = technicianRepository;
+        this.customerTechnicianRepository = customerTechnicianRepository;
+        this.testExecutionService = testExecutionService;
+        this.thymeleafService = thymeleafService;
     }
 
     @Override
@@ -42,7 +55,7 @@ public class CustomerServiceImpl implements CustomerService {
         final Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> NotFoundException.forCustomer(customerId));
 
-        customer.setTechnician(null);
+        customer.setCustomerTechnicians(null);
         customerRepository.save(customer);
 
         List<Bike> bikes = customer.getBikes();
@@ -53,15 +66,30 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public Customer save(Customer customer) {
+    public Customer save(Customer customer, CustomUserDetails customUserDetails) {
         logger.info("Create new customer");
+        customer.setStatus(UserStatus.APPROVED);
         try {
             if (customer.getName() == null || customer.getName().isEmpty()) {
                 logger.error("Customer name is invalid: {}", customer.getName());
                 throw NotFoundException.forCustomer(customer.getId());
             }
-            customer.setStatus(UserStatus.APPROVED);
+
+            String role = customUserDetails.getUser().getRole();
+            Technician technician;
+            if ("TECHNICIAN".equalsIgnoreCase(role)) {
+                technician = technicianRepository.findById(customUserDetails.getUser().getId())
+                        .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
+            }
+            else {
+                technician = technicianRepository.findById(customer.getId())
+                        .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
+            }
+            CustomerTechnician link = new CustomerTechnician();
+            link.setCustomer(customer);
+            link.setTechnician(technician);
             customerRepository.save(customer);
+            customerTechnicianRepository.save(link);
             userAccountService.sendPasswordSetupEmail(customer);
             return customer;
         } catch (RuntimeException e) {
@@ -81,20 +109,9 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    public List<Customer> findAll() {
-        return customerRepository.findAll();
-    }
-
-    @Override
     public Customer getCustomerByEmail(String email) {
         return customerRepository.findByEmail(email).orElseThrow();
     }
-
-    @Override
-    public Optional<Bike> getBikesForCustomer(Integer customerId) {
-        return bikeRepository.findByCustomerId(customerId);
-    }
-
 
     @Override
     public List<Customer> filterCustomers(Integer id, String name, String surname, String email, Integer technicianId) {
@@ -127,10 +144,12 @@ public class CustomerServiceImpl implements CustomerService {
         }
         if (technicianId != null && technicianId > 0) {
             customers = customers.stream()
-                    .filter(c -> c.getTechnician() != null && technicianId.equals(c.getTechnician().getId()))
+                    .filter(c -> c.getCustomerTechnicians() != null &&
+                            c.getCustomerTechnicians().stream()
+                                    .map(CustomerTechnician::getTechnician)
+                                    .anyMatch(t -> t.getId().equals(technicianId)))
                     .collect(Collectors.toList());
         }
-
         return customers;
     }
 
@@ -203,6 +222,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Customer patch(Integer customerId, String email, String name, String surname, String phoneNumber) {
         final Customer customer = getByID(customerId);
+
         if (email != null && !email.isEmpty()) {
             customer.setEmail(email);
         }
@@ -215,6 +235,39 @@ public class CustomerServiceImpl implements CustomerService {
         if (phoneNumber != null && !phoneNumber.isEmpty()) {
             customer.setPhoneNumber(phoneNumber);
         }
-        return customer;
+        return customerRepository.save(customer);
     }
+
+
+    @Override
+    @Transactional
+    public byte[] exportTestToPdf(Integer testExecutionId) {
+
+        // Fetch the test execution and perform the necessary logic for generating PDF
+        BikeTestExecution execution = testExecutionRepository.findByIdWithDetails(testExecutionId);
+
+        if (execution == null) {
+            throw new IllegalArgumentException("Test execution not found");
+        }
+
+        // Generate the model and PDF as before
+        Map<String, Object> model = testExecutionService.getCustomerTestDetails(execution);
+        String html = thymeleafService.process("customer/pdf-test-details", model);
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        ITextRenderer renderer = new ITextRenderer();
+        renderer.setDocumentFromString(html);
+        renderer.layout();
+
+        try {
+            renderer.createPDF(outputStream);
+        } catch (DocumentException e) {
+            throw new RuntimeException("Failed to generate PDF", e);
+        }
+
+        return outputStream.toByteArray();
+
+    }
+
+
 }
