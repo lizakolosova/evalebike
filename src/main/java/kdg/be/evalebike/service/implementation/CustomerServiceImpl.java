@@ -10,7 +10,6 @@ import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.service.UserAccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.support.BeanDefinitionDsl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.xhtmlrenderer.pdf.ITextRenderer;
@@ -268,6 +267,4 @@ public class CustomerServiceImpl implements CustomerService {
         return outputStream.toByteArray();
 
     }
-
-
 }

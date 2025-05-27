@@ -24,13 +24,11 @@ public class AdminController {
     private final AdminService adminService;
     private final CustomerService customerService;
     private final TechnicianService technicianService;
-    private final BenchService benchService;
 
-    public AdminController(AdminService adminService, CustomerService customerService, TechnicianService technicianService, BenchService benchService) {
+    public AdminController(AdminService adminService, CustomerService customerService, TechnicianService technicianService) {
         this.adminService = adminService;
         this.customerService = customerService;
         this.technicianService = technicianService;
-        this.benchService = benchService;
     }
 
     @GetMapping("/user-list")

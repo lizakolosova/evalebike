@@ -96,3 +96,24 @@ Content-Type: application/json
   "name": "Ben",
   "surname": "Kolosov"
 }
+
+###
+
+# @no-redirect
+POST http://localhost:8080/api/checks
+Accept: application/json
+Content-Type: application/json
+
+{
+"bikeId": 1,
+"componentStatuses": {
+  "REAR_LIGHT": "WORKING",
+  "REAR_BRAKE": "WORKING",
+  "DERAILLEUR_GEAR": "WORKING",
+  "DISPLAY": "BROKEN",
+  "PHONE_HOLDER": "BROKEN",
+  "HUB_GEAR": "BROKEN",
+  "FRONT_LIGHT": "BROKEN",
+  "FRONT_BRAKE": "BROKEN"
+}
+}

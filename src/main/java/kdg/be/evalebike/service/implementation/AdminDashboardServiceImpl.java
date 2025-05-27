@@ -46,7 +46,7 @@ public class AdminDashboardServiceImpl {
     }
 
 
-    public List<Bench> searchBenchesByAdmin(Long adminId, Boolean status) {
+    public List<Bench> searchBenchesByAdmin(int adminId, Boolean status) {
         if (status == null) {
             // Return all benches for this admin (no status filter)
             return benchRepository.findByAdminId(adminId);

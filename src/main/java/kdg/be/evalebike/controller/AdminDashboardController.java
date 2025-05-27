@@ -5,7 +5,7 @@ import kdg.be.evalebike.domain.ErrorLog;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.implementation.AdminDashboardServiceImpl;
 import kdg.be.evalebike.service.implementation.ErrorLogServiceImpl;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,11 +42,11 @@ public class AdminDashboardController {
     }
 
     @GetMapping("/benches")
-    public ModelAndView showBenches(Authentication authentication,
+    public ModelAndView showBenches(@AuthenticationPrincipal CustomUserDetails customUserDetails,
                                     @RequestParam(value = "status", required = false) Boolean status) {
         ModelAndView modelAndView = new ModelAndView("admin/benches");
 
-        boolean isSuperAdmin = authentication.getAuthorities().stream()
+        boolean isSuperAdmin = customUserDetails.getAuthorities().stream()
                 .anyMatch(auth -> auth.getAuthority().equals("ROLE_SUPERADMIN"));
 
         List<Bench> benches;
@@ -60,9 +60,9 @@ public class AdminDashboardController {
             totalBenches = adminDashboardServiceImpl.getTotalBenches();
         } else {
             // Regular admin sees only benches in their shop
-            Long adminId = Long.valueOf(((CustomUserDetails) authentication.getPrincipal()).getId());
+            int adminId = customUserDetails.getId();
             benches = adminDashboardServiceImpl.searchBenchesByAdmin(adminId, status);
-            activeBenches = (int) benches.stream().filter(Bench::isActive).count();
+            activeBenches = Math.toIntExact(benches.stream().filter(Bench::isActive).count());
             totalBenches = benches.size();
         }
 
@@ -76,8 +76,7 @@ public class AdminDashboardController {
     }
 
     @GetMapping("/searchBench")
-    public ModelAndView searchBench(@RequestParam(value = "status", required = false) Boolean status,
-                                    Authentication authentication) {
+    public ModelAndView searchBench(@RequestParam(value = "status", required = false) Boolean status) {
         // Redirect to the benches endpoint with the status filter
         return new ModelAndView("redirect:/admins/benches?status=" + (status != null ? status : ""));
     }

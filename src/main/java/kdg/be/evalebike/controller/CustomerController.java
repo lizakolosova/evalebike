@@ -56,11 +56,6 @@ public class CustomerController {
         return mav;
     }
 
-    @GetMapping("/latest-test")
-    public String getTestResult() {
-        return "customer/latest-testResultX";
-    }
-
     @GetMapping("/test-detail")
     public String getLatestTest(CustomUserDetails userDetails) {
         BikeTestExecution latest = testExecutionService.getLatestTest(userDetails.getUsername());
@@ -142,7 +137,7 @@ public class CustomerController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        byte[] pdfBytes = customerService.exportTestToPdf(id); // <== now this is the real implementation
+        byte[] pdfBytes = customerService.exportTestToPdf(id);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
