@@ -74,6 +74,9 @@
                         <a th:href="@{/technician-register}" class="list-group-item list-group-item-action login-item">
                             <i class="fas fa-tools me-2"></i> Add technician
                         </a>
+                        <a th:href="@{/admins/account}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-tie me-2"></i> Account Overview
+                        </a>
                     </th:block>
 
                     <!-- SUPER ADMIN MENU -->
@@ -100,6 +103,11 @@
                     <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
                         <a th:href="@{/technicians/customer}" class="list-group-item list-group-item-action">
                             <i class="fas fa-flask me-2"></i> Run Tests
+                        </a>
+                    </th:block>
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
+                        <a th:href="@{/technicians/account}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-tie me-2"></i> Account Overview
                         </a>
                     </th:block>
 
