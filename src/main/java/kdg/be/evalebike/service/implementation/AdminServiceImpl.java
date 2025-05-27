@@ -73,4 +73,10 @@ public class AdminServiceImpl implements AdminService {
         return this.adminRepository.findAll();
     }
 
+    @Override
+    public Admin getAdmin(int adminId) {
+        return adminRepository.findById(adminId)
+                .orElseThrow(() -> new RuntimeException("Admin not found with id: " + adminId));
+    }
+
 }

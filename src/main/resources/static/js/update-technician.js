@@ -20,9 +20,9 @@ form.addEventListener('submit', async e => {
     });
 
     if (response.status === 204) {
-        alert(`The customer with ID ${technicianId} was successfully updated!`);
+        console.log(`The customer with ID ${technicianId} was successfully updated!`);
         window.location.reload();
     } else {
-        alert('Failed to update ticket');
+        console.log('Failed to update ticket');
     }
 });

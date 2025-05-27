@@ -1,9 +1,9 @@
 package kdg.be.evalebike.controller;
 
-import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
-import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
+import kdg.be.evalebike.controller.viewmodel.*;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -68,6 +69,15 @@ public class TechnicianController {
         modelAndView.addObject("bike", BikesViewModel.from(bikeService.getAllBikes()));
         modelAndView.addObject("customerId", customerId);
         return modelAndView;
+    }
+
+    @GetMapping("/account")
+    @Transactional
+    public ModelAndView getAccount(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        var mav = new ModelAndView("technician/technician-overview");
+        Technician technician = technicianService.getTechnician(customUserDetails.getId());
+        mav.addObject("technician", technician);
+        return mav;
     }
 
 
@@ -187,14 +197,12 @@ public class TechnicianController {
     public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id,
                                                             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        // Simply check if the test exists
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
         if (execution == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found");
         }
 
-        // Generate PDF without any authorization checks
         byte[] pdfBytes = technicianService.exportTestToPdf(id);
 
         HttpHeaders headers = new HttpHeaders();

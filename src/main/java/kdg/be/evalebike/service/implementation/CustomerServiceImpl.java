@@ -222,6 +222,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Customer patch(Integer customerId, String email, String name, String surname, String phoneNumber) {
         final Customer customer = getByID(customerId);
+
         if (email != null && !email.isEmpty()) {
             customer.setEmail(email);
         }
@@ -234,7 +235,7 @@ public class CustomerServiceImpl implements CustomerService {
         if (phoneNumber != null && !phoneNumber.isEmpty()) {
             customer.setPhoneNumber(phoneNumber);
         }
-        return customer;
+        return customerRepository.save(customer);
     }
 
 

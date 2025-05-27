@@ -9,6 +9,7 @@ import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
@@ -38,6 +39,15 @@ public class AdminController {
         mav.addObject("admins", admins);
         mav.addObject("customers", customers);
         mav.addObject("technicians", technicians); //add ViewModel
+        return mav;
+    }
+
+    @GetMapping("/account")
+    @Transactional
+    public ModelAndView getAccount(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        var mav = new ModelAndView("admin/admin-overview");
+        Admin admin = adminService.getAdmin(customUserDetails.getId());
+        mav.addObject("admin", admin);
         return mav;
     }
 
