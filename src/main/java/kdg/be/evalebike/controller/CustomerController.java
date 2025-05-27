@@ -137,7 +137,7 @@ public class CustomerController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        byte[] pdfBytes = customerService.exportTestToPdf(id); // <== now this is the real implementation
+        byte[] pdfBytes = customerService.exportTestToPdf(id);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);

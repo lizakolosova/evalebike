@@ -76,8 +76,7 @@ public class AdminDashboardController {
     }
 
     @GetMapping("/searchBench")
-    public ModelAndView searchBench(@RequestParam(value = "status", required = false) Boolean status,
-                                    Authentication authentication) {
+    public ModelAndView searchBench(@RequestParam(value = "status", required = false) Boolean status) {
         // Redirect to the benches endpoint with the status filter
         return new ModelAndView("redirect:/admins/benches?status=" + (status != null ? status : ""));
     }

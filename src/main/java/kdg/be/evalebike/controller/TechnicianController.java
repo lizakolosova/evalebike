@@ -72,35 +72,19 @@ public class TechnicianController {
     }
 
     @GetMapping("/account")
-    @Transactional
     public ModelAndView getAccount(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
         var mav = new ModelAndView("technician/technician-overview");
-        Technician technician = technicianService.getTechnician(customUserDetails.getId());
-        mav.addObject("technician", technician);
+        mav.addObject("technician", technicianService.getTechnician(customUserDetails.getId()));
         return mav;
     }
 
-
-    @GetMapping("/add-user")
-    public String addUserPage() {
-        return "technician/add-user-detailsX";
-    }
-
-
-    @GetMapping("/customers/{customerId}/add-bike")
-    public ModelAndView addBikePage(@PathVariable Integer customerId) {
-        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-detailsX");
-        modelAndView.addObject("customerId", customerId);
-        return modelAndView;
-    }
-
     @GetMapping("/checklist/{id}")
-    public String checkListPage() {
+    public String checkListPage(@PathVariable String id) {
         return "technician/checklist";
     }
 
     @GetMapping("/run-test/{id}")
-    public String runTestPage() {
+    public String runTestPage(@PathVariable String id) {
         return "technician/run-test";
     }
 
@@ -194,8 +178,7 @@ public class TechnicianController {
     }
 
     @GetMapping("/completed-test/{id}/pdf")
-    public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id,
-                                                            @AuthenticationPrincipal CustomUserDetails userDetails) {
+    public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id) {
 
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
