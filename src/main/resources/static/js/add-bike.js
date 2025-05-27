@@ -1,12 +1,30 @@
 let csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
 let csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
 
+const componentLabels = {
+    REAR_LIGHT: "Rear Light",
+    REAR_BRAKE: "Rear Brake",
+    DERAILLEUR_GEAR: "Derailleur Gear",
+    DISPLAY: "Display",
+    PHONE_HOLDER: "Phone Holder",
+    HUB_GEAR: "Hub Gear",
+    FRONT_LIGHT: "Front Light",
+    FRONT_BRAKE: "Front Brake",
+    SADDLE_SUSPENSION: "Saddle Suspension"
+};
+
+const statusLabels = {
+    WORKING: "Working",
+    BROKEN: "Broken",
+    NOT_APPLICABLE: "Not Applicable"
+};
 window.showBikeDetails = function() {
     const modal = document.getElementById('addBikeModal');
     if (modal) {
         modal.querySelector('#bikeDetails').style.display = 'block';
         modal.querySelector('#otherDetails').style.display = 'none';
         modal.querySelector('#inspectionDetails').style.display = 'none';
+        modal.querySelector('#functionalCheckDetails').style.display = 'none';
         modal.querySelector('#summaryDetails').style.display = 'none';
     }
 };
@@ -17,6 +35,7 @@ window.showOtherDetails = function() {
         modal.querySelector('#bikeDetails').style.display = 'none';
         modal.querySelector('#otherDetails').style.display = 'block';
         modal.querySelector('#inspectionDetails').style.display = 'none';
+        modal.querySelector('#functionalCheckDetails').style.display = 'none';
         modal.querySelector('#summaryDetails').style.display = 'none';
     }
 };
@@ -27,6 +46,18 @@ window.showInspectionDetails = function() {
         modal.querySelector('#bikeDetails').style.display = 'none';
         modal.querySelector('#otherDetails').style.display = 'none';
         modal.querySelector('#inspectionDetails').style.display = 'block';
+        modal.querySelector('#functionalCheckDetails').style.display = 'none';
+        modal.querySelector('#summaryDetails').style.display = 'none';
+    }
+};
+
+window.showFunctionalCheckDetails = function() {
+    const modal = document.getElementById('addBikeModal');
+    if (modal) {
+        modal.querySelector('#bikeDetails').style.display = 'none';
+        modal.querySelector('#otherDetails').style.display = 'none';
+        modal.querySelector('#inspectionDetails').style.display = 'none';
+        modal.querySelector('#functionalCheckDetails').style.display = 'block';
         modal.querySelector('#summaryDetails').style.display = 'none';
     }
 };
@@ -37,6 +68,7 @@ window.showSummary = function() {
         modal.querySelector('#bikeDetails').style.display = 'none';
         modal.querySelector('#otherDetails').style.display = 'none';
         modal.querySelector('#inspectionDetails').style.display = 'none';
+        modal.querySelector('#functionalCheckDetails').style.display = 'none';
 
         modal.querySelector('#summaryDetails').style.display = 'block';
 
@@ -99,7 +131,6 @@ window.submitForm = function(event) {
     if (!csrfToken || !csrfHeaderName) {
         csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
         csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
-
         if (!csrfToken || !csrfHeaderName) {
             console.error("CSRF token or header name missing");
             alert("CSRF token missing");
@@ -128,6 +159,17 @@ window.submitForm = function(event) {
         }
     };
 
+    const components = Object.keys(componentLabels);
+    let componentStatuses = {};
+    components.forEach(comp => {
+        const radios = document.getElementsByName(comp);
+        radios.forEach(radio => {
+            if (radio.checked) {
+                componentStatuses[comp] = radio.value;
+            }
+        });
+    });
+
     fetch("/api/bikes", {
         method: "POST",
         headers: {
@@ -145,7 +187,26 @@ window.submitForm = function(event) {
         })
         .then(bike => {
             console.log("Bike created:", bike);
-            window.location.href = `/technicians/checklist/${bike.id}`;
+            const checkData = {
+                bikeId: bike.id,
+                componentStatuses: componentStatuses
+            };
+            return fetch("/api/checks", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    [csrfHeaderName]: csrfToken
+                },
+                body: JSON.stringify(checkData)
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error("Error creating check: " + response.statusText);
+                    return response.text();
+                })
+                .then(msg => {
+                    alert("Bike and functional check saved!");
+                    window.location.href = `/technicians/checklist/${bike.id}`;
+                });
         })
         .catch(error => {
             console.error("Error:", error);
@@ -154,7 +215,6 @@ window.submitForm = function(event) {
 };
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Get CSRF tokens if not already retrieved
     if (!csrfToken || !csrfHeaderName) {
         csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
         csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
