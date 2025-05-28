@@ -16,7 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name="technicians")
-@DiscriminatorValue("TECHNICIAN") // Optional when using JOINED strategy
+@DiscriminatorValue("TECHNICIAN")
 @PrimaryKeyJoinColumn(name = "id")
 public class Technician extends UserAccount {
 
@@ -38,5 +38,5 @@ public class Technician extends UserAccount {
     private Location location; ///look it up
 
     @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
-    private List<Customer> customers;
+    private List<CustomerTechnician> customerTechnicians;
 }

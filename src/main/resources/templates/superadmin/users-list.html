@@ -47,7 +47,6 @@
         <div class="customer-list-container">
             <div class="customer-list mb-4">
                 <div class="search-info-card">
-                    <!-- Table Header -->
                     <div class="d-flex border-bottom py-3 fw-bold fs-5">
                         <div class="col-2">Username</div>
                         <div class="col-2">Name</div>
@@ -57,7 +56,6 @@
                         <div class="col-2">Actions</div>
                     </div>
 
-                    <!-- Customer Rows -->
                     <div th:each="customer : ${customers}" class="d-flex border-bottom py-3 align-items-center fs-5">
                         <div class="col-2 text-muted" th:text="${customer.email}"></div>
                         <div class="col-2 text-muted" th:text="${customer.name}"></div>
@@ -75,7 +73,6 @@
                         </div>
                     </div>
 
-                    <!-- Admin Rows -->
                     <div th:each="admin : ${admins}" class="d-flex border-bottom py-3 align-items-center fs-5">
                         <div class="col-2 text-muted" th:text="${admin.email}"></div>
                         <div class="col-2 text-muted" th:text="${admin.surname}"></div>
@@ -93,7 +90,6 @@
                         </div>
                     </div>
 
-                    <!-- Technician Rows -->
                     <div th:each="technician : ${technicians}" class="d-flex border-bottom py-3 align-items-center fs-5">
                         <div class="col-2 text-muted" th:text="${technician.email}"></div>
                         <div class="col-2 text-muted" th:text="${technician.name}"></div>

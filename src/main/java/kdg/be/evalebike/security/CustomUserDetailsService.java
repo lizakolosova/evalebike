@@ -64,42 +64,6 @@ public class CustomUserDetailsService implements UserDetailsService {
         throw new UsernameNotFoundException("UserAccount not found with username: " + username);
     }
 
-
-//    private CustomUserDetails createUserDetails(UserAccount user, String role) {
-//        String username;
-//        String password;
-//        Integer id;
-//
-//        switch (user) {
-//            case SuperAdmin sa -> {
-//                username = sa.getEmail();
-//                password = sa.getPassword();
-//                id = sa.getId();
-//            }
-//            case Admin a -> {
-//                username = a.getEmail();
-//                password = a.getPassword();
-//                id = a.getId();
-//            }
-//            case Customer c -> {
-//                username = c.getEmail();
-//                password = c.getPassword();
-//                id = c.getId();
-//            }
-//            case Technician t -> {
-//                username = t.getEmail();
-//                password = t.getPassword();
-//                id = t.getId();
-//            }
-//            case null, default -> throw new IllegalArgumentException("Unknown user type");
-//        }
-//
-//        GrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
-//
-//        return new CustomUserDetails(id, username, password, Collections.singletonList(authority), user);
-//    }
-
-
     private CustomUserDetails createUserDetails(UserAccount user, String role) {
         String username = null;
         String password = null;

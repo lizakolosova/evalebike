@@ -35,24 +35,47 @@ INSERT INTO locations (address, city, shop_name, zipcode) VALUES
                                                               ('789 Elm St', 'Villagetown', 'Pedal Point', '67890'),
                                                               ('321 Oak St', 'Hamletsville', 'Bike Garage', '09876');
 
+UPDATE locations SET admin_id = 2 WHERE id = 1;
+UPDATE locations SET admin_id = 3 WHERE id = 2;
+UPDATE locations SET admin_id = 2 WHERE id = 3;
+UPDATE locations SET admin_id = 2 WHERE id = 4;
+
 -- Insert into technicians
 INSERT INTO technicians (id, name, phone_number, created_date, surname, location_id) VALUES
                                                                                                    (4, 'Lucas', '9876543210',  '2025-03-10', 'Foster', 1),
                                                                                                    (5, 'Emily', '8765432109',  '2025-03-10', 'Reed', 2);
 
 -- Insert into customers
-INSERT INTO customers (id, name, phone_number, technician_id, created_date, surname) VALUES
-                                                                                         (6, 'Oliver', '5551234567', 4, '2025-03-10', 'Smith'),
-                                                                                         (7, 'Sophia', '4449876543', 5, '2025-03-10', 'Johnson'),
-                                                                                         (8, 'Ethan', '4449876543', 5, '2025-03-10', 'White'),
-                                                                                         (9, 'Isabella', '4449876543', 5, '2025-03-10', 'Davis'),
-                                                                                         (10, 'Liam', '4449876543', 4, '2025-03-10', 'Moore'),
-                                                                                         (11, 'Chloe', '4449876543', 4, '2025-03-10', 'Taylor'),
-                                                                                         (12, 'Noah', '4449876543', 5, '2025-03-10', 'Anderson'),
-                                                                                         (13, 'Ava', '4449876543', 4, '2025-03-10', 'Thomas'),
-                                                                                         (14, 'William', '4449876543', 5, '2025-03-10', 'Jackson'),
-                                                                                         (15, 'Mia', '4449876543', 5, '2025-03-10', 'Martin'),
-                                                                                         (16, 'Benjamin', '4449876543', 5, '2025-03-10', 'Lee');
+INSERT INTO customers (id, name, phone_number, created_date, surname) VALUES
+                                                                          (6, 'Oliver', '5551234567', '2025-03-10', 'Smith'),
+                                                                          (7, 'Sophia', '4449876543',  '2025-03-10', 'Johnson'),
+                                                                          (8, 'Ethan', '4449876543',  '2025-03-10', 'White'),
+                                                                          (9, 'Isabella', '4449876543',  '2025-03-10', 'Davis'),
+                                                                          (10, 'Liam', '4449876543',  '2025-03-10', 'Moore'),
+                                                                          (11, 'Chloe', '4449876543',  '2025-03-10', 'Taylor'),
+                                                                          (12, 'Noah', '4449876543',  '2025-03-10', 'Anderson'),
+                                                                          (13, 'Ava', '4449876543',  '2025-03-10', 'Thomas'),
+                                                                          (14, 'William', '4449876543',  '2025-03-10', 'Jackson'),
+                                                                          (15, 'Mia', '4449876543',  '2025-03-10', 'Martin'),
+                                                                          (16, 'Benjamin', '4449876543',  '2025-03-10', 'Lee');
+
+
+-- Example join table (many-to-many between technicians and customers)
+INSERT INTO customer_technicians (technician_id, customer_id) VALUES
+                                                                 (4, 6),
+                                                                 (5, 7),
+                                                                 (5, 8),
+                                                                 (5, 9),
+                                                                 (4, 10),
+                                                                 (4, 11),
+                                                                 (5, 12),
+                                                                 (4, 13),
+                                                                 (5, 14),
+                                                                 (5, 15),
+                                                                 (5, 16);
+
+
+
 -- Insert additional benches
 INSERT INTO benches (is_active, location_id) VALUES
                                                  (true, 1),  -- Active bench (location_id = 3)
@@ -119,13 +142,13 @@ INSERT INTO test_criterias (criteria, units) VALUES
 
 
 
--- Insert additional error logs
-INSERT INTO error_logs (description, error_date, bench_id) VALUES
-                                                               ('Sensor malfunction', '2025-03-10 11:00:00', 1),
-                                                               ('Power supply issue', '2025-03-11 16:45:00', 2),
-                                                               ('Communication error', '2025-03-12 08:30:00', 3),
-                                                               ('Calibration needed', '2025-03-14 13:20:00', 4),
-                                                               ('Software crash', '2025-03-15 17:00:00', 5);
+INSERT INTO error_logs (description, error_date, severity, status, bench_id)
+VALUES
+    ('Sensor malfunction', '2025-03-10 11:00:00', 'HIGH', 'NEW', 1),
+    ('Power supply issue', '2025-03-11 16:45:00', 'MEDIUM', 'NEW', 2),
+    ('Communication error', '2025-03-12 08:30:00', 'LOW', 'NEW', 3),
+    ('Calibration needed', '2025-03-14 13:20:00', 'MEDIUM', 'NEW', 4),
+    ('Software crash', '2025-03-15 17:00:00', 'CRITICAL', 'NEW', 5);
 
 
 -- Insert additional activity logs

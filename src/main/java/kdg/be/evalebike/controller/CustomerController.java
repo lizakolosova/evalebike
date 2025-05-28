@@ -9,7 +9,10 @@ import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.service.TestExecutionService;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -51,11 +54,6 @@ public class CustomerController {
         var mav = new ModelAndView("customer/customer-dashboard");
         mav.addObject("customer", CustomerWithBikesViewModel.fromCustomer(customerService.getCustomerByEmail(customUserDetails.getUsername())));
         return mav;
-    }
-
-    @GetMapping("/latest-test")
-    public String getTestResult() {
-        return "customer/latest-testResultX";
     }
 
     @GetMapping("/test-detail")
@@ -110,7 +108,7 @@ public class CustomerController {
                 .map(BikeViewModel::fromBike)
                 .toList();
         if (!bikes.isEmpty()) {
-            mav.addObject("bike", getLastBike(bikes)); //continue edo
+            mav.addObject("bike", getLastBike(bikes));
         } else {
             mav.addObject("bike", null);
         }

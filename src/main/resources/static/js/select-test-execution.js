@@ -16,7 +16,7 @@ function toggleSelection(row) {
 
 function compareExecutions() {
     if (selectedIds.length === 2) {
-        window.location.href = `/technicians/executions/compare?first=${selectedIds[0]}&second=${selectedIds[1]}`;
+        window.location.href = `/tests/executions/compare?first=${selectedIds[0]}&second=${selectedIds[1]}`;
     }
 }
 

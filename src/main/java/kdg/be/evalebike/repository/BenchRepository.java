@@ -22,4 +22,11 @@ public interface BenchRepository extends JpaRepository<Bench, Integer> {
     @Query("SELECT b FROM Bench b WHERE b.isActive = false ORDER BY b.id ASC")
     List<Bench> findAvailableBench();
 
+    @Query("SELECT b FROM Bench b WHERE b.location.admin.id = :adminId")
+    List<Bench> findByAdminId(@Param("adminId") int adminId);
+
+    @Query("SELECT b FROM Bench b WHERE b.location.admin.id = :adminId AND b.isActive = :status")
+    List<Bench> findByAdminIdAndIsActive(@Param("adminId") int adminId, @Param("status") boolean status);
+
+
 }

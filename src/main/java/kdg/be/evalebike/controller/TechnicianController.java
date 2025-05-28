@@ -1,7 +1,6 @@
 package kdg.be.evalebike.controller;
 
-import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
-import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
+import kdg.be.evalebike.controller.viewmodel.*;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.security.CustomUserDetails;
@@ -9,13 +8,19 @@ import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TestApiService;
 import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -30,20 +35,23 @@ public class TechnicianController {
     private final TestExecutionService testExecutionService;
     private final BikeService bikeService;
     private final TestApiService testApiService;
+    private final TechnicianServiceImpl technicianService;
 
     public TechnicianController(CustomerService customerService, BikeService bikeService, TestExecutionService testExecutionService
-            , TestApiService testApiService) {
+            , TestApiService testApiService, TechnicianServiceImpl technicianService) {
         this.customerService = customerService;
         this.bikeService=bikeService;
         this.testExecutionService=testExecutionService;
         this.testApiService=testApiService;
+        this.technicianService = technicianService;
     }
 
     @GetMapping("/main-page")
     public ModelAndView homePage(@AuthenticationPrincipal CustomUserDetails userDetails) {
-        //        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
+        ModelAndView modelAndView = new ModelAndView("technician/main-page");
+//        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
 //        modelAndView.addObject("testId", execution.getId());
-        return new ModelAndView("technician/main-page");
+        return modelAndView;
     }
 
     @GetMapping("/customer")
@@ -62,27 +70,20 @@ public class TechnicianController {
         return modelAndView;
     }
 
-
-    @GetMapping("/add-user")
-    public String addUserPage() {
-        return "technician/add-user-detailsX";
-    }
-
-
-    @GetMapping("/customers/{customerId}/add-bike")
-    public ModelAndView addBikePage(@PathVariable Integer customerId) {
-        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-detailsX");
-        modelAndView.addObject("customerId", customerId);
-        return modelAndView;
+    @GetMapping("/account")
+    public ModelAndView getAccount(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        var mav = new ModelAndView("technician/technician-overview");
+        mav.addObject("technician", technicianService.getTechnician(customUserDetails.getId()));
+        return mav;
     }
 
     @GetMapping("/checklist/{id}")
-    public String checkListPage() {
+    public String checkListPage(@PathVariable String id) {
         return "technician/checklist";
     }
 
     @GetMapping("/run-test/{id}")
-    public String runTestPage() {
+    public String runTestPage(@PathVariable String id) {
         return "technician/run-test";
     }
 
@@ -109,7 +110,7 @@ public class TechnicianController {
     }
 
     @GetMapping("/filter")
-    public ModelAndView adminSearch(@RequestParam(required = false) Integer id,
+    public ModelAndView technicianSearch(@RequestParam(required = false) Integer id,
                               @RequestParam(required = false) String name,
                               @RequestParam(required = false) String surname,
                               @RequestParam(required = false) String email,
@@ -129,20 +130,13 @@ public class TechnicianController {
     public ModelAndView getTestHistoryPage(@AuthenticationPrincipal CustomUserDetails userDetails,
                                      @RequestParam(required = false) String brand,
                                      @RequestParam(required = false) String type) {
-        ModelAndView modelAndView = new ModelAndView("/technician/test-history");
+        ModelAndView modelAndView = new ModelAndView("test/test-history");
         List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId(), brand, type);
 
         modelAndView.addObject("testExecutions", executions);
 
         modelAndView.addObject("brandOptions", bikeService.getBrandsForTechnician(userDetails.getId()));
         modelAndView.addObject("bikeOptions", bikeService.getMotorTypesByTechnicianId(userDetails.getId()));
-        return modelAndView;
-    }
-
-    @GetMapping("/completedtest/{id}")
-    public ModelAndView showCompletedTest(@PathVariable Integer id) {
-        ModelAndView modelAndView = new ModelAndView("technician/completedtest");
-        modelAndView.addObject("testId", id);
         return modelAndView;
     }
 
@@ -153,25 +147,22 @@ public class TechnicianController {
         return modelAndView;
     }
 
-    @GetMapping("/executions/compare")
-    public ModelAndView compareExecutions(@RequestParam("first") int firstId,
-                                    @RequestParam("second") int secondId) {
-        ModelAndView modelAndView = new ModelAndView("technician/compare-tests");
-        Map<String, Object> firstAverages = testExecutionService.findResultsAndCalculateAvg(firstId);
-        Map<String, Object> secondAverages = testExecutionService.findResultsAndCalculateAvg(secondId);
+    @GetMapping("/completed-test/{id}/pdf")
+    public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id) {
 
-        modelAndView.addObject("firstAvg", firstAverages);
-        modelAndView.addObject("secondAvg", secondAverages);
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
 
-        return modelAndView;
-    }
+        if (execution == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found");
+        }
 
-    @GetMapping("/executions/compare/visual")
-    public ModelAndView compareExecutionVisuals(@RequestParam("first") int firstId,
-                                          @RequestParam("second") int secondId) {
-        ModelAndView modelAndView = new ModelAndView("technician/compare-tests-visual");
-        modelAndView.addObject("FirstTestId", firstId);
-        modelAndView.addObject("SecondTestId", secondId);
-        return modelAndView;
-    }
+        byte[] pdfBytes = technicianService.exportTestToPdf(id);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment",
+                "technician-test-results-" + id + ".pdf");
+
+        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);  }
+
 }

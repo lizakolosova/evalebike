@@ -7,7 +7,9 @@ import java.util.List;
 
 public interface TechnicianService {
     Technician addTechnician(Technician technician);
+    Technician getTechnician(int technicianId);
     List<Technician> getAllTechnicians();
     Technician patch(final Integer technicianId, final String email, final String name, final String surname, final String phoneNumber);
     void remove(int technicianId);
+    byte[] exportTestToPdf(Integer testExecutionId);
 }

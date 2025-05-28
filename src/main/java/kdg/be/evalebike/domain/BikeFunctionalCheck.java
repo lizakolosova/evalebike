@@ -1,0 +1,32 @@
+package kdg.be.evalebike.domain;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "bike_functional_checks")
+public class BikeFunctionalCheck {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    @ManyToOne(optional = false)
+    private Bike bike;
+
+    private LocalDateTime checkDate = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "check", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BikeComponentStatus> componentStatuses;
+}
+

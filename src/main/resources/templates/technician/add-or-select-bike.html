@@ -10,15 +10,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
-    <!-- CSRF meta -->
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 
-    <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
-
+    <script th:src="@{/js/add-bike.js}"></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -35,7 +33,7 @@
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <div class="search-container me-2">
-                        <input type="text" class="form-control search-input" id="bikeSearch" placeholder="Search">
+                        <label for="bikeSearch"></label><input type="text" class="form-control search-input" id="bikeSearch" placeholder="Search">
                     </div>
                     <a class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBikeModal"
                        data-bs-backdrop="static" data-bs-keyboard="false">
@@ -113,8 +111,6 @@
     </div>
 </div>
 
-<script th:src="@{/js/add-bike.js}"></script>
-
 <!-- New Bike Modal -->
 <div class="modal fade" id="addBikeModal" tabindex="-1" aria-labelledby="addBikeModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -181,10 +177,90 @@
                                 <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
                             </div>
 
-                            <button type="button" class="btn btn-success" onclick="showInspectionDetails()">
+                            <button type="button" class="btn btn-success" onclick="showFunctionalCheckDetails()">
                                 <i class="fas fa-check-circle me-2"></i>Continue
                             </button>
                         </div>
+
+                        <!-- Functional Check Section -->
+                        <div id="functionalCheckDetails" style="display: none;">
+                            <h1 class="modal-title mb-3">Functional Check</h1>
+                            <p class="mb-4 text-muted">Indicate the status of each component:</p>
+                            <div class="d-flex justify-content-center">
+                                <table class="table table-bordered align-middle shadow-sm bg-white" style="width: auto;">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center">Component</th>
+                                        <th class="text-center">Broken</th>
+                                        <th class="text-center">Working</th>
+                                        <th class="text-center">Not Applicable</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td>Rear Light</td>
+                                        <td class="text-center"><input type="radio" name="REAR_LIGHT" value="BROKEN" aria-label="Rear Light Broken"></td>
+                                        <td class="text-center"><input type="radio" name="REAR_LIGHT" value="WORKING" aria-label="Rear Light Working"></td>
+                                        <td class="text-center"><input type="radio" name="REAR_LIGHT" value="NOT_APPLICABLE" aria-label="Rear Light Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Rear Brake</td>
+                                        <td class="text-center"><input type="radio" name="REAR_BRAKE" value="BROKEN" aria-label="Rear Brake Broken"></td>
+                                        <td class="text-center"><input type="radio" name="REAR_BRAKE" value="WORKING" aria-label="Rear Brake Working"></td>
+                                        <td class="text-center"><input type="radio" name="REAR_BRAKE" value="NOT_APPLICABLE" aria-label="Rear Brake Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Derailleur Gear</td>
+                                        <td class="text-center"><input type="radio" name="DERAILLEUR_GEAR" value="BROKEN" aria-label="Derailleur Gear Broken"></td>
+                                        <td class="text-center"><input type="radio" name="DERAILLEUR_GEAR" value="WORKING" aria-label="Derailleur Gear Working"></td>
+                                        <td class="text-center"><input type="radio" name="DERAILLEUR_GEAR" value="NOT_APPLICABLE" aria-label="Derailleur Gear Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Display</td>
+                                        <td class="text-center"><input type="radio" name="DISPLAY" value="BROKEN" aria-label="Display Broken"></td>
+                                        <td class="text-center"><input type="radio" name="DISPLAY" value="WORKING" aria-label="Display Working"></td>
+                                        <td class="text-center"><input type="radio" name="DISPLAY" value="NOT_APPLICABLE" aria-label="Display Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Phone Holder</td>
+                                        <td class="text-center"><input type="radio" name="PHONE_HOLDER" value="BROKEN" aria-label="Phone Holder Broken"></td>
+                                        <td class="text-center"><input type="radio" name="PHONE_HOLDER" value="WORKING" aria-label="Phone Holder Working"></td>
+                                        <td class="text-center"><input type="radio" name="PHONE_HOLDER" value="NOT_APPLICABLE" aria-label="Phone Holder Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Hub Gear</td>
+                                        <td class="text-center"><input type="radio" name="HUB_GEAR" value="BROKEN" aria-label="Hub Gear Broken"></td>
+                                        <td class="text-center"><input type="radio" name="HUB_GEAR" value="WORKING" aria-label="Hub Gear Working"></td>
+                                        <td class="text-center"><input type="radio" name="HUB_GEAR" value="NOT_APPLICABLE" aria-label="Hub Gear Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Front Light</td>
+                                        <td class="text-center"><input type="radio" name="FRONT_LIGHT" value="BROKEN" aria-label="Front Light Broken"></td>
+                                        <td class="text-center"><input type="radio" name="FRONT_LIGHT" value="WORKING" aria-label="Front Light Working"></td>
+                                        <td class="text-center"><input type="radio" name="FRONT_LIGHT" value="NOT_APPLICABLE" aria-label="Front Light Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Front Brake</td>
+                                        <td class="text-center"><input type="radio" name="FRONT_BRAKE" value="BROKEN" aria-label="Front Brake Broken"></td>
+                                        <td class="text-center"><input type="radio" name="FRONT_BRAKE" value="WORKING" aria-label="Front Brake Working"></td>
+                                        <td class="text-center"><input type="radio" name="FRONT_BRAKE" value="NOT_APPLICABLE" aria-label="Front Brake Not Applicable"></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Saddle Suspension</td>
+                                        <td class="text-center"><input type="radio" name="SADDLE_SUSPENSION" value="BROKEN" aria-label="Saddle Suspension Broken"></td>
+                                        <td class="text-center"><input type="radio" name="SADDLE_SUSPENSION" value="WORKING" aria-label="Saddle Suspension Working"></td>
+                                        <td class="text-center"><input type="radio" name="SADDLE_SUSPENSION" value="NOT_APPLICABLE" aria-label="Saddle Suspension Not Applicable"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end mt-3">
+                                <button type="button" id="functionalCheckSubmitBtn" class="btn btn-success px-4 py-2" onclick="showInspectionDetails()">
+                                    <i class="fas fa-check-circle me-2"></i>Continue
+                                </button>
+                            </div>
+                        </div>
+
 
                         <!-- Inspection Ratings -->
                         <div id="inspectionDetails" style="display: none;">
@@ -261,7 +337,6 @@
                                     <p><strong>Tire Quality:</strong> <span id="summaryTireRating"></span></p>
                                 </div>
 
-                                <!-- Additional Details Summary Tab -->
                                 <div class="tab-pane fade" id="additionalSummary" role="tabpanel" aria-labelledby="additional-tab">
                                     <h3>Technical Specifications</h3>
                                     <p><strong>Battery Capacity (Wh):</strong> <span id="summaryBatteryCapacity"></span></p>
@@ -272,7 +347,6 @@
                                 </div>
                             </div>
 
-                            <!-- submit and back buttons -->
                             <div class="d-flex justify-content-between mt-3">
                                 <button type="button" class="btn btn-secondary" onclick="showInspectionDetails()">
                                     <i class="fas fa-arrow-left me-2"></i>Back
