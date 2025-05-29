@@ -1,14 +1,40 @@
 import { csrfToken, csrfHeaderName } from "./util/csrf.js";
 
-document.addEventListener("DOMContentLoaded", function () {
-    let selectedBikeId = null;
-    let selectedBikeName = "";
+let selectedBikeId = null;
+let selectedBikeName = "";
 
+document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll('.select-bike-btn').forEach(btn => {
         btn.addEventListener("click", function (event) {
-            event.preventDefault(); // Prevent default anchor behavior
+            event.preventDefault();
             selectedBikeId = btn.getAttribute("data-bike-id");
             selectedBikeName = btn.getAttribute("data-bike-name");
+
+            const statusesDiv = document.getElementById("latest-statuses-bike-" + selectedBikeId);
+            const placeholder = document.getElementById("componentStatusesPlaceholder");
+            if (statusesDiv && placeholder) {
+                const lis = statusesDiv.querySelectorAll("li");
+                if (lis.length) {
+                    placeholder.innerHTML = `<div class="row g-2">` +
+                        Array.from(lis).map(li => {
+                            const [component, status] = li.textContent.split(":").map(s => s.trim());
+                            const badgeClass = status === 'WORKING' ? 'bg-success' : 'bg-danger';
+                            return `
+                                <div class="col-12"> 
+                                    <div class="p-2 border rounded d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-semibold">${component}</span>
+                                        <span class="badge ${badgeClass}">${status}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join("") +
+                        `</div>`;
+                } else {
+                    placeholder.innerHTML = "<p class='text-muted'>No previous functional check found.</p>";
+                }
+            } else if (placeholder) {
+                placeholder.innerHTML = "<p class='text-muted'>No previous functional check found.</p>";
+            }
 
             const confirmModalEl = document.getElementById("confirmUpdateModal");
             if (confirmModalEl) {
@@ -64,21 +90,8 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    const skipBtn = document.getElementById("skipToChecklist");
-    if (skipBtn) {
-        skipBtn.addEventListener("click", function () {
-            if (!selectedBikeId) return;
-            window.location.href = `/technicians/checklist/${selectedBikeId}`;
-        });
-    }
-
-    const submitBtn = document.getElementById("functionalCheckSubmitBtn");
-    if (submitBtn) {
-        submitBtn.addEventListener("click", function () {
-            if (!selectedBikeId) return;
-            window.location.href = `/technicians/checklist/${selectedBikeId}`;
-        });
-    }
+    setupChecklistRedirect("skipToChecklist");
+    setupChecklistRedirect("functionalCheckSubmitBtn");
 });
 
 export function saveCheck(bikeId, componentStatusesArray) {
@@ -110,7 +123,6 @@ export function saveCheck(bikeId, componentStatusesArray) {
         });
 }
 
-
 function getUpdatedComponentStatuses() {
     const statuses = [];
     const rows = document.querySelectorAll("#functionalCheckModal tbody tr");
@@ -127,4 +139,14 @@ function getUpdatedComponentStatuses() {
         }
     });
     return statuses;
+}
+
+function setupChecklistRedirect(buttonId) {
+    const btn = document.getElementById(buttonId);
+    if (btn) {
+        btn.addEventListener("click", () => {
+            if (!selectedBikeId) return;
+            window.location.href = `/technicians/checklist/${selectedBikeId}`;
+        });
+    }
 }

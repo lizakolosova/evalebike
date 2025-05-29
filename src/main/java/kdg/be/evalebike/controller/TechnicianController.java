@@ -16,6 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -64,7 +65,7 @@ public class TechnicianController {
     @GetMapping("/{customerId}/bike")
     public ModelAndView bikePage(@PathVariable Integer customerId) {
         final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-bike");
-        modelAndView.addObject("bikes", BikesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
+        modelAndView.addObject("bikes", BikesWithFunctionalPerformancesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
         modelAndView.addObject("bike", BikesViewModel.from(bikeService.getAllBikes()));
         modelAndView.addObject("customerId", customerId);
         return modelAndView;
@@ -163,6 +164,7 @@ public class TechnicianController {
         headers.setContentDispositionFormData("attachment",
                 "technician-test-results-" + id + ".pdf");
 
-        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);  }
+        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
+    }
 
 }
