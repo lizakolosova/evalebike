@@ -18,7 +18,7 @@ public class BikeComponentStatus {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     private BikeFunctionalCheck check;
 
     @Enumerated(EnumType.STRING)

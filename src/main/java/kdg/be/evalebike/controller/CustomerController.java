@@ -82,7 +82,7 @@ public class CustomerController {
 
     @GetMapping("/history-test")
     public ModelAndView viewTestHistory(Authentication authentication) {
-        ModelAndView mav = new ModelAndView("customer/history-testResults");
+        ModelAndView mav = new ModelAndView("customer/history-test-results");
         List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(authentication.getName());
         Customer customer = customerService.getCustomerByEmail(authentication.getName());
 
