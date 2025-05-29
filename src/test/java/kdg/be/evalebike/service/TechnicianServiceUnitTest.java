@@ -1,9 +1,10 @@
 package kdg.be.evalebike.service;
 
 import kdg.be.evalebike.domain.Technician;
-import kdg.be.evalebike.repository.BikeRepository;
+import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
+import kdg.be.evalebike.service.implementation.ThymeleafService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,13 +22,14 @@ import static org.mockito.Mockito.when;
 public class TechnicianServiceUnitTest {
     private TechnicianServiceImpl sut;
     private TechnicianRepository technicianRepository;
-    private BikeRepository bikeRepository;
+    private BikeTestExecutionRepository bikeTestExecutionRepository;
+    private ThymeleafService thymeleafService;
 
 
     @BeforeEach
     void setUp() {
         technicianRepository = mock(TechnicianRepository.class);
-        sut = new TechnicianServiceImpl(technicianRepository);
+        sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService);
     }
 
     @Test // passed
@@ -61,6 +63,4 @@ public class TechnicianServiceUnitTest {
         assertEquals(technician,patchedTechnician);
 
     }
-
-
 }

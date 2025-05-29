@@ -12,6 +12,15 @@ services:
       - db-data:/var/lib/postgresql/data
     networks:
       - e_vale_bike
+  test-db:
+    image: postgres:17.2-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: 'eVaLeBike-test'
+      POSTGRES_USER: 'spring'
+      POSTGRES_PASSWORD: 'spring'
+    ports:
+      - '6666:5432'
   app: # có thể chạy nhiều lần vì code cập nhật mỗi ngày. Recommend nên chạy một lần sau khi code của mọi người trong team sau khi merge vào nhánh master vì mỗi lần build thường mất thời gian
     build:
       dockerfile: Dockerfile2 #Tên file Dockerfile của bạn
