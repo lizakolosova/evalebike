@@ -13,7 +13,7 @@ approveButton.forEach(button => {
         const userId = button.getAttribute('data-id');
 
         try {
-            const response = await fetch(`/api/superAdmin/approve/${userId}`, {
+            const response = await fetch(`/api/superadmins/approve/${userId}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -51,7 +51,7 @@ rejectButton.forEach(button => {
         const userId = button.getAttribute('data-id');
 
         try {
-            const response = await fetch(`/api/superAdmin/reject/${userId}`, {
+            const response = await fetch(`/api/superadmins/reject/${userId}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
