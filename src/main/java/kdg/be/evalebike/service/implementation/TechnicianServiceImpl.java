@@ -100,7 +100,6 @@ public class TechnicianServiceImpl implements TechnicianService {
                 "description", execution.getBike().getDescription()
         ));
 
-        // Process test results by criteria
         List<Map<String, Object>> resultsByCriteria = new ArrayList<>();
         Map<String, List<BikeTestResult>> groupedResults = execution.getTestResults()
                 .stream()
@@ -112,10 +111,8 @@ public class TechnicianServiceImpl implements TechnicianService {
             String criteriaName = entry.getKey();
             List<BikeTestResult> results = entry.getValue();
 
-            // Sort by timestamp
             results.sort(Comparator.comparing(BikeTestResult::getTimestamp));
 
-            // Calculate statistics
             List<Double> numericValues = results.stream()
                     .map(BikeTestResult::getValue)
                     .toList();
@@ -124,7 +121,6 @@ public class TechnicianServiceImpl implements TechnicianService {
             double min = numericValues.stream().mapToDouble(Double::doubleValue).min().orElse(0.0);
             double max = numericValues.stream().mapToDouble(Double::doubleValue).max().orElse(0.0);
 
-            // Prepare data points for table
             List<Map<String, ? extends Serializable>> dataPoints = results.stream()
                     .map(result -> Map.of(
                             "value", result.getValue(),
@@ -146,7 +142,6 @@ public class TechnicianServiceImpl implements TechnicianService {
 
         model.put("resultsByCriteria", resultsByCriteria);
 
-        // Generate HTML and convert to PDF
         String html = thymeleafService.process("technician/pdf-completed-test", model);
 
         return PdfUtil.getBytes(html);

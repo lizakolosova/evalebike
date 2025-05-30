@@ -21,12 +21,13 @@ public class BikeFunctionalCheck {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bike_id", referencedColumnName = "id")
     private Bike bike;
 
     private LocalDateTime checkDate = LocalDateTime.now();
 
-    @OneToMany(mappedBy = "check", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "check", fetch = FetchType.LAZY)
     private List<BikeComponentStatus> componentStatuses;
 }
 

@@ -2,7 +2,6 @@ package kdg.be.evalebike.webapi;
 
 import kdg.be.evalebike.domain.ErrorLog;
 import kdg.be.evalebike.service.implementation.ErrorLogServiceImpl;
-import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;

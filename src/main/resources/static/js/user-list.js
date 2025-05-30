@@ -141,7 +141,7 @@ window.approveButton = async function() {
     const userId = modal.dataset.userId;
 
     try {
-        const response = await fetch(`/api/superAdmin/approve/${userId}`, {
+        const response = await fetch(`/api/superadmins/approve/${userId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -166,7 +166,7 @@ window.rejectButton = async function() {
     const userId = modal.dataset.userId;
 
     try {
-        const response = await fetch(`/api/superAdmin/reject/${userId}`, {
+        const response = await fetch(`/api/superadmins/reject/${userId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

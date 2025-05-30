@@ -1,13 +1,14 @@
 package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Bike;
-import kdg.be.evalebike.domain.Customer;
+import kdg.be.evalebike.domain.BikeFunctionalCheck;
 import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -38,8 +39,18 @@ public class BikeServiceImpl implements BikeService {
 
     @Override
     public List<Bike> getBikesByCustomerId(Integer customerId) {
-        return bikeRepository.selectByCustomerId(customerId);
+        return bikeRepository.selectByCustomerId(customerId).stream()
+                .map(bike -> {
+                    bike.getChecks().stream()
+                            .max(Comparator.comparing(BikeFunctionalCheck::getCheckDate))
+                            .ifPresent(latestCheck -> latestCheck.getComponentStatuses().size());
+                    return bike;
+                })
+                .toList();
     }
+
+
+
 
     @Override
     public Set<String> getBrands(Integer customerId){

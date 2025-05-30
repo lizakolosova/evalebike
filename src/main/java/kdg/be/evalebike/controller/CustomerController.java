@@ -9,10 +9,7 @@ import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.service.TestExecutionService;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -85,7 +82,7 @@ public class CustomerController {
 
     @GetMapping("/history-test")
     public ModelAndView viewTestHistory(Authentication authentication) {
-        ModelAndView mav = new ModelAndView("customer/history-testResults");
+        ModelAndView mav = new ModelAndView("customer/history-test-results");
         List<Map<String, Object>> history = customerService.getTestHistoryForCustomer(authentication.getName());
         Customer customer = customerService.getCustomerByEmail(authentication.getName());
 

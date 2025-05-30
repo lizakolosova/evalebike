@@ -192,7 +192,7 @@ public class TestApiServiceImpl implements TestApiService {
                 try {
                     rowTimestamp = Timestamp.valueOf(values[timestampIndex].replace("T", " "));
                 } catch (IllegalArgumentException e) {
-                    System.out.println("Invalid timestamp:: " + values[timestampIndex]);
+                    log.error("Invalid timestamp:: " + values[timestampIndex]);
                 }
             }
 

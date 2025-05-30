@@ -1,5 +1,6 @@
 let csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
 let csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
+import { saveCheck } from './add-check-functional-performance.js';
 
 const componentLabels = {
     REAR_LIGHT: "Rear Light",
@@ -11,12 +12,6 @@ const componentLabels = {
     FRONT_LIGHT: "Front Light",
     FRONT_BRAKE: "Front Brake",
     SADDLE_SUSPENSION: "Saddle Suspension"
-};
-
-const statusLabels = {
-    WORKING: "Working",
-    BROKEN: "Broken",
-    NOT_APPLICABLE: "Not Applicable"
 };
 window.showBikeDetails = function() {
     const modal = document.getElementById('addBikeModal');
@@ -187,23 +182,8 @@ window.submitForm = function(event) {
         })
         .then(bike => {
             console.log("Bike created:", bike);
-            const checkData = {
-                bikeId: bike.id,
-                componentStatuses: componentStatuses
-            };
-            return fetch("/api/checks", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    [csrfHeaderName]: csrfToken
-                },
-                body: JSON.stringify(checkData)
-            })
-                .then(response => {
-                    if (!response.ok) throw new Error("Error creating check: " + response.statusText);
-                    return response.text();
-                })
-                .then(msg => {
+            return saveCheck(bike.id, componentStatuses, csrfHeaderName, csrfToken)
+                .then(() => {
                     alert("Bike and functional check saved!");
                     window.location.href = `/technicians/checklist/${bike.id}`;
                 });
@@ -212,9 +192,9 @@ window.submitForm = function(event) {
             console.error("Error:", error);
             alert("An error occurred while saving the details. Please try again.");
         });
-};
+}
 
-document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function() {
     if (!csrfToken || !csrfHeaderName) {
         csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
         csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
