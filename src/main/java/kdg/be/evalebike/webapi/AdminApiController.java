@@ -20,7 +20,6 @@ import kdg.be.evalebike.webapi.dto.location.LocationMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -79,10 +78,7 @@ public class AdminApiController {
     } //I think I can move it to user service
 
     @PostMapping("/{id}/locations")
-    public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id, BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid location data");
-        }
+    public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id) {
         final Location location = locationService.add(addLocationDto.shopName(), addLocationDto.address(), addLocationDto.zipcode(), addLocationDto.city(), id);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(locationMapper.toLocationDTO(location));

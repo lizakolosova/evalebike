@@ -13,7 +13,7 @@ function checkStatus() {
             if (isCompleted) {
                 const benchId = data.benchId;
 
-                fetch(`/api/benches/release-bench/${benchId}`, {
+                fetch(`/api/benches/${benchId}`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

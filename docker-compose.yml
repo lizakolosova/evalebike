@@ -1,20 +1,29 @@
 services:
-  db: # chạy một lần là được
+  db:
     image: postgres:17.2-alpine
     restart: always
-    environment: # đây là biến môi trường
+    environment:
       POSTGRES_DB: 'eVaLeBike'
       POSTGRES_USER: 'spring'
       POSTGRES_PASSWORD: 'spring'
     ports:
-      - '6789:5432' # 5432 is internal port, 6789 is external port
+      - '6789:5432'
     volumes:
       - db-data:/var/lib/postgresql/data
     networks:
       - e_vale_bike
-  app: # có thể chạy nhiều lần vì code cập nhật mỗi ngày. Recommend nên chạy một lần sau khi code của mọi người trong team sau khi merge vào nhánh master vì mỗi lần build thường mất thời gian
+  test-db:
+    image: postgres:17.2-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: 'eVaLeBike-test'
+      POSTGRES_USER: 'spring'
+      POSTGRES_PASSWORD: 'spring'
+    ports:
+      - '6666:5432'
+  app:
     build:
-      dockerfile: Dockerfile2 #Tên file Dockerfile của bạn
+      dockerfile: Dockerfile2
     restart: always
     ports:
       - '8080:8080'

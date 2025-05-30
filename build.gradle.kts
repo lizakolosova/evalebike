@@ -31,8 +31,6 @@ dependencies {
     compileOnly("org.projectlombok:lombok")
     developmentOnly("org.springframework.boot:spring-boot-docker-compose")
     annotationProcessor("org.projectlombok:lombok")
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation ("org.springframework.boot:spring-boot-starter-validation")
     implementation ("jakarta.validation:jakarta.validation-api:3.0.2")
     implementation("org.mapstruct:mapstruct:1.6.3")
@@ -45,6 +43,11 @@ dependencies {
     implementation("org.thymeleaf:thymeleaf-spring6")
     implementation ("com.openhtmltopdf:openhtmltopdf-pdfbox:1.0.10")
     implementation ("org.xhtmlrenderer:flying-saucer-pdf:9.1.22")
+    testImplementation ("org.springframework.boot:spring-boot-starter-test")
+    testRuntimeOnly ("org.junit.platform:junit-platform-launcher")
+    testImplementation ("org.springframework.boot:spring-boot-starter-test")
+    testImplementation ("org.springframework.security:spring-security-test")
+    testRuntimeOnly ("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.withType<Test> {
