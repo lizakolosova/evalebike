@@ -4,26 +4,26 @@ services:
     restart: always
     environment:
       POSTGRES_DB: 'eVaLeBike-test'
-      POSTGRES_USER: 'spring'
+      POSTGRES_USER: 'postgres'
       POSTGRES_PASSWORD: 'spring'
     volumes:
       - db-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d eVaLeBike-test"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+#    healthcheck:
+#      test: ["CMD-SHELL", "pg_isready -U postgres -d eVaLeBike-test"]
+#      interval: 5s
+#      timeout: 5s
+#      retries: 5
 
-  app:
-    build:
-      context: . #  Dockerfile is in the current directory
-      dockerfile: Dockerfile
-    restart: always
-    ports:
-      - '8080:8080'
-    depends_on:
-      test-db:
-        condition: service_healthy
+#  app:
+#    build:
+#      context: . #  Dockerfile is in the current directory
+#      dockerfile: Dockerfile
+#    restart: always
+#    ports:
+#      - '8080:8080'
+#    depends_on:
+#      test-db:
+#        condition: service_healthy
 
 volumes:
   db-data:
