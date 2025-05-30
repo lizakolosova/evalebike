@@ -7,7 +7,6 @@ import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import kdg.be.evalebike.service.implementation.ThymeleafService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
@@ -17,8 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest
-@ActiveProfiles("test")
+
 public class TechnicianServiceUnitTest {
     private TechnicianServiceImpl sut;
     private TechnicianRepository technicianRepository;
@@ -32,7 +30,7 @@ public class TechnicianServiceUnitTest {
         sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService);
     }
 
-    @Test // passed
+    @Test
     void getAllTechnicians() {
         // arrange
         final List<Technician> technicians = List.of();

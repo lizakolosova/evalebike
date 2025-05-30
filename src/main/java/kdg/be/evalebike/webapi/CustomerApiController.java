@@ -15,9 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 
 @RestController
@@ -56,18 +54,10 @@ public class CustomerApiController {
 
     @PatchMapping("/{id}")
     public ResponseEntity<CustomerResponseDTO> patch(@PathVariable("id") final Integer id,
-                                                     @RequestBody @Valid final CustomerPatchDTO patchCustomerDto, BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid customer data");
-        }
-        try {
-            final Customer customer = customerService.patch(id, patchCustomerDto.email(),
+                                                     @RequestBody @Valid final CustomerPatchDTO patchCustomerDto) {
+        final Customer customer = customerService.patch(id, patchCustomerDto.email(),
                     patchCustomerDto.name(), patchCustomerDto.surname(), patchCustomerDto.phoneNumber());
-            CustomerResponseDTO responseDTO = customerMapper.toDto(customer);
-            return ResponseEntity.ok(responseDTO); // Return 200 OK with updated data
-        } catch (Exception e) {
-            logger.error("Error updating customer with id {}: {}", id, e.getMessage());
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to update customer");
-        }
+        CustomerResponseDTO responseDTO = customerMapper.toDto(customer);
+        return ResponseEntity.ok(responseDTO);
     }
 }
