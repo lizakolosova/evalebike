@@ -2,110 +2,74 @@ package kdg.be.evalebike.service.implementation;
 
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Bench;
-import kdg.be.evalebike.domain.Location;
+import kdg.be.evalebike.exception.BenchAlreadyOccupiedException;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.BenchRepository;
 import kdg.be.evalebike.service.BenchService;
-import kdg.be.evalebike.webapi.dto.bench.BenchDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
 public class BenchServiceImpl implements BenchService {
 
-    private final BenchRepository repository;
+    private final BenchRepository benchRepository;
 
-    public BenchServiceImpl(BenchRepository repository) {
-        this.repository = repository;
+    public BenchServiceImpl(BenchRepository benchRepository) {
+        this.benchRepository = benchRepository;
     }
 
-    /*@Override
-    @Transactional
+    @Override
     public Bench getAvailableBench() {
-        List<Bench> available = repository.searchByStatus(false);
-        return available.isEmpty() ? null : available.get(0);
-    }*/
-    @Override
-    @Transactional
-    public Bench getAvailableBench() {
-        List<Bench> benches = repository.findAvailableBench();
-        return benches.isEmpty() ? null : benches.get(0);
+        List<Bench> availableBenches = benchRepository.findAvailableBench();
+        return availableBenches.isEmpty() ? null : availableBenches.get(0);
     }
 
     @Override
-    @Transactional
-    public Bench occupyBench() {
-        List<Bench> av = repository.findAvailableBench();
+    public List<Bench> getAvailableBenches() {
+        return benchRepository.findAvailableBench();
+    }
 
-        if (!av.isEmpty()) {
-            Bench available = av.get(0);
-            available.setActive(true);
-
-            return repository.save(available);
+    @Override
+    public Bench occupyBench(Integer benchId) {
+        Bench bench = benchRepository.findById(benchId)
+                .orElseThrow(() -> new NotFoundException("Bench not found"));
+        if (bench.isActive()) {
+            throw new BenchAlreadyOccupiedException("Bench is already occupied");
         }
-        return null;
+        bench.setActive(true);
+        return benchRepository.save(bench);
     }
 
+
     @Override
-    @Transactional
-    public BenchDTO getAvailableBenchDTO() {
-        List<Bench> availableBenches = repository.findAvailableBench();
-        if (!availableBenches.isEmpty()) {
-            Bench availableBench = availableBenches.get(0);
-            return convertToDTO(availableBench);
+    public boolean releaseBench(Integer id) {
+        Bench bench = benchRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Bench not found"));
+        if (!bench.isActive()) {
+
+            return false;
         }
-        return null;
-    }
-
-    @Override
-    public List<BenchDTO> getAvailableBenchDTOs() {
-        List<Bench> availableBenches = repository.findAvailableBench();
-        return availableBenches.stream()
-                .map(this::convertToDTO) // Convert each Bench to a BenchDTO
-                .collect(Collectors.toList());
-    }
-
-
-    @Override
-    @Transactional
-    public BenchDTO occupyBench(Integer benchId) {
-        List<Bench> availableBenches = repository.findAvailableBench();
-        if (!availableBenches.isEmpty()) {
-            for(Bench ava : availableBenches) {
-                if (ava.getId().equals(benchId)) {
-                    ava.setActive(true);
-                    repository.save(ava);
-                    return convertToDTO(ava);
-                }
-            }
-        }
-        return null;
-    }
-
-    private BenchDTO convertToDTO(Bench be) {
-        Location location = be.getLocation();
-        String locationCity = location != null ? location.getCity() : "?";
-        return new BenchDTO(be.getId(), be.isActive(), locationCity);
-    }
-
-    @Override
-    @Transactional
-    public boolean releaseBench(Long id) {
-        Bench bench = repository.findById(id).orElse(null);
-        if (bench != null) {
-            bench.setActive(false);
-            repository.save(bench);
-            return true;
-        }
-        return false;
+        bench.setActive(false);
+        benchRepository.save(bench);
+        return true;
     }
 
 
     @Override
     public Bench save(Bench bench) {
-        return repository.save(bench);
+        return benchRepository.save(bench);
     }
+
+    @Override
+    public List<Bench> findByAdmin(int adminId) {
+        return benchRepository.findByAdminId(adminId);
+    }
+
+    @Override
+    public List<Bench> findByAdminAndStatus(int adminId, boolean isActive) {
+        return benchRepository.findByAdminIdAndIsActive(adminId, isActive);
+    }
+
 }

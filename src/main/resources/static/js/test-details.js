@@ -1,15 +1,36 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // QR Code functionality
+
+    // Toggle details section
+    const toggleBtn = document.getElementById('toggle-details-btn');
+    const detailsSection = document.getElementById('rating-details');
+
+    toggleBtn.addEventListener('click', () => {
+        detailsSection.classList.toggle('expanded');
+
+        const isExpanded = detailsSection.classList.contains('expanded');
+        toggleBtn.setAttribute('title', isExpanded ? 'Hide Info' : 'More Info');
+    });
+
+
+    // Get rating text element (must come before using it!)
+    const ratingTextEl = document.getElementById('rating-text');
+    const batteryScore = ratingTextEl.dataset.batteryScore;
+    const deviationScore = ratingTextEl.dataset.deviationScore;
+
+    // Inject actual scores into details section
+    document.getElementById('battery-score').textContent = batteryScore ?? '--';
+    document.getElementById('deviation-score').textContent = deviationScore ?? '--';
+
+    // QR Code generation
     const qrImage = document.getElementById('qrCodeImage');
     const currentURL = window.location.href;
     const qrAPI = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(currentURL)}&size=250x250`;
-
     qrImage.src = qrAPI;
 
-    const rating = 'A';
-    const arrow = document.getElementById('rating-arrow');
-    const ratingTextEl = document.getElementById('rating-text');
+    // Rating animation
+    const rating = ratingTextEl.dataset.rating;
     const ratingDescEl = document.getElementById('rating-description');
+    const arrow = document.getElementById('rating-arrow');
 
     const positions = {
         'F': 5,
@@ -29,15 +50,17 @@ document.addEventListener('DOMContentLoaded', () => {
         'F': ['Poor', 'Unsafe condition. Do not ride without servicing.']
     };
 
-    let target = positions[rating] || 5;
+    const target = positions[rating] ?? 5;
     let current = 0;
 
     const interval = setInterval(() => {
         if (current >= target) {
             clearInterval(interval);
             setTimeout(() => {
-                ratingTextEl.textContent = texts[rating][0];
-                ratingDescEl.textContent = texts[rating][1];
+                if (texts[rating]) {
+                    ratingTextEl.textContent = texts[rating][0];
+                    ratingDescEl.textContent = texts[rating][1];
+                }
                 ratingTextEl.style.opacity = 1;
                 ratingTextEl.style.transform = 'translateY(0)';
                 ratingDescEl.style.opacity = 1;

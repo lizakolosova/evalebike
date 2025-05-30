@@ -21,7 +21,7 @@ public class BikeTestResult {
     private Integer id;
 
     @Column(name = "value")
-    private String value;
+    private double value;
 
     @Temporal(TemporalType.TIMESTAMP)
     private Date timestamp;

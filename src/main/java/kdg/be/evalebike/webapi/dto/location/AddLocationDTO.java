@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 
 public record AddLocationDTO(
         @NotBlank(message = "Shop name is required")
-        @Size(min = 5, max = 50, message = "Shop name must be between 5 and 50 characters")
+        @Size(min = 2, max = 50, message = "Shop name must be between 5 and 50 characters")
         String shopName,
 
         @NotBlank(message = "Address is required")

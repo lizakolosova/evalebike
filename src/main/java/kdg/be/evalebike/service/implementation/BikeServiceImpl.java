@@ -8,7 +8,6 @@ import kdg.be.evalebike.service.CustomerService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,11 +29,6 @@ public class BikeServiceImpl implements BikeService {
     public Bike save(Bike bike, Integer customerId) {
         customerService.getByID(customerId).addBike(bike);
         return bikeRepository.save(bike);
-    }
-
-    @Override
-    public List<Bike> getBikesFromUser(Customer customer) {
-        return bikeRepository.findByCustomer(customer);
     }
 
     @Override

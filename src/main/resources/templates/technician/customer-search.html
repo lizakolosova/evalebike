@@ -62,9 +62,6 @@
                 <td th:text="${customer.email}"></td>
                 <td th:text="${customer.technician != null ? customer.technician.id : 'N/A'}"></td>
                 <td>
-                    <a th:href="@{/admin/customers/edit/{id}(id=${customer.id})}" class="btn btn-sm btn-warning">
-                        <i class="fas fa-edit"></i> Edit
-                    </a>
                     <button class="btn btn-sm btn-danger delete-customer-button"
                             th:attr="data-customer-id=${customer.id}">
                         <i class="fas fa-trash"></i> Delete

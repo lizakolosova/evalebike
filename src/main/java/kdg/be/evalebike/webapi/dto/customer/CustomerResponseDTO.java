@@ -9,11 +9,6 @@ public record CustomerResponseDTO(
         String email,
         String phoneNumber,
         LocalDate createdDate,
-        Integer technicianId // ✅ Added to response DTO
+        Integer technicianId
 ) {
 }
-
-
-
-//Includes id to let the client know what was created.
-//Ensures data integrity when sending back to clients.

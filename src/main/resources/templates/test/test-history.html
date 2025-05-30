@@ -6,6 +6,7 @@
     <title>Test History</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
     <script th:src="@{/js/select-test-execution.js}"></script>
@@ -32,9 +33,11 @@
                     <div class="search-container me-2">
                         <input type="text" class="form-control search-input" id="testSearch" placeholder="Search">
                     </div>
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
                     <a class="btn btn-primary btn-lg" th:href="@{/technicians/customer}" style="margin-left: 20px;">
                         <i class="fas fa-flask"></i> New Test
                     </a>
+                    </th:block>
                     <button id="compareButton" class="btn btn-primary btn-lg" disabled onclick="compareExecutions()">
                         <i class="fas fa-balance-scale"></i>Compare Selected Tests
                     </button>
@@ -66,7 +69,7 @@
                         <div class="col-4 text-muted" th:text="${testExecution.testType.testName}"></div>
                         <div class="col-4 text-muted" th:text="${testExecution.getExecutedAt() != null ? #temporals.format(testExecution.getExecutedAt(), 'dd/MM/yyyy') : '?'}"></div>
                         <div class="col-3 text-muted" th:text="${testExecution.getBike() != null && testExecution.bike.customer != null  ? testExecution.bike.customer.name + ' ' + testExecution.bike.customer.surname : '?'}"></div>
-                        <a th:href="@{'/technicians/completedtest/' + ${testExecution.id}}" class="btn btn-outline-primary">
+                        <a th:href="@{'/tests/completedtest/' + ${testExecution.id}}" class="btn btn-outline-primary">
                             Show
                         </a>
                     </div>

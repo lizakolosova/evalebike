@@ -1,5 +1,6 @@
 package kdg.be.evalebike.repository;
 
+import kdg.be.evalebike.domain.BikeTestCriteria;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.BikeTestResult;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,8 +14,13 @@ import java.util.List;
 public interface TestResultRepository extends JpaRepository<BikeTestResult, Integer> {
     List<BikeTestResult> findByBikeTestExecution(BikeTestExecution testExecution);
     @Query("SELECT br FROM BikeTestResult br " +
-            "JOIN FETCH br.bikeTestCriteria btc " +  // Force-load criteria
+            "JOIN FETCH br.bikeTestCriteria btc " +
             "WHERE br.bikeTestExecution = :testExecution")
     List<BikeTestResult> findByBikeTestExecutionFetch(@Param("testExecution") BikeTestExecution testExecution);
+    @Query("SELECT br FROM BikeTestResult br " +
+            "JOIN FETCH br.bikeTestCriteria btc " +
+            "WHERE br.bikeTestExecution = :testExecution AND br.bikeTestCriteria = :criteria")
+    List<BikeTestResult> findByExecutionAndCriteriaFetch(@Param("testExecution") BikeTestExecution testExecution,
+                                                         @Param("criteria") BikeTestCriteria criteria);
 
 }

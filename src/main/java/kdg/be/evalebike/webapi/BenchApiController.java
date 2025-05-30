@@ -1,14 +1,15 @@
 package kdg.be.evalebike.webapi;
 
-import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Bench;
 import kdg.be.evalebike.service.BenchService;
 import kdg.be.evalebike.webapi.dto.bench.BenchDTO;
+import kdg.be.evalebike.webapi.dto.bench.BenchMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/benches")
@@ -16,55 +17,49 @@ public class BenchApiController {
 
     private final BenchService benchService;
 
-    public BenchApiController(BenchService benchService) {
+    private final BenchMapper benchMapper;
+
+    public BenchApiController(BenchService benchService, BenchMapper benchMapper) {
         this.benchService = benchService;
+        this.benchMapper = benchMapper;
     }
 
-    /*@GetMapping("/get-bench")
-    @Transactional
-    public ResponseEntity<Bench> getAvailableBench() {
-        Bench bench = benchService.getAvailableBench();
-        if (bench == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        }
-        return ResponseEntity.ok(bench);
-    }*/
-
-    @GetMapping("/get-available-benches")
+    @GetMapping()
     public ResponseEntity<List<BenchDTO>> getAvailableBenches() {
-        List<BenchDTO> availableBenches = benchService.getAvailableBenchDTOs(); // Fetch available benches as DTOs
+        List<Bench> availableBenches = benchService.getAvailableBenches();
         if (availableBenches.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body(availableBenches);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(availableBenches);
+        return ResponseEntity.ok(availableBenches.stream()
+                .map(benchMapper::toBenchDto)
+                .collect(Collectors.toList()));
     }
 
 
-    @GetMapping("/get-bench")
+    @GetMapping("/get-bench") //how do you get id??
     public ResponseEntity<BenchDTO> getAvailableBench() {
-        BenchDTO availableBench = benchService.getAvailableBenchDTO();
+        Bench availableBench = benchService.getAvailableBench();
         if (availableBench == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(availableBench);
+        return ResponseEntity.ok(benchMapper.toBenchDto(availableBench));
     }
 
     @PostMapping("/occupy-bench")
     public ResponseEntity<BenchDTO> occupyBench(@RequestBody BenchDTO benchDTO) {
-        BenchDTO occupiedBench = benchService.occupyBench(benchDTO.getId());
+        Bench occupiedBench = benchService.occupyBench(benchDTO.id());
         if (occupiedBench == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
-        return ResponseEntity.ok(occupiedBench);
+        return ResponseEntity.ok(benchMapper.toBenchDto(occupiedBench));
     }
 
-    @PostMapping("/release-bench/{id}")
-    public ResponseEntity<String> releaseBench(@PathVariable Long id) {
+    @PostMapping("/{id}")
+    public ResponseEntity<String> releaseBench(@PathVariable Integer id) {
         boolean resp = benchService.releaseBench(id);
         if (!resp) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Bench not found.");
         }
         return ResponseEntity.ok("Bench removed!");
     }
-
 }

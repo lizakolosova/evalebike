@@ -5,20 +5,25 @@ import kdg.be.evalebike.domain.Customer;
 
 import java.util.List;
 
-public record CustomerViewModelNoBike (
+public record CustomerWithBikesViewModel(
         Integer id,
         String name,
         String surname,
         String phoneNumber,
-        String email
+        String email,
+        List<Integer> bikesIds
 ) {
-    public static CustomerViewModelNoBike fromCustomer(Customer customer) {
-        return new CustomerViewModelNoBike(
+    public static CustomerWithBikesViewModel fromCustomer(Customer customer) {
+        return new CustomerWithBikesViewModel(
                 customer.getId(),
                 customer.getName(),
                 customer.getSurname(),
                 customer.getPhoneNumber(),
-                customer.getEmail()
+                customer.getEmail(),
+                customer.getBikes().stream()
+                        .map(Bike::getId)
+                        .toList()
         );
     }
+
 }

@@ -1,16 +1,13 @@
 package kdg.be.evalebike.repository;
 
 import kdg.be.evalebike.domain.Bench;
-import kdg.be.evalebike.domain.BikeTestResult;
-import kdg.be.evalebike.domain.Location;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 
-public interface BenchRepository extends JpaRepository<Bench, Long> {
+public interface BenchRepository extends JpaRepository<Bench, Integer> {
 
     @Query("SELECT COUNT(b) FROM Bench b WHERE b.isActive = true ")
     int countActiveBenches();
@@ -24,5 +21,12 @@ public interface BenchRepository extends JpaRepository<Bench, Long> {
 
     @Query("SELECT b FROM Bench b WHERE b.isActive = false ORDER BY b.id ASC")
     List<Bench> findAvailableBench();
+
+    @Query("SELECT b FROM Bench b WHERE b.location.admin.id = :adminId")
+    List<Bench> findByAdminId(@Param("adminId") int adminId);
+
+    @Query("SELECT b FROM Bench b WHERE b.location.admin.id = :adminId AND b.isActive = :status")
+    List<Bench> findByAdminIdAndIsActive(@Param("adminId") int adminId, @Param("status") boolean status);
+
 
 }

@@ -2,13 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Admin Dashboard</title>
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
-
-    <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
@@ -21,7 +18,6 @@
 <div class="dashboard-container">
     <div class="container py-5">
 
-        <!-- Page Title we need an actual name here-->
         <div class="dashboard-header mb-4">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
@@ -38,9 +34,8 @@
             </div>
         </div>
 
-        <!-- Dashboard Layout -->
         <div class="row">
-            <!-- Left Column: Active Benches and Error Cards -->
+            <!-- Left Column -->
             <div class="col-md-6">
                 <!-- Active Benches Card -->
                 <div class="mb-4">
@@ -57,45 +52,51 @@
                     </div>
                 </div>
 
-                <!-- Recent Errors Card -->
+                <!-- Errors Card -->
                 <div class="mb-4">
                     <div class="customer-card">
                         <div class="customer-card-header">
                             <div class="customer-icon">
                                 <i class="fas fa-triangle-exclamation me-2"></i>
                             </div>
-                            <h3 class="mb-0">Error</h3>
+                            <h3 class="mb-0">Errors</h3>
                         </div>
                         <div class="customer-content">
-                            <p th:text="${recentErrors}">0</p>
+                            <a th:href="@{/admins/errors}" class="error-count-link" th:text="${errorCounts}"></a>
+                            <ul class="activity-list">
+                                <li th:each="error : ${recentErrorLogs}" class="activity-item error">
+                                    <span th:text="${error.description}">Error description</span>
+                                    <small class="text-muted" th:text="${#temporals.format(error.errorDate, 'yyyy-MM-dd HH:mm')}">Timestamp</small>
+                                </li>
+                            </ul>
+                            <a th:href="@{/admins/errors}" class="btn btn-sm btn-outline-primary mt-2">View All Errors</a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Column: Recent Activity Card -->
-            <div class="col-md-6">
-                <!-- Recent Activity Card - Taller to occupy the full height of both cards -->
-                <div class="customer-card h-100">
-                    <div class="customer-card-header">
-                        <div class="customer-icon">
-                            <i class="fas fa-history me-2"></i>
+                <!-- Recent Activity -->
+                <div>
+                    <div class="customer-card h-100">
+                        <div class="customer-card-header">
+                            <div class="customer-icon">
+                                <i class="fas fa-history me-2"></i>
+                            </div>
+                            <h3 class="mb-0">Recent Activity</h3>
                         </div>
-                        <h3 class="mb-0">Recent Activity</h3>
-                    </div>
-                    <div class="customer-content">
-                        <ul class="activity-list">
-                            <li th:each="activity : ${recentActivities}"
-                                th:class="${activity.description.contains('error') ? 'activity-item' : 'activity-item update'}">
-                                <span th:text="${activity.description}">Test Bench 4 error</span>
-                                <small class="text-muted" th:text="${activity.timestamp}">2025-03-13 19:40:17</small>
-                            </li>
-                        </ul>
+                        <div class="customer-content">
+                            <ul class="activity-list">
+                                <li th:each="activity : ${recentActivities}"
+                                    th:class="${activity.description.contains('error') ? 'activity-item' : 'activity-item update'}">
+                                    <span th:text="${activity.description}">Test Bench 4 error</span>
+                                    <small class="text-muted" th:text="${activity.timestamp}">2025-03-13 19:40:17</small>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

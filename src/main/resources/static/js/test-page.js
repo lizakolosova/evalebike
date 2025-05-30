@@ -2,7 +2,7 @@ function fetchTestReport() {
     const spinner = document.getElementById('loadingSpinner');
     const reportSection = document.getElementById('reportSection');
 
-    spinner.style.display = 'flex'; // Use flex for centering
+    spinner.style.display = 'flex';
     reportSection.style.display = 'none';
 
     fetch('/api/test-report')
@@ -31,7 +31,6 @@ function fetchTestReport() {
         });
 }
 
-// Function to manually parse CSV data and populate dropdown
 function processCSVData(csvData) {
     const rows = csvData.trim().split('\n');
     const headers = rows[0].split(',');

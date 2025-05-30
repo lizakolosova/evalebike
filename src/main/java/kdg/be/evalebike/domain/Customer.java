@@ -17,8 +17,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name="customers") //guys tables should be plural
-@DiscriminatorValue("CUSTOMER") // Optional when using JOINED strategy
+@Table(name="customers")
+@DiscriminatorValue("CUSTOMER")
 @PrimaryKeyJoinColumn(name = "id")
 public class Customer extends UserAccount {
 
@@ -28,15 +28,14 @@ public class Customer extends UserAccount {
     @Column(name = "surname")
     private String surname;
 
-    @Column(name = "phone_number")//guys column names should be in lower case
+    @Column(name = "phone_number")
     private String phoneNumber;
 
     @Column(name = "created_date")
     private LocalDate createdDate = LocalDate.now();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "technician_id", referencedColumnName = "id",foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
-    private Technician technician;
+    @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
+    private List<CustomerTechnician> customerTechnicians;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     private List<Bike> bikes;
@@ -45,11 +44,6 @@ public class Customer extends UserAccount {
         if(this.bikes==null)this.bikes=new ArrayList<>();
         b.setCustomer(this);
         this.bikes.add(b);
-    }
-
-    public Bike getLastBike(){
-        if(this.bikes == null || this.bikes.isEmpty())return null;
-        return this.bikes.get(bikes.toArray().length - 1);
     }
 
     @Override

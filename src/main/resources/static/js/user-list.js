@@ -5,31 +5,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     actionButtons.forEach(button => {
         button.addEventListener('click', () => {
-            // Extract data attributes from the clicked button
             const id = button.getAttribute('data-id');
             const name = button.getAttribute('data-name');
             const surname = button.getAttribute('data-surname');
             const phone = button.getAttribute('data-phone');
             const role = button.getAttribute('data-role');
             const status = button.getAttribute('data-status');
-            const type = button.getAttribute('data-type') || 'customer'; // default to customer if not specified
+            const type = button.getAttribute('data-type') || 'customer';
 
-            // Set modal content
             document.getElementById('modalUsername').textContent = name;
             document.getElementById('modalSurname').textContent = surname;
             document.getElementById('modalPhone').textContent = phone;
             document.getElementById('modalRole').textContent = role;
             document.getElementById('modalStatus').textContent = status;
 
-            // Store ID and type in the modal element itself
             const modal = document.getElementById('userModal');
             modal.dataset.userId = id;
             modal.dataset.userType = type;
         });
     });
 });
-
-// Add these functions to your user-list.js
 
 function openEditModal(id, name, surname, email, phoneNumber, role) {
     document.getElementById("editUserId").value = id;
@@ -51,7 +46,6 @@ async function submitEditForm() {
     const phoneNumber = document.getElementById("editPhone").value;
     const role = document.getElementById("editUserRole").value;
 
-    // Get CSRF token
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeaderName = document.querySelector('meta[name="_csrf_header"]').content;
 
@@ -60,7 +54,6 @@ async function submitEditForm() {
         surname,
         email,
         phoneNumber,
-        // Add other fields if needed
     };
 
     let url;
@@ -96,19 +89,16 @@ async function submitEditForm() {
     }
 }
 
-// Add event listener for the edit form submission
 document.getElementById("editUserForm").addEventListener("submit", function(e) {
     e.preventDefault();
     submitEditForm();
 });
 
-// Update your existing modal button click handler to include edit functionality
 document.addEventListener('DOMContentLoaded', () => {
     const actionButtons = document.querySelectorAll('.user-action-btn');
 
     actionButtons.forEach(button => {
         button.addEventListener('click', () => {
-            // Extract data attributes
             const id = button.getAttribute('data-id');
             const name = button.getAttribute('data-name');
             const surname = button.getAttribute('data-surname');
@@ -117,17 +107,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const status = button.getAttribute('data-status');
             const type = button.getAttribute('data-type') || 'customer';
 
-            // For email - admins use email as name, others might have separate email attribute
             const email = type === 'admin' ? name : button.getAttribute('data-email') || '';
 
-            // Set modal content
             document.getElementById('modalUsername').textContent = name;
             document.getElementById('modalSurname').textContent = surname;
             document.getElementById('modalPhone').textContent = phone;
             document.getElementById('modalRole').textContent = role;
             document.getElementById('modalStatus').textContent = status;
 
-            // Store ID and type in the modal
             const modal = document.getElementById('userModal');
             modal.dataset.userId = id;
             modal.dataset.userType = type;
@@ -137,7 +124,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Update the editUser function to use the data from the modal
 window.editUser = function() {
     const modal = document.getElementById('userModal');
     const id = modal.dataset.userId;
@@ -205,7 +191,6 @@ window.deleteUser = async function() {
     const userId = modal.dataset.userId;
     const userType = modal.dataset.userType;
 
-    // Get CSRF token dynamically (in case it changes)
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeaderName = document.querySelector('meta[name="_csrf_header"]').content;
 

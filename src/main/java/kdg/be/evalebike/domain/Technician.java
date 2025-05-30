@@ -16,7 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name="technicians")
-@DiscriminatorValue("TECHNICIAN") // Optional when using JOINED strategy
+@DiscriminatorValue("TECHNICIAN")
 @PrimaryKeyJoinColumn(name = "id")
 public class Technician extends UserAccount {
 
@@ -33,17 +33,10 @@ public class Technician extends UserAccount {
     @Column(name = "created_date")
     private LocalDate createdDate = LocalDate.now();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "admin_id", referencedColumnName = "id", nullable = true, foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
-    private Admin admin;
-
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id", referencedColumnName = "id", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT), nullable = true)
-    private Location location;
+    private Location location; ///look it up
 
     @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
-    private List<Customer> customers;
-
-    @OneToMany(mappedBy = "technician", fetch = FetchType.LAZY)
-    private List<TechnicianBench> technicianBenches;
+    private List<CustomerTechnician> customerTechnicians;
 }

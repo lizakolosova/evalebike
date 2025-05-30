@@ -1,0 +1,79 @@
+.rating-bar-container {
+    background: #e9ecef;
+    height: 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.rating-arrow {
+    top: -12px;
+    transition: left 0.3s ease;
+    font-size: 24px;
+    color: #0d6efd;
+}
+
+.grade-labels span {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.rating-text {
+    font-size: 1.5rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s ease;
+}
+
+.rating-description {
+    font-size: 1rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s ease;
+    margin-top: 0.3rem;
+}
+
+.collapse-section {
+    display: none;
+}
+
+.collapse-section.expanded {
+    display: block;
+}
+
+#rating-details .fa-battery-half,
+#rating-details .fa-tachometer-alt {
+    width: 32px;
+}
+
+/* Circle Icon Button */
+.info-toggle-btn {
+    background-color: #0d6efd;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.info-toggle-btn:hover {
+    background-color: #0b5ed7;
+    transform: scale(1.1);
+}
+
+.rating-details-collapsible {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.5s ease;
+}
+
+.rating-details-collapsible.expanded {
+    max-height: 500px;
+    transition: max-height 0.5s ease;
+}
+
