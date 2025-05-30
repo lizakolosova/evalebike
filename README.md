@@ -31,7 +31,7 @@
 
 2. build docker images
 ```shell
-docker build -t eva_le_bike:dev -f Dockerfile2 .
+docker build -t eva_le_bike:dev -f Dockerfile .
 ```
 
 3. run docker images

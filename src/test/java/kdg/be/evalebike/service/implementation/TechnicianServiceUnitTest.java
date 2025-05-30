@@ -1,12 +1,11 @@
-package kdg.be.evalebike.service;
+package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
-import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
-import kdg.be.evalebike.service.implementation.ThymeleafService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
@@ -17,6 +16,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 
+
+@ActiveProfiles("test")
+@AutoConfigureMockMvc
 public class TechnicianServiceUnitTest {
     private TechnicianServiceImpl sut;
     private TechnicianRepository technicianRepository;

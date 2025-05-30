@@ -1,36 +1,84 @@
-image: docker:latest
 
-services:
-  - name: docker:dind
-    command: ["--mtu=1450"] # Recommended for Docker-in-Docker
+image: timbru31/java-node:21-alpine-jdk-22
 
-variables:
-  DOCKER_DRIVER: overlay2
-  DEPLOY_URL: https://team3.westeurope.cloudapp.azure.com/
+#services:
+#  - name: docker:dind
+#    command: ["--mtu=1450"] # Recommended for Docker-in-Docker
+#
+#variables:
+#  DOCKER_DRIVER: overlay2
+#  DEPLOY_URL: https://team3.westeurope.cloudapp.azure.com/
 
-cache:
-  paths:
-    - .gradle/caches
-    - .gradle/wrapper
+#cache:
+#  paths:
+#    - .gradle/caches
+#    - .gradle/wrapper
 
-deploy:
-  stage: deploy
-  image: docker:latest
+
+before_script:
+  - chmod +x ./gradlew
+
+build:
+  stage: build
+  script: ./gradlew --build-cache assemble
+  cache:
+    key: "$CI_COMMIT_REF_NAME"
+    policy: push
+    paths:
+      - build
+      - .gradle
+
+
+test:
+  stage: test
   services:
-    - name: docker:dind
-      command: ["--mtu=1450"]
-  environment:
-    name: production  # WE can change this to any environment name we want to deploy to
-    url: $DEPLOY_URL  # The variable for application URL (if available)
+    - name: postgres:17.2-alpine
   before_script:
-    - echo "Logging into Docker Registry..."
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - chmod +x ./gradlew
+    - apk add --no-cache postgresql-client
+    - |
+      echo "Waiting for PostgreSQL to be ready..."
+      until pg_isready -h postgres -p 5432 -U postgres -d "eValeBike-test"; do
+        echo "PostgreSQL is unavailable - sleeping"
+        sleep 1
+      done
+      echo "PostgreSQL is up and running!"
+  variables:
+    POSTGRES_DB: "eValeBike-test"
+    POSTGRES_USER: "postgres"
+    POSTGRES_PASSWORD: "spring"
+    CI_DB_HOST_PORT: "postgres:5432"
+  artifacts:
+    when: always
+    reports:
+      junit: build/test-results/test/TEST-*.xml
   script:
-    - echo "$SSH_PRIVATE_KEY" > id_ed25519
-    - chmod 600 id_ed25519
-    - mkdir -p ~/.ssh
-    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
-    - echo "Deploying application using docker-compose..."
-    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && git pull && sudo docker compose pull && sudo docker compose build && sudo docker compose up -d --force-recreate app"
-  only:
-    - main  # Or the branch from which we want to deploy, bhuhu pls work
+    - ./gradlew check
+  cache:
+    key: "$CI_COMMIT_REF_NAME"
+    policy: pull
+    paths:
+      - build
+      - .gradle
+
+#deploy:
+#  stage: deploy
+#  image: docker:latest
+#  services:
+#    - name: docker:dind
+#      command: ["--mtu=1450"]
+#  environment:
+#    name: production  # WE can change this to any environment name we want to deploy to
+#    url: $DEPLOY_URL  # The variable for application URL (if available)
+#  before_script:
+#    - echo "Logging into Docker Registry..."
+#    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+#  script:
+#    - echo "$SSH_PRIVATE_KEY" > id_ed25519
+#    - chmod 600 id_ed25519
+#    - mkdir -p ~/.ssh
+#    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+#    - echo "Deploying application using docker-compose..."
+#    - ssh -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/azureuser/team-3-evalebike && git pull && sudo docker compose pull && sudo docker compose build && sudo docker compose up -d --force-recreate app"
+#  only:
+#    - main  # Or the branch from which we want to deploy, bhuhu pls work

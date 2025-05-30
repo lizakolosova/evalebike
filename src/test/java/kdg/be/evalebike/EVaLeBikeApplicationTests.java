@@ -10,6 +10,7 @@ class EVaLeBikeApplicationTests {
 
     @Test
     void contextLoads() {
+
     }
 
 }
