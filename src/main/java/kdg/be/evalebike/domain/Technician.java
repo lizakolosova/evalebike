@@ -34,8 +34,8 @@ public class Technician extends UserAccount {
     private LocalDate createdDate = LocalDate.now();
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "location_id", referencedColumnName = "id", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT), nullable = true)
-    private Location location; ///look it up
+    @JoinColumn(name = "location_id", referencedColumnName = "id", foreignKey = @ForeignKey(ConstraintMode.NO_CONSTRAINT))
+    private Location location;
 
     @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
     private List<CustomerTechnician> customerTechnicians;

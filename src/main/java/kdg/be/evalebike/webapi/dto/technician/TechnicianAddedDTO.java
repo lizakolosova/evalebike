@@ -1,7 +1,5 @@
 package kdg.be.evalebike.webapi.dto.technician;
 
-import java.time.LocalDate;
-
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -20,17 +18,12 @@ public record TechnicianAddedDTO(
         @Email(message = "Invalid email format")
         String email,
 
-
         @NotBlank(message = "Password is required")
         @Size(min = 8, message = "Password must be at least 8 characters long")
         String password,
 
         @NotBlank(message = "Phone number is required")
         @Pattern(regexp = "^\\+?[0-9]{7,15}$", message = "Invalid phone number format")
-        String phoneNumber,
-
-        LocalDate createdDate,
-
-        Integer adminId
+        String phoneNumber
 ) {
 }

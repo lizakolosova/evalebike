@@ -19,6 +19,5 @@ public record AdminPatchDTO(
 
         @NotBlank(message = "Phone number cannot be empty")
         String phoneNumber
-
 ) {
 }

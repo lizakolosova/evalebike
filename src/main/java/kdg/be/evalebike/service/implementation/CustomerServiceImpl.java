@@ -63,36 +63,34 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public Customer save(Customer customer, CustomUserDetails customUserDetails) {
-        logger.info("Create new customer");
+        logger.info("Creating new customer...");
+        if (customer.getName() == null || customer.getName().isEmpty()) {
+            logger.error("Invalid customer name: {}", customer.getName());
+            throw NotFoundException.forCustomer(customer.getId());
+        }
         customer.setStatus(UserStatus.APPROVED);
-        try {
-            if (customer.getName() == null || customer.getName().isEmpty()) {
-                logger.error("Customer name is invalid: {}", customer.getName());
-                throw NotFoundException.forCustomer(customer.getId());
-            }
 
+        try {
+            Customer savedCustomer = customerRepository.save(customer);
             String role = customUserDetails.getUser().getRole();
-            Technician technician;
             if ("TECHNICIAN".equalsIgnoreCase(role)) {
-                technician = technicianRepository.findById(customUserDetails.getUser().getId())
+                Technician technician = technicianRepository.findById(customUserDetails.getId())
                         .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
+
+                CustomerTechnician link = new CustomerTechnician();
+                link.setCustomer(savedCustomer);
+                link.setTechnician(technician);
+                customerTechnicianRepository.save(link);
             }
-            else {
-                technician = technicianRepository.findById(customer.getId())
-                        .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
-            }
-            CustomerTechnician link = new CustomerTechnician();
-            link.setCustomer(customer);
-            link.setTechnician(technician);
-            customerRepository.save(customer);
-            customerTechnicianRepository.save(link);
-            userAccountService.sendPasswordSetupEmail(customer);
-            return customer;
+            userAccountService.sendPasswordSetupEmail(savedCustomer);
+            return savedCustomer;
+
         } catch (RuntimeException e) {
-            logger.error(e.getMessage());
+            logger.error("Error saving customer: {}", e.getMessage());
             throw e;
         }
     }
+
 
     @Override
     public Customer getByID(Integer id) {

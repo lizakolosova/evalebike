@@ -8,8 +8,7 @@ document.getElementById('register-technician-form').addEventListener('submit', a
         surname: document.getElementById("surname").value,
         email: document.getElementById("email").value,
         phoneNumber: document.getElementById("phone").value,
-        password: document.getElementById("password").value,
-        adminId: document.getElementById("adminID").value
+        password: document.getElementById("password").value
     };
 
     console.log("Sending data:", technicianData);
@@ -37,6 +36,6 @@ document.getElementById('register-technician-form').addEventListener('submit', a
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("An error occurred while saving customer details. Please try again.");
+            alert("An error occurred while saving details. Please try again.");
         });
 });

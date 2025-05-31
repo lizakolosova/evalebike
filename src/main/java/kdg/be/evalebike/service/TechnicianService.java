@@ -2,6 +2,7 @@ package kdg.be.evalebike.service;
 
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.domain.Technician;
+import kdg.be.evalebike.security.CustomUserDetails;
 
 import java.util.List;
 

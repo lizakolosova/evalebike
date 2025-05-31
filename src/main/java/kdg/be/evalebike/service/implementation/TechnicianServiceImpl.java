@@ -175,3 +175,4 @@ public class TechnicianServiceImpl implements TechnicianService {
         return technicianRepository.findAll();
     }
 }
+
