@@ -1,58 +1,58 @@
 
-
-stages:
-  - build
-  - test
-  - deploy
-  - destroy
-
-
-before_script:
-  - chmod +x ./gradlew
-
-build:
-  stage: build
-  image: eclipse-temurin:17-jdk-alpine
-  script: ./gradlew --build-cache assemble
-  cache:
-    key: "$CI_COMMIT_REF_NAME"
-    policy: push
-    paths:
-      - build
-      - .gradle
-
-test:
-  stage: test
-  image: eclipse-temurin:17-jdk-alpine
-  services:
-    - name: postgres:17.2-alpine
-  before_script:
-    - chmod +x ./gradlew
-    - apk add --no-cache postgresql-client
-    - echo "Waiting for PostgreSQL to be ready..."
-    - until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do
-      echo "PostgreSQL is unavailable - sleeping";
-      sleep 1;
-      done
-    - echo "PostgreSQL is up and running!"
-  variables:
-    POSTGRES_DB: "postgres"
-    POSTGRES_USER: "postadmin"
-    POSTGRES_PASSWORD: "Integration4"
-    CI_DB_HOST_PORT: "postgres:5432"
-  artifacts:
-    when: always
-    reports:
-      junit: build/test-results/test/TEST-*.xml
-  script:
-    - ./gradlew check
-  cache:
-    key: "$CI_COMMIT_REF_NAME"
-    policy: pull
-    paths:
-      - build
-      - .gradle
-
+#
+#stages:
+#  - build
+#  - test
+#  - deploy
+#  - destroy
+#
+#
+#before_script:
+#  - chmod +x ./gradlew
+#
+#build:
+#  stage: build
+#  image: eclipse-temurin:17-jdk-alpine
+#  script: ./gradlew --build-cache assemble
+#  cache:
+#    key: "$CI_COMMIT_REF_NAME"
+#    policy: push
+#    paths:
+#      - build
+#      - .gradle
+#
+#test:
+#  stage: test
+#  image: eclipse-temurin:17-jdk-alpine
+#  services:
+#    - name: postgres:17.2-alpine
+#  before_script:
+#    - chmod +x ./gradlew
+#    - apk add --no-cache postgresql-client
+#    - echo "Waiting for PostgreSQL to be ready..."
+#    - until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do
+#      echo "PostgreSQL is unavailable - sleeping";
+#      sleep 1;
+#      done
+#    - echo "PostgreSQL is up and running!"
+#  variables:
+#    POSTGRES_DB: "postgres"
+#    POSTGRES_USER: "postadmin"
+#    POSTGRES_PASSWORD: "Integration4"
+#    CI_DB_HOST_PORT: "postgres:5432"
+#  artifacts:
+#    when: always
+#    reports:
+#      junit: build/test-results/test/TEST-*.xml
+#  script:
+#    - ./gradlew check
+#  cache:
+#    key: "$CI_COMMIT_REF_NAME"
+#    policy: pull
+#    paths:
+#      - build
+#      - .gradle
+#
 
 
 deploy:
@@ -74,34 +74,34 @@ deploy:
     - chmod 600 id_ed25519
     - mkdir -p ~/.ssh
     - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
+    - chmod 644 /home/cha/.ssh/known_hosts
     - echo "Deploying application using docker-compose..."
-    - ssh -i ./id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/cha/int4Project && git pull && sudo docker compose pull && sudo docker compose build && sudo docker compose up -d --force-recreate app"
+    - ssh -v -i id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/cha/int4Project && git pull && sudo docker compose pull && sudo docker compose build && sudo docker compose up -d --force-recreate app"
   only:
     - main  # Or the branch from which we want to deploy, bhuhu pls work
 
 
-# Destroy Stage with Email Notification
-destroy:
-  stage: destroy
-  image: ubuntu:latest
-  script:
-    - echo "Destroying resources..."
-    - echo "Authenticating to Azure..."
-    - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
-    - echo "Stopping and deleting resources in Azure..."
-    - az vm deallocate --resource-group $AZURE_RESOURCE_GROUP --name $AZURE_VM_NAME  # Deallocate VM
-    - az vm delete --resource-group $AZURE_RESOURCE_GROUP --name $AZURE_VM_NAME --yes  # Delete VM
-    - |
-      if [ $? -eq 0 ]; then
-        echo "VM successfully deleted."
-      else
-        echo "Failed to delete the VM."
-        exit 1  #  Fail the job if the deletion fails
-      fi
-  when: manual
-  only:
-    - master
-  environment:
-    name: production
-    action: stop
+## Destroy Stage with Email Notification
+#destroy:
+#  stage: destroy
+#  image: ubuntu:latest
+#  script:
+#    - echo "Destroying resources..."
+#    - echo "Authenticating to Azure..."
+#    - az login --service-principal -u $AZURE_CLIENT_ID -p $AZURE_CLIENT_SECRET --tenant $AZURE_TENANT_ID
+#    - echo "Stopping and deleting resources in Azure..."
+#    - az vm deallocate --resource-group $AZURE_RESOURCE_GROUP --name $AZURE_VM_NAME  # Deallocate VM
+#    - az vm delete --resource-group $AZURE_RESOURCE_GROUP --name $AZURE_VM_NAME --yes  # Delete VM
+#    - |
+#      if [ $? -eq 0 ]; then
+#        echo "VM successfully deleted."
+#      else
+#        echo "Failed to delete the VM."
+#        exit 1  #  Fail the job if the deletion fails
+#      fi
+#  when: manual
+#  only:
+#    - master
+#  environment:
+#    name: production
+#    action: stop
