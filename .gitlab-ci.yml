@@ -96,5 +96,5 @@ destroy:
     name: production
     action: stop
   after_script:
-    echo 
-      "Production environment has been destroyed!" | mail -s "CI/CD: Production Environment Destroyed" huongtra.tran@student.kdg.be
+    - echo
+        "Production environment has been destroyed!" | mail -s "CI/CD: Production Environment Destroyed" huongtra.tran@student.kdg.be
