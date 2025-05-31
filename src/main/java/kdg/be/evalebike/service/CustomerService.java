@@ -18,5 +18,5 @@ public interface CustomerService {
     Map<String, Object> getTestResultForCustomer(Integer testExecutionId);
     List<Map<String, Object>> getTestHistoryForCustomer(String username);
     byte[] exportTestToPdf(Integer testExecutionId);
-    void sendTestPdfByEmail(Integer testExecutionId, String username);
+    Customer getCustomerByEmailWithBikes(String email);
 }

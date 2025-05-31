@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.BikeTestResult;
@@ -7,6 +8,7 @@ import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.TechnicianService;
+import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.service.implementation.util.PdfUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,13 +25,17 @@ public class TechnicianServiceImpl implements TechnicianService {
     private final TechnicianRepository technicianRepository;
     private final BikeTestExecutionRepository testExecutionRepository;
     private final ThymeleafService thymeleafService;
+    private final TestExecutionService testExecutionService;
+    private final MailService mailService;
 
     private final Logger logger = LoggerFactory.getLogger(TechnicianServiceImpl.class);
 
-    public TechnicianServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, ThymeleafService thymeleafService) {
+    public TechnicianServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, ThymeleafService thymeleafService, TestExecutionService testExecutionService, MailService mailService) {
         this.technicianRepository = technicianRepository;
         this.testExecutionRepository = testExecutionRepository;
         this.thymeleafService = thymeleafService;
+        this.testExecutionService = testExecutionService;
+        this.mailService = mailService;
     }
 
     @Override
@@ -145,6 +151,23 @@ public class TechnicianServiceImpl implements TechnicianService {
         String html = thymeleafService.process("technician/pdf-completed-test", model);
 
         return PdfUtil.getBytes(html);
+    }
+
+    @Override
+    public void sendTestPdfByEmail(Integer testExecutionId) {
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(testExecutionId);
+
+        byte[] pdfBytes = exportTestToPdf(testExecutionId);
+
+        String email = execution.getBike().getCustomer().getEmail();
+        String subject = "Your Bike Test Details";
+        String text = "Dear customer,\n\nPlease find attached your bike test details as a PDF.\n\nBest regards,\nYour Team";
+
+        try {
+            mailService.sendPdf("lzkolosova@gmail.com", subject, text, pdfBytes, "test-details.pdf");
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
     }
 
     @Override

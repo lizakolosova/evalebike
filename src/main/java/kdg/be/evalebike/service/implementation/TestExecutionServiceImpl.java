@@ -81,18 +81,16 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                         && exec.getBike().getCustomer() != null
                         && exec.getBike().getCustomer().getEmail().equals(email))
                 .max(Comparator.comparing(BikeTestExecution::getExecutedAt))
-                .orElseThrow(() -> new NotFoundException("No test executions found for user: " + email));
+                .orElse(null);
     }
 
     @Override
     public BikeTestExecution getLatestTestForTechnician(int technicianId) {
         logger.info("Fetching latest test execution for technicianId: {}", technicianId);
-        BikeTestExecution execution = testExecutionRepository.findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(technicianId);
-        if (execution == null) {
-            throw new NotFoundException("No test executions found for technicianId: " + technicianId);
-        }
-        return execution;
+
+        return testExecutionRepository.findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(technicianId);
     }
+
 
     @Override
     public Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions) {

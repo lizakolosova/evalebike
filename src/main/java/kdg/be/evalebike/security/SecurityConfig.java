@@ -17,7 +17,6 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(final HttpSecurity security) throws Exception {
         return security
-
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 antMatcher("/users/set-password"),

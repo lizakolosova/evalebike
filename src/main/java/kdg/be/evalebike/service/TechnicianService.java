@@ -12,4 +12,5 @@ public interface TechnicianService {
     Technician patch(final Integer technicianId, final String email, final String name, final String surname, final String phoneNumber);
     void remove(int technicianId);
     byte[] exportTestToPdf(Integer testExecutionId);
+    void sendTestPdfByEmail(Integer testExecutionId);
 }
