@@ -76,7 +76,7 @@ deploy:
     - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
     - echo "Deploying application using docker-compose..."
-    - ssh i ./id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/cha/int4Project && git pull && sudo docker compose pull && sudo docker compose build && sudo docker compose up -d --force-recreate app"
+    - ssh -i ./id_ed25519 "$SSH_USER@$SSH_HOST" "cd /home/cha/int4Project && git pull && sudo docker compose pull && sudo docker compose build && sudo docker compose up -d --force-recreate app"
   only:
     - main  # Or the branch from which we want to deploy, bhuhu pls work
 
