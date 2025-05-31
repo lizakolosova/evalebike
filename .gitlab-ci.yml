@@ -1,5 +1,5 @@
 
-image: timbru31/java-node:21-alpine-jdk-22
+image: eclipse-temurin:17-jdk-alpine
 
 stages:
   - build
