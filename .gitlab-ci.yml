@@ -89,12 +89,16 @@ destroy:
     - echo "Stopping and deleting resources in Azure..."
     - az vm deallocate --resource-group $AZURE_RESOURCE_GROUP --name $AZURE_VM_NAME  # Deallocate VM
     - az vm delete --resource-group $AZURE_RESOURCE_GROUP --name $AZURE_VM_NAME --yes  # Delete VM
+    - |
+      if [ $? -eq 0 ]; then
+        echo "VM successfully deleted."
+      else
+        echo "Failed to delete the VM."
+        exit 1  # Optional: Fail the job if the deletion fails
+      fi
   when: manual
   only:
     - master
   environment:
     name: production
     action: stop
-  after_script:
-    - echo
-        "Production environment has been destroyed!" | mail -s "CI/CD: Production Environment Destroyed" huongtra.tran@student.kdg.be
