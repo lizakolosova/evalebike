@@ -1,11 +1,11 @@
 
 image: timbru31/java-node:21-alpine-jdk-22
 
-#stages:
-#  - build
+stages:
+  - build
 #  - test
 #  - deploy
-#  - destroy
+  - destroy
 
 
 before_script:
