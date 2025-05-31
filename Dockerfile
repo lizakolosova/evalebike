@@ -4,7 +4,8 @@ COPY . .
 # Resolve dependencies and download Gradle plugins
 RUN chmod +x gradlew && ./gradlew dependencies --stacktrace
 
-RUN ./gradlew build
+RUN ./gradlew build -x test
+
 
 FROM eclipse-temurin:17-jre-alpine
 

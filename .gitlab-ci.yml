@@ -28,26 +28,34 @@ before_script:
 #      - build
 #      - .gradle
 
-
 test:
   stage: test
+  image: eclipse-temurin:17-jdk-alpine
   services:
     - name: postgres:17.2-alpine
+      environment:
+        POSTGRES_DB: "postgres"
+        POSTGRES_USER: "postadmin"
+        POSTGRES_PASSWORD: "Integration4"
+        CI_DB_HOST_PORT: "postgres:5432"
   before_script:
     - chmod +x ./gradlew
-    - apk add --no-cache postgresql-client
-    - |
+      - apk add --no-cache postgresql-client
+      - |
       echo "Waiting for PostgreSQL to be ready..."
-      until pg_isready -h postgres -p 5432 -U postgres -d "eValeBike-test"; do
-        echo "PostgreSQL is unavailable - sleeping"
-        sleep 1
+      # CORRECTED: Use 'postgres' as the hostname for the CI service
+      # Use the POSTGRES_USER variable, and POSTGRES_DB for the database name check
+      until pg_isready -h postgres -p 5432 -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do
+      echo "PostgreSQL is unavailable - sleeping"
+      sleep 1
       done
       echo "PostgreSQL is up and running!"
   variables:
-    POSTGRES_DB: "eValeBike-test"
-    POSTGRES_USER: "postgres"
-    POSTGRES_PASSWORD: "spring"
-    CI_DB_HOST_PORT: "postgres:5432"
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/postgres"
+    SPRING_DATASOURCE_USERNAME: "postadmin"
+    SPRING_DATASOURCE_PASSWORD: "Integration4"
+    SPRING_SQL_INIT_MODE: "never"
+    SPRING_PROFILES_ACTIVE: "test"
   artifacts:
     when: always
     reports:
