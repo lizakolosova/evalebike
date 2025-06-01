@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 const deleteCustomerButtons = document.querySelectorAll('.delete-customer-button')
 deleteCustomerButtons.forEach( deleteCustomerButton => {
@@ -15,7 +16,7 @@ deleteCustomerButtons.forEach( deleteCustomerButton => {
         if(response.status === 204) {
             document.querySelector(`#customer-${customerId}`).remove()
         }else {
-            alert('something went wrong')
+            Toast.showError('something went wrong')
         }
     })
 })

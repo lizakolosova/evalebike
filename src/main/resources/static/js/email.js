@@ -1,4 +1,6 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
+
 document.getElementById('sendPdfByMailBtn').addEventListener('click', function() {
     const pathParts = window.location.pathname.split('/');
     const testId = pathParts[pathParts.length - 1];
@@ -10,5 +12,5 @@ document.getElementById('sendPdfByMailBtn').addEventListener('click', function()
     })
         .then(response => response.text())
         .then(msg => alert(msg))
-        .catch(error => alert('Failed to send email: ' + error));
+        .catch(error => Toast.showError('Failed to send email: ' + error));
 });

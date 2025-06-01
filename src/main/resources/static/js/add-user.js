@@ -1,3 +1,5 @@
+import { Toast } from './toast.js';
+
 let csrfToken = '';
 let csrfHeaderName = '';
 
@@ -56,7 +58,7 @@ function showSummary() {
     const phone = document.getElementById('customerPhone').value;
 
     if (!name || !surname || !email || !phone) {
-        alert('Please fill in all required fields');
+        Toast.showError('Please fill in all required fields');
         return;
     }
 
@@ -143,6 +145,6 @@ function submitForm(event) {
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("Error creating customer: " + error.message);
+            Toast.showError("Error creating customer: " + error.message);
         });
 }

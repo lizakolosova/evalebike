@@ -1,38 +1,50 @@
 import { csrfToken, csrfHeaderName } from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 const updateBtn = document.getElementById('showUpdateModalBtn');
-let selectedBikeId = updateBtn.getAttribute('data-bike-id');
-console.log("Bike ID:", selectedBikeId);
 
 
 document.addEventListener("DOMContentLoaded", function () {
+    const updateBtn = document.getElementById("showUpdateModalBtn");
+    let selectedBikeId = updateBtn?.getAttribute("data-bike-id");
+    console.log("Bike ID:", selectedBikeId);
 
-    const updateBtn = document.getElementById("updateFunctionalCheckBtn");
-    if (updateBtn) {
-        updateBtn.addEventListener("click", function () {
+    const updateFunctionalBtn = document.getElementById("updateFunctionalCheckBtn");
+    if (updateFunctionalBtn) {
+        updateFunctionalBtn.addEventListener("click", function () {
             const funcModalEl = document.getElementById("functionalCheckModal");
-            const bikeId = selectedBikeId;
             const updatedStatuses = getUpdatedComponentStatuses();
 
-            saveCheck(bikeId, updatedStatuses)
+            saveCheck(selectedBikeId, updatedStatuses)
                 .then(() => {
                     if (funcModalEl) {
                         const funcModal = bootstrap.Modal.getInstance(funcModalEl);
                         if (funcModal) funcModal.hide();
                     }
-                    alert("Functional check updated!");
-                    window.location.href = `/technicians/checklist/${bikeId}`;
+                    Toast.showSuccess("Functional check updated!");
+                    window.location.href = `/technicians/checklist/${selectedBikeId}`;
                 })
                 .catch(error => {
                     console.error("Update error:", error);
-                    alert("Failed to update the check. Try again.");
+                    Toast.showError("Failed to update the check. Try again.");
                 });
         });
     }
 
-    setupChecklistRedirect("skipToChecklist");
-    setupChecklistRedirect("functionalCheckSubmitBtn");
+    setupChecklistRedirect("skipToChecklist", selectedBikeId);
+    setupChecklistRedirect("functionalCheckSubmitBtn", selectedBikeId);
 });
+
+function setupChecklistRedirect(buttonId, bikeId) {
+    const btn = document.getElementById(buttonId);
+    if (btn) {
+        btn.addEventListener("click", () => {
+            if (!bikeId) return;
+            window.location.href = `/technicians/checklist/${bikeId}`;
+        });
+    }
+}
+
 
 export function saveCheck(bikeId, componentStatusesArray) {
     const componentStatuses = {};
@@ -79,14 +91,4 @@ function getUpdatedComponentStatuses() {
         }
     });
     return statuses;
-}
-
-function setupChecklistRedirect(buttonId) {
-    const btn = document.getElementById(buttonId);
-    if (btn) {
-        btn.addEventListener("click", () => {
-            if (!selectedBikeId) return;
-            window.location.href = `/technicians/checklist/${selectedBikeId}`;
-        });
-    }
 }

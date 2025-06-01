@@ -139,6 +139,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                 .mapToDouble(BikeTestResult::getValue)
                 .max().orElse(0);
 
+        // PUT THIS IN TESTEXECUTIONSERVICE, AND THEN PUT IT ONTO TestApiServiceImpl.java
         double expectedEnginePower = bike.getEnginePowerMax();
         double expectedTorque = bike.getEngineTorque();
         double expectedSupport = bike.getMaxSupport();

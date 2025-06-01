@@ -164,7 +164,7 @@ public class TechnicianServiceImpl implements TechnicianService {
         String text = "Dear customer,\n\nPlease find attached your bike test details as a PDF.\n\nBest regards,\nYour Team";
 
         try {
-            mailService.sendPdf("lzkolosova@gmail.com", subject, text, pdfBytes, "test-details.pdf");
+            mailService.sendPdf(email, subject, text, pdfBytes, "test-details.pdf");
         } catch (MessagingException e) {
             throw new RuntimeException("Failed to send email", e);
         }

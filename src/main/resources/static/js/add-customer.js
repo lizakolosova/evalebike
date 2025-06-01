@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 document.getElementById('register-customer-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -34,6 +35,6 @@ document.getElementById('register-customer-form').addEventListener('submit', asy
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("An error occurred while saving customer details. Please try again.");
+            Toast.showError("An error occurred while saving customer details. Please try again.");
         });
 });

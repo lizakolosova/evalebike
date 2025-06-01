@@ -1,4 +1,6 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
+
 
 document.getElementById('doneBtn').addEventListener('click', sendDoneRequest);
 
@@ -30,7 +32,7 @@ function fetchAvailableBenches() {
         })
         .catch(error => {
             console.error('Error fetching benches:', error);
-            alert('Failed to load available benches.');
+            Toast.showError('Failed to load available benches.');
         });
 }
 
@@ -44,7 +46,7 @@ function sendDoneRequest() {
     const benchId = benchSelect.value; // Get the selected bench ID
 
     if (!benchId) {
-        alert('Please select an available bench.');
+        Toast.showError('Please select an available bench.');
         return;
     }
 
@@ -83,12 +85,12 @@ function sendDoneRequest() {
                     console.log("Test request sent successfully.");
                     window.location.href = '/technicians/loading';
                 } else {
-                    alert('Failed to send test request.');
+                    Toast.showError('Failed to send test request.');
                 }
             });
         })
         .catch(error => {
-            alert(error.message);
+            Toast.showError(error.message);
             console.error('Error:', error);
         });
 }

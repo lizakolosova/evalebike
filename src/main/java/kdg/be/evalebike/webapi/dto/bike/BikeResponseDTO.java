@@ -13,5 +13,7 @@ public record BikeResponseDTO(
         Double enginePowerMax,
         Double enginePowerNominal,
         Double engineTorque,
+        Double vibrMin,
+        Double vibrMax,
         Map<String, Integer> inspectionResults
 ) {}

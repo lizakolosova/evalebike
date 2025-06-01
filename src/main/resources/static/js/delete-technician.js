@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".delete-customer-btn").forEach(btn => {
@@ -19,7 +20,7 @@ async function deleteTechnician(id){
     })
 
     if (response.ok) {
-        console.log("Successfully deleted customer");
+        Toast.showSuccess("Successfully deleted technician");
         window.location.href = '/admins'
     } else {
         throw new Error("Error: " + response.statusText);

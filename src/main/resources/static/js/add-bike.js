@@ -1,6 +1,7 @@
 let csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
 let csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
 import { saveCheck } from './add-check-functional-performance.js';
+import { Toast } from './toast.js';
 
 const componentLabels = {
     REAR_LIGHT: "Rear Light",
@@ -13,100 +14,21 @@ const componentLabels = {
     FRONT_BRAKE: "Front Brake",
     SADDLE_SUSPENSION: "Saddle Suspension"
 };
-window.showBikeDetails = function() {
-    const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'block';
-        modal.querySelector('#otherDetails').style.display = 'none';
-        modal.querySelector('#inspectionDetails').style.display = 'none';
-        modal.querySelector('#functionalCheckDetails').style.display = 'none';
-        modal.querySelector('#summaryDetails').style.display = 'none';
-    }
-};
 
-window.showOtherDetails = function() {
-    const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'none';
-        modal.querySelector('#otherDetails').style.display = 'block';
-        modal.querySelector('#inspectionDetails').style.display = 'none';
-        modal.querySelector('#functionalCheckDetails').style.display = 'none';
-        modal.querySelector('#summaryDetails').style.display = 'none';
-    }
-};
+function getValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+}
 
-window.showInspectionDetails = function() {
-    const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'none';
-        modal.querySelector('#otherDetails').style.display = 'none';
-        modal.querySelector('#inspectionDetails').style.display = 'block';
-        modal.querySelector('#functionalCheckDetails').style.display = 'none';
-        modal.querySelector('#summaryDetails').style.display = 'none';
-    }
-};
+function getFloat(id) {
+    const val = parseFloat(getValue(id));
+    return isNaN(val) ? 0 : val;
+}
 
-window.showFunctionalCheckDetails = function() {
-    const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'none';
-        modal.querySelector('#otherDetails').style.display = 'none';
-        modal.querySelector('#inspectionDetails').style.display = 'none';
-        modal.querySelector('#functionalCheckDetails').style.display = 'block';
-        modal.querySelector('#summaryDetails').style.display = 'none';
-    }
-};
-
-window.showSummary = function() {
-    const modal = document.getElementById('addBikeModal');
-    if (modal) {
-        modal.querySelector('#bikeDetails').style.display = 'none';
-        modal.querySelector('#otherDetails').style.display = 'none';
-        modal.querySelector('#inspectionDetails').style.display = 'none';
-        modal.querySelector('#functionalCheckDetails').style.display = 'none';
-
-        modal.querySelector('#summaryDetails').style.display = 'block';
-
-        const bikeSummary = modal.querySelector('#bikeSummary');
-        const additionalSummary = modal.querySelector('#additionalSummary');
-        if (bikeSummary) bikeSummary.classList.add('show', 'active');
-        if (additionalSummary) additionalSummary.classList.add('show', 'active');
-
-        if (modal.querySelector('#summaryBikeBrand')) {
-            modal.querySelector('#summaryBikeBrand').innerText = modal.querySelector('#bikeBrand').value;
-        }
-        if (modal.querySelector('#summaryMotorType')) {
-            modal.querySelector('#summaryMotorType').innerText = modal.querySelector('#motorType').value;
-        }
-        if (modal.querySelector('#summaryVisualInspection')) {
-            modal.querySelector('#summaryVisualInspection').innerText = modal.querySelector('#visualInspection').value;
-        }
-        if (modal.querySelector('#summaryBatteryCapacity')) {
-            modal.querySelector('#summaryBatteryCapacity').innerText = modal.querySelector('#batteryCapacity').value;
-        }
-        if (modal.querySelector('#summaryMaxSupport')) {
-            modal.querySelector('#summaryMaxSupport').innerText = modal.querySelector('#maxSupport').value;
-        }
-        if (modal.querySelector('#summaryEnginePowerMax')) {
-            modal.querySelector('#summaryEnginePowerMax').innerText = modal.querySelector('#enginePowerMax').value;
-        }
-        if (modal.querySelector('#summaryEnginePowerNominal')) {
-            modal.querySelector('#summaryEnginePowerNominal').innerText = modal.querySelector('#enginePowerNominal').value;
-        }
-        if (modal.querySelector('#summaryEngineTorque')) {
-            modal.querySelector('#summaryEngineTorque').innerText = modal.querySelector('#engineTorque').value;
-        }
-        if (modal.querySelector('#summaryLightningRating')) {
-            modal.querySelector('#summaryLightningRating').innerText = getRatingLabel(modal.querySelector('#lightningRating').value);
-        }
-        if (modal.querySelector('#summaryBrakeRating')) {
-            modal.querySelector('#summaryBrakeRating').innerText = getRatingLabel(modal.querySelector('#brakeRating').value);
-        }
-        if (modal.querySelector('#summaryTireRating')) {
-            modal.querySelector('#summaryTireRating').innerText = getRatingLabel(modal.querySelector('#tireRating').value);
-        }
-    }
-};
+function getInt(id) {
+    const val = parseInt(getValue(id));
+    return isNaN(val) ? 0 : val;
+}
 
 function getRatingLabel(value) {
     switch (value) {
@@ -120,7 +42,58 @@ function getRatingLabel(value) {
     }
 }
 
-window.submitForm = function(event) {
+function showSection(sectionId) {
+    const sections = ['bikeDetails', 'otherDetails', 'inspectionDetails', 'functionalCheckDetails', 'summaryDetails'];
+    const modal = document.getElementById('addBikeModal');
+    if (!modal) return;
+
+    sections.forEach(id => {
+        const section = modal.querySelector(`#${id}`);
+        if (section) section.style.display = id === sectionId ? 'block' : 'none';
+    });
+}
+
+// Global navigation functions
+window.showBikeDetails = () => showSection('bikeDetails');
+window.showOtherDetails = () => showSection('otherDetails');
+window.showInspectionDetails = () => showSection('inspectionDetails');
+window.showFunctionalCheckDetails = () => showSection('functionalCheckDetails');
+
+window.showSummary = function () {
+    const modal = document.getElementById('addBikeModal');
+    if (!modal) return;
+
+    showSection('summaryDetails');
+
+    const bikeSummary = modal.querySelector('#bikeSummary');
+    const additionalSummary = modal.querySelector('#additionalSummary');
+    if (bikeSummary) bikeSummary.classList.add('show', 'active');
+    if (additionalSummary) additionalSummary.classList.add('show', 'active');
+
+    const mappings = [
+        ['bikeBrand', 'summaryBikeBrand'],
+        ['motorType', 'summaryMotorType'],
+        ['visualInspection', 'summaryVisualInspection'],
+        ['batteryCapacity', 'summaryBatteryCapacity'],
+        ['maxSupport', 'summaryMaxSupport'],
+        ['enginePowerMax', 'summaryEnginePowerMax'],
+        ['enginePowerNominal', 'summaryEnginePowerNominal'],
+        ['engineTorque', 'summaryEngineTorque'],
+        ['lightningRating', 'summaryLightningRating', getRatingLabel],
+        ['brakeRating', 'summaryBrakeRating', getRatingLabel],
+        ['tireRating', 'summaryTireRating', getRatingLabel]
+    ];
+
+    mappings.forEach(([fieldId, summaryId, formatter = v => v || '']) => {
+        const input = modal.querySelector(`#${fieldId}`);
+        const summary = modal.querySelector(`#${summaryId}`);
+        if (input && summary) {
+            summary.innerText = formatter(input.value);
+        }
+    });
+};
+
+window.submitForm = function (event) {
     event.preventDefault();
 
     if (!csrfToken || !csrfHeaderName) {
@@ -128,34 +101,35 @@ window.submitForm = function(event) {
         csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
         if (!csrfToken || !csrfHeaderName) {
             console.error("CSRF token or header name missing");
-            alert("CSRF token missing");
+            Toast.showError("CSRF token missing");
             return;
         }
     }
 
     const submitButton = event.target || document.querySelector('button[data-customer-id]');
-    const customerId = submitButton.getAttribute('data-customer-id');
-    console.log("Customer ID:", customerId);
+    const customerId = submitButton?.getAttribute('data-customer-id') || '';
 
     const bikeData = {
-        brand: document.getElementById("bikeBrand").value.trim(),
-        motorType: document.getElementById("motorType").value.trim(),
-        description: document.getElementById("visualInspection").value.trim(),
+        brand: getValue("bikeBrand"),
+        motorType: getValue("motorType"),
+        description: getValue("visualInspection"),
         customerId: customerId,
-        batteryCapacity: parseFloat(document.getElementById("batteryCapacity").value),
-        maxSupport: parseFloat(document.getElementById("maxSupport").value),
-        enginePowerMax: parseFloat(document.getElementById("enginePowerMax").value),
-        enginePowerNominal: parseFloat(document.getElementById("enginePowerNominal").value),
-        engineTorque: parseFloat(document.getElementById("engineTorque").value),
+        batteryCapacity: getFloat("batteryCapacity"),
+        maxSupport: getFloat("maxSupport"),
+        enginePowerMax: getFloat("enginePowerMax"),
+        enginePowerNominal: getFloat("enginePowerNominal"),
+        engineTorque: getFloat("engineTorque"),
+        vibrMin: getFloat("vibrMin"),
+        vibrMax: getFloat("vibrMax"),
         inspectionResults: {
-            lightning: parseInt(document.getElementById("lightningRating").value),
-            brake: parseInt(document.getElementById("brakeRating").value),
-            tireQuality: parseInt(document.getElementById("tireRating").value)
+            lightning: getInt("lightningRating"),
+            brake: getInt("brakeRating"),
+            tireQuality: getInt("tireRating")
         }
     };
 
     const components = Object.keys(componentLabels);
-    let componentStatuses = {};
+    let componentStatuses = [];
     components.forEach(comp => {
         const radios = document.getElementsByName(comp);
         radios.forEach(radio => {
@@ -174,9 +148,10 @@ window.submitForm = function(event) {
         },
         body: JSON.stringify(bikeData)
     })
-        .then(response => {
+        .then(async response => {
             if (!response.ok) {
-                throw new Error("Error creating bike: " + response.statusText);
+                const errorText = await response.text();
+                throw new Error(`Server error: ${response.status} - ${errorText}`);
             }
             return response.json();
         })
@@ -184,29 +159,31 @@ window.submitForm = function(event) {
             console.log("Bike created:", bike);
             return saveCheck(bike.id, componentStatuses, csrfHeaderName, csrfToken)
                 .then(() => {
-                    alert("Bike and functional check saved!");
+                    Toast.showSuccess("Bike and functional check saved!");
                     window.location.href = `/technicians/checklist/${bike.id}`;
                 });
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("An error occurred while saving the details. Please try again.");
+            Toast.showError("An error occurred while saving the details. Please try again.");
         });
-}
+};
 
-    document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     if (!csrfToken || !csrfHeaderName) {
         csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
         csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
     }
 
-    console.log("showOtherDetails function exists in global scope:", typeof window.showOtherDetails === 'function');
-    console.log("showSummary function exists in global scope:", typeof window.showSummary === 'function');
-    console.log("submitForm function exists in global scope:", typeof window.submitForm === 'function');
+    console.log("Global functions loaded:", {
+        showOtherDetails: typeof window.showOtherDetails === 'function',
+        showSummary: typeof window.showSummary === 'function',
+        submitForm: typeof window.submitForm === 'function'
+    });
 
     const modal = document.getElementById('addBikeModal');
     if (modal) {
-        modal.addEventListener('shown.bs.modal', function() {
+        modal.addEventListener('shown.bs.modal', function () {
             window.showBikeDetails();
         });
     }

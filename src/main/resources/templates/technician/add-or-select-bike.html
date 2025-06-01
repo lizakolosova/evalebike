@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -168,7 +169,15 @@
                                 <label for="engineTorque">Engine Torque (Nm)</label>
                                 <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
                             </div>
+                            <div class="form-group">
+                                <label for="vibrMin">Minimum Vibration (Hz)</label>
+                                <input type="number" class="form-control" id="vibrMin" name="vibrMin" step="0.01" required>
+                            </div>
 
+                            <div class="form-group">
+                                <label for="vibrMax">Maximum Vibration (Hz)</label>
+                                <input type="number" class="form-control" id="vibrMax" name="vibrMax" step="0.01" required>
+                            </div>
                             <button type="button" class="btn btn-success" onclick="showFunctionalCheckDetails()">
                                 <i class="fas fa-check-circle me-2"></i>Continue
                             </button>

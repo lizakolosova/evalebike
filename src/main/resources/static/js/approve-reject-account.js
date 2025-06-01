@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 const approveButton = document.querySelectorAll(".approve-btn")
 const rejectButton = document.querySelectorAll(".reject-btn")
@@ -23,7 +24,7 @@ approveButton.forEach(button => {
             });
 
             if (response.ok) {
-                alert('User approved successfully');
+                Toast.showSuccess('User approved successfully');
                 // Update status in the UI without reload
                 const row = button.closest('tr');
                 row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
@@ -33,11 +34,11 @@ approveButton.forEach(button => {
                     btn.style.display = 'none';  // Hide the buttons
                 });
             } else {
-                alert('Error: User could not be approved.');
+                Toast.showError('Error: User could not be approved.');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Error: Could not approve the user.');
+            Toast.showError('Error: Could not approve the user.');
         }
     });
 });
@@ -62,7 +63,7 @@ rejectButton.forEach(button => {
 
             if (response.ok) {
 
-                alert('User approved successfully');
+                Toast.showSuccess('User approved successfully');
                 // Update status in the UI without reload
                 const row = button.closest('tr');
                 row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
@@ -73,11 +74,11 @@ rejectButton.forEach(button => {
                 });
 
             } else {
-                alert('Error: User could not be rejected.');
+                Toast.showError('Error: User could not be rejected.');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Error: Could not reject the user.');
+            Toast.showError('Error: Could not reject the user.');
         }
     });
 });
