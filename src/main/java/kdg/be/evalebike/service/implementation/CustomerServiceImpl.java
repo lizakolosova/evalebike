@@ -33,10 +33,8 @@ public class CustomerServiceImpl implements CustomerService {
     private final CustomerTechnicianRepository customerTechnicianRepository;
     private final TestExecutionService testExecutionService;
     private final ThymeleafService thymeleafService;
-    private final MailService mailService;
 
-
-    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository, TestExecutionService testExecutionService, ThymeleafService thymeleafService, MailService mailService) {
+    public CustomerServiceImpl(CustomerRepository customerRepository, BikeRepository bikeRepository, BikeTestExecutionRepository testExecutionRepository, TestResultRepository testResultRepository, UserAccountService userAccountService, TechnicianRepository technicianRepository, CustomerTechnicianRepository customerTechnicianRepository, TestExecutionService testExecutionService, ThymeleafService thymeleafService) {
         this.customerRepository = customerRepository;
         this.bikeRepository = bikeRepository;
         this.testExecutionRepository = testExecutionRepository;
@@ -46,7 +44,6 @@ public class CustomerServiceImpl implements CustomerService {
         this.customerTechnicianRepository = customerTechnicianRepository;
         this.testExecutionService = testExecutionService;
         this.thymeleafService = thymeleafService;
-        this.mailService = mailService;
     }
 
     @Override
@@ -66,36 +63,34 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public Customer save(Customer customer, CustomUserDetails customUserDetails) {
-        logger.info("Create new customer");
+        logger.info("Creating new customer...");
+        if (customer.getName() == null || customer.getName().isEmpty()) {
+            logger.error("Invalid customer name: {}", customer.getName());
+            throw NotFoundException.forCustomer(customer.getId());
+        }
         customer.setStatus(UserStatus.APPROVED);
-        try {
-            if (customer.getName() == null || customer.getName().isEmpty()) {
-                logger.error("Customer name is invalid: {}", customer.getName());
-                throw NotFoundException.forCustomer(customer.getId());
-            }
 
+        try {
+            Customer savedCustomer = customerRepository.save(customer);
             String role = customUserDetails.getUser().getRole();
-            Technician technician;
             if ("TECHNICIAN".equalsIgnoreCase(role)) {
-                technician = technicianRepository.findById(customUserDetails.getUser().getId())
+                Technician technician = technicianRepository.findById(customUserDetails.getId())
                         .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
+
+                CustomerTechnician link = new CustomerTechnician();
+                link.setCustomer(savedCustomer);
+                link.setTechnician(technician);
+                customerTechnicianRepository.save(link);
             }
-            else {
-                technician = technicianRepository.findById(customer.getId())
-                        .orElseThrow(() -> new NotFoundException("Technician not found with user ID: " + customUserDetails.getUser().getId()));
-            }
-            CustomerTechnician link = new CustomerTechnician();
-            link.setCustomer(customer);
-            link.setTechnician(technician);
-            customerRepository.save(customer);
-            customerTechnicianRepository.save(link);
-            userAccountService.sendPasswordSetupEmail(customer);
-            return customer;
+            userAccountService.sendPasswordSetupEmail(savedCustomer);
+            return savedCustomer;
+
         } catch (RuntimeException e) {
-            logger.error(e.getMessage());
+            logger.error("Error saving customer: {}", e.getMessage());
             throw e;
         }
     }
+
 
     @Override
     public Customer getByID(Integer id) {
@@ -110,6 +105,11 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     public Customer getCustomerByEmail(String email) {
         return customerRepository.findByEmail(email).orElseThrow();
+    }
+
+    @Override
+    public Customer getCustomerByEmailWithBikes(String email){
+        return customerRepository.findByEmailWithBikes(email);
     }
 
     @Override
@@ -247,22 +247,5 @@ public class CustomerServiceImpl implements CustomerService {
         Map<String, Object> model = testExecutionService.getCustomerTestDetails(execution);
         String html = thymeleafService.process("customer/pdf-test-details", model);
         return PdfUtil.getBytes(html);
-    }
-
-    @Override
-    public void sendTestPdfByEmail(Integer testExecutionId, String username) {
-        BikeTestExecution execution = testExecutionService.findByIdWithDetails(testExecutionId);
-
-        byte[] pdfBytes = exportTestToPdf(testExecutionId);
-
-        String email = execution.getBike().getCustomer().getEmail();
-        String subject = "Your Bike Test Details";
-        String text = "Dear customer,\n\nPlease find attached your bike test details as a PDF.\n\nBest regards,\nYour Team";
-
-        try {
-            mailService.sendPdf(email, subject, text, pdfBytes, "test-details.pdf");
-        } catch (MessagingException e) {
-            throw new RuntimeException("Failed to send email", e);
-        }
     }
 }

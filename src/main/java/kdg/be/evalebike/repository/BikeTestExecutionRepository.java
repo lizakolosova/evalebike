@@ -14,6 +14,7 @@ public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecu
     @Query("SELECT bte FROM BikeTestExecution bte " +
             "LEFT JOIN FETCH bte.testType " +
             "LEFT JOIN FETCH bte.bike b " +
+            "LEFT JOIN FETCH b.inspectionResults i" +
             "LEFT JOIN FETCH b.customer c " +
             "WHERE bte.id = :id")
     BikeTestExecution findByIdWithDetails(@Param("id") Integer id);

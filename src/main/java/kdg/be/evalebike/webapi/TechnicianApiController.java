@@ -10,9 +10,9 @@ import kdg.be.evalebike.webapi.dto.technician.TechnicianAddedDTO;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianMapper;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianPatchDTO;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianResponseDTO;
-import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -29,17 +29,14 @@ public class TechnicianApiController {
 
     @PostMapping()
     public ResponseEntity<TechnicianResponseDTO> technicianRegister(@Valid @RequestBody TechnicianAddedDTO technicianDTO,
-                                                                    Authentication authentication) {
-
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        Object currentUser = customUserDetails.getUser();
-
+                                                                    @AuthenticationPrincipal CustomUserDetails userDetails) {
+        Object currentUser = userDetails.getUser();
         UserStatus status;
 
         Technician technician = technicianMapper.toEntity(technicianDTO);
         if (currentUser instanceof SuperAdmin) {
             status = UserStatus.APPROVED;
-        } else if (currentUser instanceof Technician) {
+        } else if (currentUser instanceof Admin) {
             status = UserStatus.PENDING;
         } else {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");

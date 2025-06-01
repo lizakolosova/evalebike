@@ -3,9 +3,6 @@ package kdg.be.evalebike.controller;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.*;
-import kdg.be.evalebike.service.implementation.AdminDashboardServiceImpl;
-import kdg.be.evalebike.service.implementation.ErrorLogServiceImpl;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,17 +23,19 @@ public class AdminController {
     private final TechnicianService technicianService;
     private final TestExecutionService testExecutionService;
     private final BikeService bikeService;
-    private final AdminDashboardServiceImpl adminDashboardServiceImpl;
-    private final ErrorLogServiceImpl errorLogServiceImpl;
+    private final ErrorLogService errorLogService;
+    private final ActivityLogService activityLogService;
+    private final BenchService benchService;
 
-    public AdminController(AdminService adminService, CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService, BikeService bikeService, AdminDashboardServiceImpl adminDashboardServiceImpl, ErrorLogServiceImpl errorLogServiceImpl) {
+    public AdminController(AdminService adminService, CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService, BikeService bikeService, ErrorLogService errorLogService, ActivityLogService activityLogService, BenchService benchService) {
         this.adminService = adminService;
         this.customerService = customerService;
         this.technicianService = technicianService;
         this.testExecutionService = testExecutionService;
         this.bikeService = bikeService;
-        this.adminDashboardServiceImpl = adminDashboardServiceImpl;
-        this.errorLogServiceImpl = errorLogServiceImpl;
+        this.errorLogService = errorLogService;
+        this.activityLogService = activityLogService;
+        this.benchService = benchService;
     }
 
     @GetMapping("/user-list")
@@ -47,7 +46,7 @@ public class AdminController {
         List<Technician> technicians = technicianService.getAllTechnicians();
         mav.addObject("admins", admins);
         mav.addObject("customers", customers);
-        mav.addObject("technicians", technicians); //add ViewModel
+        mav.addObject("technicians", technicians);
         return mav;
     }
 
@@ -66,7 +65,6 @@ public class AdminController {
     }
 
     @GetMapping("/account")
-    @Transactional
     public ModelAndView getAccount(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
         var mav = new ModelAndView("admin/admin-overview");
         Admin admin = adminService.getAdmin(customUserDetails.getId());
@@ -83,13 +81,12 @@ public class AdminController {
     @GetMapping("/dashboard")
     public ModelAndView adminDashboard() {
         ModelAndView modelAndView = new ModelAndView("admin/admin-dashboard");
-        modelAndView.addObject("activeBenches", adminDashboardServiceImpl.getActiveBenches());
-        modelAndView.addObject("totalBenches", adminDashboardServiceImpl.getTotalBenches());
-        modelAndView.addObject("recentErrors", adminDashboardServiceImpl.getRecentErrors());
-        long totalErrors = errorLogServiceImpl.getTotalErrorCount();
-        modelAndView.addObject("errorCounts", totalErrors );
-        modelAndView.addObject("recentErrorLogs", errorLogServiceImpl.getRecentErrors());
-        modelAndView.addObject("recentActivities", adminDashboardServiceImpl.getRecentActivityLogs()); //add ViewModel
+        modelAndView.addObject("activeBenches", benchService.getActiveBenches());
+        modelAndView.addObject("totalBenches", benchService.getTotalBenches());
+        modelAndView.addObject("recentErrors", errorLogService.getRecentErrorsCount());
+        modelAndView.addObject("errorCounts", errorLogService.getTotalErrorCount());
+        modelAndView.addObject("recentErrorLogs", errorLogService.getRecentErrors());
+        modelAndView.addObject("recentActivities", activityLogService.getRecentActivityLogs());
         return modelAndView;
     }
 
@@ -107,13 +104,13 @@ public class AdminController {
 
         if (isSuperAdmin) {
             // Super admin sees all benches
-            benches = adminDashboardServiceImpl.searchBenches(status);
-            activeBenches = adminDashboardServiceImpl.getActiveBenches();
-            totalBenches = adminDashboardServiceImpl.getTotalBenches();
+            benches = benchService.searchBenches(status);
+            activeBenches = benchService.getActiveBenches();
+            totalBenches = benchService.getTotalBenches();
         } else {
             // Regular admin sees only benches in their shop
             int adminId = customUserDetails.getId();
-            benches = adminDashboardServiceImpl.searchBenchesByAdmin(adminId, status);
+            benches = benchService.searchBenchesByAdmin(adminId, status);
             activeBenches = Math.toIntExact(benches.stream().filter(Bench::isActive).count());
             totalBenches = benches.size();
         }
@@ -136,7 +133,7 @@ public class AdminController {
     @GetMapping("/errors")
     public ModelAndView viewAllErrors() {
         ModelAndView modelAndView = new ModelAndView("admin/error-list");
-        List<ErrorLog> errors = errorLogServiceImpl.getAllErrors();
+        List<ErrorLog> errors = errorLogService.getAllErrors();
         modelAndView.addObject("errors", errors);
 
         Map<String, List<String>> solutionMap = new HashMap<>();

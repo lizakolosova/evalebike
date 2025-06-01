@@ -1,27 +1,19 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.*;
+import kdg.be.evalebike.domain.BikeFunctionalCheck;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.security.CustomUserDetails;
-import kdg.be.evalebike.service.BikeService;
-import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.TestApiService;
-import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.service.*;
 import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
@@ -35,24 +27,23 @@ public class TechnicianController {
     private final CustomerService customerService;
     private final TestExecutionService testExecutionService;
     private final BikeService bikeService;
-    private final TestApiService testApiService;
+    private final TestService testService;
     private final TechnicianServiceImpl technicianService;
+    private final BikeFunctionalCheckService bikeFunctionalCheckService;
 
-    public TechnicianController(CustomerService customerService, BikeService bikeService, TestExecutionService testExecutionService
-            , TestApiService testApiService, TechnicianServiceImpl technicianService) {
+
+    public TechnicianController(CustomerService customerService, TestExecutionService testExecutionService, BikeService bikeService, TestService testService, TechnicianServiceImpl technicianService, BikeFunctionalCheckService bikeFunctionalCheckService) {
         this.customerService = customerService;
-        this.bikeService=bikeService;
-        this.testExecutionService=testExecutionService;
-        this.testApiService=testApiService;
+        this.testExecutionService = testExecutionService;
+        this.bikeService = bikeService;
+        this.testService = testService;
         this.technicianService = technicianService;
+        this.bikeFunctionalCheckService = bikeFunctionalCheckService;
     }
 
     @GetMapping("/main-page")
-    public ModelAndView homePage(@AuthenticationPrincipal CustomUserDetails userDetails) {
-        ModelAndView modelAndView = new ModelAndView("technician/main-page");
-//        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
-//        modelAndView.addObject("testId", execution.getId());
-        return modelAndView;
+    public ModelAndView homePage() {
+        return new ModelAndView("technician/main-page");
     }
 
     @GetMapping("/customer")
@@ -65,7 +56,7 @@ public class TechnicianController {
     @GetMapping("/{customerId}/bike")
     public ModelAndView bikePage(@PathVariable Integer customerId) {
         final ModelAndView modelAndView = new ModelAndView("technician/add-or-select-bike");
-        modelAndView.addObject("bikes", BikesWithFunctionalPerformancesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
+        modelAndView.addObject("bikes", BikesViewModel.from(bikeService.getBikesByCustomerId(customerId)));
         modelAndView.addObject("bike", BikesViewModel.from(bikeService.getAllBikes()));
         modelAndView.addObject("customerId", customerId);
         return modelAndView;
@@ -92,7 +83,7 @@ public class TechnicianController {
     public ModelAndView showTestPage() {
         ModelAndView modelAndView = new ModelAndView("technician/test-page");
         try {
-            Map<String, Object> result = testApiService.getTestCsv();
+            Map<String, Object> result = testService.getTestCsv();
             if (result.containsKey("error")) {
                 modelAndView.addObject("error", result.get("error"));
             } else {
@@ -141,6 +132,23 @@ public class TechnicianController {
         return modelAndView;
     }
 
+    @GetMapping("/test-detail")
+    public String getLatestTest(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        int technicianId = userDetails.getId();
+        log.error("Getting latest test for technician with ID: {}", technicianId);
+
+        BikeTestExecution latest = testExecutionService.getLatestTestForTechnician(technicianId);
+
+        if (latest == null) {
+            log.error("No tests found → redirecting to /tests/no-tests");
+            return "redirect:/tests/no-tests";
+        }
+
+        log.info("Found test with ID: {}", latest.getId());
+        return "redirect:/tests/" + latest.getId();
+    }
+
+
     @GetMapping("/update")
     public ModelAndView updateUserForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
         ModelAndView modelAndView = new ModelAndView("technician/update-technician");
@@ -148,23 +156,14 @@ public class TechnicianController {
         return modelAndView;
     }
 
-    @GetMapping("/completed-test/{id}/pdf")
-    public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id) {
+    @GetMapping("/check/{id}")
+    public ModelAndView showCheckPage(@PathVariable("id") Integer bikeId) {
+        ModelAndView mav = new ModelAndView("technician/check-page");
 
-        BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
-
-        if (execution == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found");
-        }
-
-        byte[] pdfBytes = technicianService.exportTestToPdf(id);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDispositionFormData("attachment",
-                "technician-test-results-" + id + ".pdf");
-
-        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
+        BikeFunctionalCheck check = bikeFunctionalCheckService.
+        findLatestCheck(bikeId);
+        mav.addObject("latestCheck", check);
+        return mav;
     }
 
 }

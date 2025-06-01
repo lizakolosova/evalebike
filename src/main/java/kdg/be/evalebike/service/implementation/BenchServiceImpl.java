@@ -72,4 +72,27 @@ public class BenchServiceImpl implements BenchService {
         return benchRepository.findByAdminIdAndIsActive(adminId, isActive);
     }
 
+    @Override
+    public int getActiveBenches(){
+        return benchRepository.countActiveBenches();
+    }
+
+    @Override
+    public int getTotalBenches(){
+        return benchRepository.countTotalBenches();
+    }
+
+    @Override
+    public List<Bench> searchBenches(Boolean status) {
+        return benchRepository.searchByStatus(status);
+    }
+
+    @Override
+    public List<Bench> searchBenchesByAdmin(int adminId, Boolean status) {
+        if (status == null) {
+            return benchRepository.findByAdminId(adminId);
+        } else {
+            return benchRepository.findByAdminIdAndIsActive(adminId, status);
+        }
+    }
 }

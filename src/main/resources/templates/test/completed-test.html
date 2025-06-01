@@ -35,13 +35,14 @@
                     <p>Detailed analysis of the completed test results</p>
                 </div>
 
+                <div th:unless="${noTests}">
                 <div class="d-flex align-items-center gap-2">
                     <div class="d-flex justify-content-between mt-4">
                         <a class="btn btn-primary btn-lg" th:href="@{/technicians/history}" style="margin-left: 20px;">
                             <i class="fas fa-arrow-left"></i> Back
                         </a>
                         <a class="btn btn-success btn-lg"
-                           th:href="@{'/api/tests/' + ${testId} + '/pdf'}"
+                           th:href="@{'/api/tests/' + ${testId} + '/technician/pdf'}"
                            style="margin-left: 10px;">
                             <i class="fas fa-file-pdf"></i> Export PDF
                         </a>
@@ -52,10 +53,16 @@
                         </a>
                     </div>
                 </div>
+                </div>
+            </div>
+            <div th:if="${noTests}" class="alert alert-info text-center mt-5">
+                <i class="fas fa-info-circle me-2"></i>
+                No completed test results available yet. Please perform a test to view results.
             </div>
         </div>
 
         <!-- Error Message -->
+        <div th:unless="${noTests}">
         <div id="errorMessage" class="alert alert-danger" style="display:none;">
             <i class="fas fa-exclamation-triangle me-2"></i>
             <span id="errorText"></span>
@@ -68,6 +75,7 @@
             </div>
             <p class="mt-2">Loading test result data...</p>
         </div>
+
 
         <!-- Test Result Section -->
         <div id="resultSection" style="display: none;">
@@ -148,7 +156,7 @@
                 </div>
             </div>
         </div>
-
+        </div>
     </div>
 </main>
 </body>

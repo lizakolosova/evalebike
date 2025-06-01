@@ -2,12 +2,15 @@ package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeFunctionalCheck;
+import kdg.be.evalebike.repository.BikeFunctionalCheckRepository;
 import kdg.be.evalebike.repository.BikeRepository;
 import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.service.CustomerService;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.awt.print.Pageable;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
@@ -19,12 +22,13 @@ public class BikeServiceImpl implements BikeService {
 
     private final BikeRepository bikeRepository;
     private final CustomerService customerService;
+    private final BikeFunctionalCheckRepository bikeFunctionalCheckRepository;
 
-    public BikeServiceImpl(BikeRepository bikeRepository, CustomerService customerService){
-        this.customerService=customerService;
-        this.bikeRepository=bikeRepository;
+    public BikeServiceImpl(BikeRepository bikeRepository, CustomerService customerService, BikeFunctionalCheckRepository bikeFunctionalCheckRepository) {
+        this.bikeRepository = bikeRepository;
+        this.customerService = customerService;
+        this.bikeFunctionalCheckRepository = bikeFunctionalCheckRepository;
     }
-
 
     @Override
     public Bike save(Bike bike, Integer customerId) {
@@ -37,19 +41,11 @@ public class BikeServiceImpl implements BikeService {
         return bikeRepository.findAll();
     }
 
+
     @Override
-    public List<Bike> getBikesByCustomerId(Integer customerId) {
-        return bikeRepository.selectByCustomerId(customerId).stream()
-                .map(bike -> {
-                    bike.getChecks().stream()
-                            .max(Comparator.comparing(BikeFunctionalCheck::getCheckDate))
-                            .ifPresent(latestCheck -> latestCheck.getComponentStatuses().size());
-                    return bike;
-                })
-                .toList();
+    public List<Bike> getBikesByCustomerId(Integer technicianId) {
+        return bikeRepository.findByCustomerId(technicianId);
     }
-
-
 
 
     @Override

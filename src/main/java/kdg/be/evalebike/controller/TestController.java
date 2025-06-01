@@ -27,6 +27,13 @@ public class TestController {
         return modelAndView;
     }
 
+    @GetMapping("/no-tests")
+    public ModelAndView showNoTestsPage() {
+        ModelAndView modelAndView = new ModelAndView("test/completed-test");
+        modelAndView.addObject("noTests", true);
+        return modelAndView;
+    }
+
     @GetMapping("/executions/compare")
     public ModelAndView compareExecutions(@RequestParam("first") int firstId,
                                           @RequestParam("second") int secondId) {
