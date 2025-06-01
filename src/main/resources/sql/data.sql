@@ -96,6 +96,15 @@ INSERT INTO bikes (brand, description, motor_type, customer_id, battery_capacity
     ('Honda', 'Cruiser Bike', 'Motorcycle',  11, 4, 4, 4, 4, 4),
     ('Honda', 'Cruiser Bike', 'Motorcycle',  12, 4, 4, 4, 4, 4);
 
+-- Insert into bike_functional_checks
+INSERT INTO bike_functional_checks (bike_id, id, check_date) VALUES
+                                                                 (1, 1, '2025-06-01 19:10:21.584318');
+-- Insert into bike_component_statuses
+INSERT INTO bike_component_statuses (check_id, component, status) VALUES
+                                                                          (1, 'REAR_LIGHT', 'WORKING'),
+                                                                          (1, 'REAR_BRAKE', 'WORKING');
+
+
 -- Insert into test_types
 INSERT INTO test_types (test_name) VALUES
                                                      ( 'Brake Test'),

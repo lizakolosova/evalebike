@@ -166,4 +166,11 @@ public class TechnicianController {
         return mav;
     }
 
+    @GetMapping("/bikes")
+    public ModelAndView allbikes() {
+        final ModelAndView modelAndView = new ModelAndView("technician/view-or-edit-bikes");
+        modelAndView.addObject("bikes", bikeService.getAllBikes());
+        return modelAndView;
+    }
+
 }

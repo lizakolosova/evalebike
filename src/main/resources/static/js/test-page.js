@@ -118,3 +118,5 @@ function calculateAverage(values) {
 document.addEventListener('DOMContentLoaded', function() {
     fetchTestReport();
 });
+
+window.showColumnValues = showColumnValues;
