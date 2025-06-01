@@ -19,5 +19,12 @@ public interface CustomerRepository extends JpaRepository<Customer, Integer> {
         WHERE c.id IN :customerIds
     """)
     List<Customer> findByIdInWithBikes(@Param("customerIds") List<Integer> customerIds);
+    @Query("""
+        SELECT c
+        FROM Customer c
+        LEFT JOIN FETCH c.bikes
+        WHERE c.email = :email
+    """)
+    Customer findByEmailWithBikes(@Param("email") String email);
 }
 

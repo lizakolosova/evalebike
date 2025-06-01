@@ -1,5 +1,6 @@
 let csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
 let csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
+import { saveCheck } from './add-check-functional-performance.js';
 
 function showSection(sectionId) {
     const sections = ['bikeDetails', 'otherDetails', 'inspectionDetails', 'summaryDetails'];
@@ -114,6 +115,17 @@ window.submitForm = function (event) {
         }
     };
 
+    const components = Object.keys(componentLabels);
+    let componentStatuses = {};
+    components.forEach(comp => {
+        const radios = document.getElementsByName(comp);
+        radios.forEach(radio => {
+            if (radio.checked) {
+                componentStatuses[comp] = radio.value;
+            }
+        });
+    });
+
     fetch("/api/bikes", {
         method: "POST",
         headers: {
@@ -132,7 +144,11 @@ window.submitForm = function (event) {
         })
         .then(bike => {
             console.log("Bike created:", bike);
-            window.location.href = `/technicians/checklist/${bike.id}`;
+            return saveCheck(bike.id, componentStatuses, csrfHeaderName, csrfToken)
+                .then(() => {
+                    alert("Bike and functional check saved!");
+                    window.location.href = `/technicians/checklist/${bike.id}`;
+                });
         })
         .catch(error => {
             console.error("Error:", error);

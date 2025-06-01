@@ -21,7 +21,6 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log("CSRF Token from input:", csrfToken);
     }
 
-    // Initialize modal functionality
     const addCustomerModal = document.getElementById('addCustomerModal');
     if (addCustomerModal) {
         addCustomerModal.addEventListener('hidden.bs.modal', function() {
@@ -31,7 +30,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Setup customer search functionality
     const searchInput = document.getElementById('customerSearch');
     if (searchInput) {
         searchInput.addEventListener('input', function() {
@@ -46,14 +44,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Explicitly define functions in global scope
 function showCustomerDetails() {
     document.getElementById('summaryDetails').style.display = 'none';
     document.getElementById('customerDetails').style.display = 'block';
 }
 
 function showSummary() {
-    // Validate form fields before showing summary
     const name = document.getElementById('customerName').value;
     const surname = document.getElementById('customerSurname').value;
     const email = document.getElementById('customerEmail').value;
@@ -84,13 +80,11 @@ function submitForm(event) {
 
     };
 
-    // Create headers object
     const headers = {
         "Content-Type": "application/json",
         "Accept": "application/json"
     };
 
-    // Try to get CSRF token again in case it wasn't available during page load
     if (!csrfToken || !csrfHeaderName) {
         const csrfMeta = document.querySelector('meta[name="_csrf"]');
         if (csrfMeta) {
@@ -102,7 +96,6 @@ function submitForm(event) {
             csrfHeaderName = csrfHeaderMeta.getAttribute('content');
         }
 
-        // Backup method - try to find hidden field
         if (!csrfToken) {
             const csrfInput = document.querySelector('input[name="_csrf"]');
             if (csrfInput) {
@@ -112,11 +105,9 @@ function submitForm(event) {
         }
     }
 
-    // Log for debugging
     console.log("Using CSRF Header:", csrfHeaderName);
     console.log("Using CSRF Token:", csrfToken);
 
-    // Add CSRF header if available
     if (csrfHeaderName && csrfToken) {
         headers[csrfHeaderName] = csrfToken;
     } else {
@@ -130,7 +121,7 @@ function submitForm(event) {
         method: "POST",
         headers: headers,
         body: JSON.stringify(customerData),
-        credentials: 'same-origin' // Important for CSRF protection
+        credentials: 'same-origin'
     })
         .then(response => {
             console.log("Response status:", response.status);
@@ -144,7 +135,6 @@ function submitForm(event) {
         })
         .then(customer => {
             console.log("Success! Customer created:", customer);
-            // Close modal before redirecting
             const modal = bootstrap.Modal.getInstance(document.getElementById('addCustomerModal'));
             if (modal) {
                 modal.hide();

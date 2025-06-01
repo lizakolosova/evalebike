@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.Map;
 
 @Setter
@@ -60,6 +61,9 @@ public class Bike {
     @MapKeyColumn(name = "inspection_type")
     @Column(name = "inspection_result")
     private Map<String, Integer> inspectionResults; //visual inspection
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "bike")
+    private List<BikeFunctionalCheck> checks;
 
     @Override
     public String toString() {

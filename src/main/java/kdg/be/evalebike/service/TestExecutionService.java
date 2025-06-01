@@ -20,4 +20,5 @@ public interface TestExecutionService {
     List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type);
     BikeTestExecution getLatestTestForTechnician(int technicianId);
     Map<String, Map<String, Double>> findResultsAndCalculateStats(Integer id);
+    List<BikeTestExecution> getAllExecutionsForAdmin(int adminId, String brand, String type);
 }

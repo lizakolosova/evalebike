@@ -17,11 +17,9 @@ import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
 import kdg.be.evalebike.webapi.dto.location.AddLocationDTO;
 import kdg.be.evalebike.webapi.dto.location.LocationDTO;
 import kdg.be.evalebike.webapi.dto.location.LocationMapper;
-import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,7 +28,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admins")
-@AllArgsConstructor
 public class AdminApiController {
     private final AdminService adminService;
     private final AdminMapper adminMapper;
@@ -38,6 +35,15 @@ public class AdminApiController {
     private final CustomerMapper customerMapper;
     private final LocationService locationService;
     private final LocationMapper locationMapper;
+
+    public AdminApiController(AdminService adminService, AdminMapper adminMapper, CustomerService customerService, CustomerMapper customerMapper, LocationService locationService, LocationMapper locationMapper) {
+        this.adminService = adminService;
+        this.adminMapper = adminMapper;
+        this.customerService = customerService;
+        this.customerMapper = customerMapper;
+        this.locationService = locationService;
+        this.locationMapper = locationMapper;
+    }
 
     @PostMapping()
     public ResponseEntity<AdminDTO> add(@RequestBody @Valid final AddAdminDTO addAdminDto,
@@ -72,10 +78,7 @@ public class AdminApiController {
     } //I think I can move it to user service
 
     @PostMapping("/{id}/locations")
-    public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id, BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid location data");
-        }
+    public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id) {
         final Location location = locationService.add(addLocationDto.shopName(), addLocationDto.address(), addLocationDto.zipcode(), addLocationDto.city(), id);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(locationMapper.toLocationDTO(location));
@@ -112,23 +115,22 @@ public class AdminApiController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<AdminPatchDTO> patchAdmin(
+    public ResponseEntity<Void> patchAdmin(
             @PathVariable("id") final Integer id,
-            @RequestBody @Valid final AdminPatchDTO patchAdminDto,
-            BindingResult bindingResult) {
+            @RequestBody @Valid final AdminPatchDTO patchAdminDto) {
 
-        if (bindingResult.hasErrors()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid admin data");
-        } else {
-            final Admin admin = adminService.patch(
+        try {
+            adminService.patch(
                     id,
                     patchAdminDto.email(),
                     patchAdminDto.name(),
                     patchAdminDto.surname(),
                     patchAdminDto.phoneNumber()
             );
-            return ResponseEntity.status(HttpStatus.NO_CONTENT)
-                    .body(adminMapper.toDto(admin));
+            return ResponseEntity.noContent().build();
+        } catch (NotFoundException e) {
+            return ResponseEntity.notFound().build();
         }
     }
+
 }

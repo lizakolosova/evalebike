@@ -12,10 +12,13 @@ import java.util.List;
 public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecution, Integer> {
 
     @Query("SELECT bte FROM BikeTestExecution bte " +
-            "JOIN FETCH bte.testType " +
-            "JOIN FETCH bte.testResults " +
+            "LEFT JOIN FETCH bte.testType " +
+            "LEFT JOIN FETCH bte.bike b " +
+            "LEFT JOIN FETCH b.inspectionResults i" +
+            "LEFT JOIN FETCH b.customer c " +
             "WHERE bte.id = :id")
     BikeTestExecution findByIdWithDetails(@Param("id") Integer id);
+
     @Query("SELECT bte FROM BikeTestExecution bte " +
             "JOIN FETCH bte.testType " +
             "JOIN FETCH bte.testResults")

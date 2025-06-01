@@ -24,7 +24,7 @@ public class BenchApiController {
         this.benchMapper = benchMapper;
     }
 
-    @GetMapping("/get-available-benches")
+    @GetMapping()
     public ResponseEntity<List<BenchDTO>> getAvailableBenches() {
         List<Bench> availableBenches = benchService.getAvailableBenches();
         if (availableBenches.isEmpty()) {
@@ -36,7 +36,7 @@ public class BenchApiController {
     }
 
 
-    @GetMapping("/get-bench")
+    @GetMapping("/get-bench") //how do you get id??
     public ResponseEntity<BenchDTO> getAvailableBench() {
         Bench availableBench = benchService.getAvailableBench();
         if (availableBench == null) {
@@ -54,7 +54,7 @@ public class BenchApiController {
         return ResponseEntity.ok(benchMapper.toBenchDto(occupiedBench));
     }
 
-    @PostMapping("/release-bench/{id}")
+    @PostMapping("/{id}")
     public ResponseEntity<String> releaseBench(@PathVariable Integer id) {
         boolean resp = benchService.releaseBench(id);
         if (!resp) {

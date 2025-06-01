@@ -28,15 +28,9 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     private final TestResultRepository testResultRepository;
     private final TestCriteriaRepository testCriteriaRepository;
     private final CustomerTechnicianRepository customerTechnicianRepository;
+    private final LocationRepository locationRepository;
 
-    public TestExecutionServiceImpl(
-            BikeTestExecutionRepository testExecutionRepository,
-            BikeTestTypeRepository testTypeRepository,
-            BikeRepository bikeRepository,
-            CustomerRepository customerRepository,
-            TestResultRepository testResultRepository,
-            TestCriteriaRepository testCriteriaRepository,
-            CustomerTechnicianRepository customerTechnicianRepository) {
+    public TestExecutionServiceImpl(BikeTestExecutionRepository testExecutionRepository, BikeTestTypeRepository testTypeRepository, BikeRepository bikeRepository, CustomerRepository customerRepository, TestResultRepository testResultRepository, TestCriteriaRepository testCriteriaRepository, CustomerTechnicianRepository customerTechnicianRepository, LocationRepository locationRepository) {
         this.testExecutionRepository = testExecutionRepository;
         this.testTypeRepository = testTypeRepository;
         this.bikeRepository = bikeRepository;
@@ -44,6 +38,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         this.testResultRepository = testResultRepository;
         this.testCriteriaRepository = testCriteriaRepository;
         this.customerTechnicianRepository = customerTechnicianRepository;
+        this.locationRepository = locationRepository;
     }
 
     @Override
@@ -86,18 +81,16 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                         && exec.getBike().getCustomer() != null
                         && exec.getBike().getCustomer().getEmail().equals(email))
                 .max(Comparator.comparing(BikeTestExecution::getExecutedAt))
-                .orElseThrow(() -> new NotFoundException("No test executions found for user: " + email));
+                .orElse(null);
     }
 
     @Override
     public BikeTestExecution getLatestTestForTechnician(int technicianId) {
         logger.info("Fetching latest test execution for technicianId: {}", technicianId);
-        BikeTestExecution execution = testExecutionRepository.findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(technicianId);
-        if (execution == null) {
-            throw new NotFoundException("No test executions found for technicianId: " + technicianId);
-        }
-        return execution;
+
+        return testExecutionRepository.findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(technicianId);
     }
+
 
     @Override
     public Map<Integer, Customer> getCustomerMapForTestExecutions(List<BikeTestExecution> testExecutions) {
@@ -282,11 +275,45 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
     @Override
     public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type) {
-        logger.info("Fetching all executions for location of technicianId: {}, brand: {}, type: {}", technicianId, brand, type);
         if (brand != null && brand.isBlank()) brand = null;
         if (type != null && type.isBlank()) type = null;
 
         List<Integer> customerIds = customerTechnicianRepository.findCustomerIdsByTechnicianId(technicianId);
+
+        List<Customer> customers = customerRepository.findByIdInWithBikes(customerIds);
+
+        String finalBrand = brand;
+        String finalType = type;
+        List<Integer> filteredBikeIds = customers.stream()
+                .flatMap(c -> c.getBikes().stream())
+                .filter(bike ->
+                        (finalBrand == null || (bike.getBrand() != null && bike.getBrand().trim().equalsIgnoreCase(finalBrand.trim()))) &&
+                                (finalType == null || (bike.getMotorType() != null && bike.getMotorType().trim().equalsIgnoreCase(finalType.trim())))
+                )
+                .map(Bike::getId)
+                .toList();
+
+        return filteredBikeIds.stream()
+                .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
+                .toList();
+    }
+
+    @Override
+    public List<BikeTestExecution> getAllExecutionsForAdmin(int adminId, String brand, String type) {
+        if (brand != null && brand.isBlank()) brand = null;
+        if (type != null && type.isBlank()) type = null;
+
+        List<Location> locations = locationRepository.findByAdminId(adminId);
+        logger.info("Locations: {}", locations);
+
+        List<Technician> technicians = locations.stream()
+                .map(Location::getTechnician)
+                .filter(Objects::nonNull)
+                .toList();
+        logger.info("Technicians: {}", technicians);
+
+        List<Integer> technicianIds = technicians.stream().map(Technician::getId).toList();
+        List<Integer> customerIds = customerTechnicianRepository.findCustomerIdsByTechnicianIds(technicianIds);
         logger.info("Customer IDs: {}", customerIds);
 
         List<Customer> customers = customerRepository.findByIdInWithBikes(customerIds);
@@ -311,4 +338,5 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
         return executions;
     }
+
 }

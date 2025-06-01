@@ -11,15 +11,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
 
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
-
-    <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">>
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
     <link rel="stylesheet" th:href="@{/css/test-details.css}">
-
-
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
 </head>
 <body>
@@ -28,6 +23,7 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <div class="dashboard-container">
+    <div th:unless="${noTests}">
     <div class="container py-4">
 
         <!-- Header -->
@@ -41,9 +37,9 @@
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
                         <i class="fas fa-qrcode me-2"></i> Show QR Code
                     </button>
-                    <button class="btn btn-primary">
+                    <a th:href="@{'/api/tests/' + ${id} + '/customer/pdf'}" class="btn btn-primary">
                         <i class="fas fa-file-pdf"></i> PDF Download
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>
@@ -144,12 +140,17 @@
                 </div>
             </div>
         </div>
-
     </div>
+    </div>
+    <div th:if="${noTests}" class="alert alert-info text-center mb-4">
+        <h4>Sorry, you have no test results yet.</h4>
+    </div>
+    <div th:unless="${noTests}">
     <div class="text-center mt-4">
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
             <i class="fas fa-qrcode me-2"></i> Show QR Code
         </button>
+    </div>
     </div>
 </div>
 

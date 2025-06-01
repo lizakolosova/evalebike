@@ -1,14 +1,12 @@
 package kdg.be.evalebike.controller;
 
-import kdg.be.evalebike.controller.viewmodel.BikesViewModel;
-import kdg.be.evalebike.controller.viewmodel.CustomersViewModel;
+import kdg.be.evalebike.controller.viewmodel.*;
+import kdg.be.evalebike.domain.BikeFunctionalCheck;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.security.CustomUserDetails;
-import kdg.be.evalebike.service.BikeService;
-import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.TestApiService;
-import kdg.be.evalebike.service.TestExecutionService;
+import kdg.be.evalebike.service.*;
+import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -29,20 +27,22 @@ public class TechnicianController {
     private final CustomerService customerService;
     private final TestExecutionService testExecutionService;
     private final BikeService bikeService;
-    private final TestApiService testApiService;
+    private final TestService testService;
+    private final TechnicianServiceImpl technicianService;
+    private final BikeFunctionalCheckService bikeFunctionalCheckService;
 
-    public TechnicianController(CustomerService customerService, BikeService bikeService, TestExecutionService testExecutionService
-            , TestApiService testApiService) {
+
+    public TechnicianController(CustomerService customerService, TestExecutionService testExecutionService, BikeService bikeService, TestService testService, TechnicianServiceImpl technicianService, BikeFunctionalCheckService bikeFunctionalCheckService) {
         this.customerService = customerService;
-        this.bikeService=bikeService;
-        this.testExecutionService=testExecutionService;
-        this.testApiService=testApiService;
+        this.testExecutionService = testExecutionService;
+        this.bikeService = bikeService;
+        this.testService = testService;
+        this.technicianService = technicianService;
+        this.bikeFunctionalCheckService = bikeFunctionalCheckService;
     }
 
     @GetMapping("/main-page")
-    public ModelAndView homePage(@AuthenticationPrincipal CustomUserDetails userDetails) {
-        //        BikeTestExecution execution = testExecutionService.getLatestTestForTechnician(userDetails.getId());
-//        modelAndView.addObject("testId", execution.getId());
+    public ModelAndView homePage() {
         return new ModelAndView("technician/main-page");
     }
 
@@ -62,27 +62,20 @@ public class TechnicianController {
         return modelAndView;
     }
 
-
-    @GetMapping("/add-user")
-    public String addUserPage() {
-        return "technician/add-user-detailsX";
-    }
-
-
-    @GetMapping("/customers/{customerId}/add-bike")
-    public ModelAndView addBikePage(@PathVariable Integer customerId) {
-        final ModelAndView modelAndView = new ModelAndView("technician/add-bike-detailsX");
-        modelAndView.addObject("customerId", customerId);
-        return modelAndView;
+    @GetMapping("/account")
+    public ModelAndView getAccount(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        var mav = new ModelAndView("technician/technician-overview");
+        mav.addObject("technician", technicianService.getTechnician(customUserDetails.getId()));
+        return mav;
     }
 
     @GetMapping("/checklist/{id}")
-    public String checkListPage() {
+    public String checkListPage(@PathVariable String id) {
         return "technician/checklist";
     }
 
     @GetMapping("/run-test/{id}")
-    public String runTestPage() {
+    public String runTestPage(@PathVariable String id) {
         return "technician/run-test";
     }
 
@@ -90,7 +83,7 @@ public class TechnicianController {
     public ModelAndView showTestPage() {
         ModelAndView modelAndView = new ModelAndView("technician/test-page");
         try {
-            Map<String, Object> result = testApiService.getTestCsv();
+            Map<String, Object> result = testService.getTestCsv();
             if (result.containsKey("error")) {
                 modelAndView.addObject("error", result.get("error"));
             } else {
@@ -109,7 +102,7 @@ public class TechnicianController {
     }
 
     @GetMapping("/filter")
-    public ModelAndView adminSearch(@RequestParam(required = false) Integer id,
+    public ModelAndView technicianSearch(@RequestParam(required = false) Integer id,
                               @RequestParam(required = false) String name,
                               @RequestParam(required = false) String surname,
                               @RequestParam(required = false) String email,
@@ -129,7 +122,7 @@ public class TechnicianController {
     public ModelAndView getTestHistoryPage(@AuthenticationPrincipal CustomUserDetails userDetails,
                                      @RequestParam(required = false) String brand,
                                      @RequestParam(required = false) String type) {
-        ModelAndView modelAndView = new ModelAndView("/technician/test-history");
+        ModelAndView modelAndView = new ModelAndView("test/test-history");
         List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId(), brand, type);
 
         modelAndView.addObject("testExecutions", executions);
@@ -139,12 +132,22 @@ public class TechnicianController {
         return modelAndView;
     }
 
-    @GetMapping("/completedtest/{id}")
-    public ModelAndView showCompletedTest(@PathVariable Integer id) {
-        ModelAndView modelAndView = new ModelAndView("technician/completedtest");
-        modelAndView.addObject("testId", id);
-        return modelAndView;
+    @GetMapping("/test-detail")
+    public String getLatestTest(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        int technicianId = userDetails.getId();
+        log.error("Getting latest test for technician with ID: {}", technicianId);
+
+        BikeTestExecution latest = testExecutionService.getLatestTestForTechnician(technicianId);
+
+        if (latest == null) {
+            log.error("No tests found → redirecting to /tests/no-tests");
+            return "redirect:/tests/no-tests";
+        }
+
+        log.info("Found test with ID: {}", latest.getId());
+        return "redirect:/tests/" + latest.getId();
     }
+
 
     @GetMapping("/update")
     public ModelAndView updateUserForm(@AuthenticationPrincipal CustomUserDetails userDetails) {
@@ -153,25 +156,14 @@ public class TechnicianController {
         return modelAndView;
     }
 
-    @GetMapping("/executions/compare")
-    public ModelAndView compareExecutions(@RequestParam("first") int firstId,
-                                    @RequestParam("second") int secondId) {
-        ModelAndView modelAndView = new ModelAndView("technician/compare-tests");
-        Map<String, Map<String, Double>> firstAverages = testExecutionService.findResultsAndCalculateStats(firstId);
-        Map<String, Map<String, Double>>  secondAverages = testExecutionService.findResultsAndCalculateStats(secondId);
+    @GetMapping("/check/{id}")
+    public ModelAndView showCheckPage(@PathVariable("id") Integer bikeId) {
+        ModelAndView mav = new ModelAndView("technician/check-page");
 
-        modelAndView.addObject("firstAvg", firstAverages);
-        modelAndView.addObject("secondAvg", secondAverages);
-
-        return modelAndView;
+        BikeFunctionalCheck check = bikeFunctionalCheckService.
+        findLatestCheck(bikeId);
+        mav.addObject("latestCheck", check);
+        return mav;
     }
 
-    @GetMapping("/executions/compare/visual")
-    public ModelAndView compareExecutionVisuals(@RequestParam("first") int firstId,
-                                          @RequestParam("second") int secondId) {
-        ModelAndView modelAndView = new ModelAndView("technician/compare-tests-visual");
-        modelAndView.addObject("FirstTestId", firstId);
-        modelAndView.addObject("SecondTestId", secondId);
-        return modelAndView;
-    }
 }

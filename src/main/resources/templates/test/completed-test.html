@@ -11,10 +11,14 @@
     <script defer src="/js/completedtest.js"></script>
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+
     <link rel="stylesheet" th:href="@{/css/completedtest.css}">
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <script th:src="@{/js/email.js}" type="module"></script>
 </head>
 <body>
 
@@ -31,18 +35,36 @@
                     <p>Detailed analysis of the completed test results</p>
                 </div>
 
-                <div class="d-flex align-items-center gap-2 mt-4">
-                    <a class="btn btn-primary btn-lg" th:href="@{/technicians/history}">
-                        <i class="fas fa-arrow-left"></i> Back
-                    </a>
-                    <button id="showDeviationBtn" class="btn btn-outline-secondary btn-lg">
-                        <i class="fas fa-ruler-combined me-1"></i> Show Deviation
-                    </button>
+                <div th:unless="${noTests}">
+                    <div class="d-flex align-items-center gap-2 mt-4">
+                        <a class="btn btn-primary btn-lg" th:href="@{/technicians/history}">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                        <a class="btn btn-success btn-lg"
+                           th:href="@{'/api/tests/' + ${testId} + '/technician/pdf'}"
+                           style="margin-left: 10px;">
+                            <i class="fas fa-file-pdf"></i> Export PDF
+                        </a>
+                        <a class="btn btn-success btn-lg"
+                           id="sendPdfByMailBtn"
+                           style="margin-left: 10px;">
+                            <i class="fas fa-envelope"></i> Send PDF to Customer
+                        </a>
+                        <button id="showDeviationBtn" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-ruler-combined me-1"></i> Show Deviation
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
+        <div th:if="${noTests}" class="alert alert-info text-center mt-5">
+            <i class="fas fa-info-circle me-2"></i>
+            No completed test results available yet. Please perform a test to view results.
+        </div>
+    </div>
 
-        <!-- Error Message -->
+    <!-- Error Message -->
+    <div th:unless="${noTests}">
         <div id="errorMessage" class="alert alert-danger" style="display:none;">
             <i class="fas fa-exclamation-triangle me-2"></i>
             <span id="errorText"></span>
@@ -152,6 +174,7 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 
 </body>

@@ -34,7 +34,7 @@ public class Customer extends UserAccount {
     @Column(name = "created_date")
     private LocalDate createdDate = LocalDate.now();
 
-    @OneToMany(mappedBy ="technician", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy ="customer", fetch = FetchType.LAZY)
     private List<CustomerTechnician> customerTechnicians;
 
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)

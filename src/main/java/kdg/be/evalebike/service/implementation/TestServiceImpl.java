@@ -3,11 +3,13 @@ package kdg.be.evalebike.service.implementation;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.*;
-import kdg.be.evalebike.service.TestApiService;
+import kdg.be.evalebike.service.TestService;
 import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.MinimalTestRequestDTO;
+import kdg.be.evalebike.webapi.dto.test.TestMapper;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +22,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @Slf4j
 @Service
 @Transactional
-public class TestApiServiceImpl implements TestApiService {
+public class TestServiceImpl implements TestService {
 
     private final RestTemplate restTemplate = new RestTemplate();
     private final String API_URL = "https://testbench.raoul.dev/api/test";
@@ -35,36 +37,20 @@ public class TestApiServiceImpl implements TestApiService {
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final TestCriteriaRepository testCriteriaRepository;
     private final BikeRepository bikeRepository;
+    private final TestMapper testMapper;
 
-    public TestApiServiceImpl(TestExecutionService testExecutionService, TestResultRepository testResultRepository,
-                           BikeTestExecutionRepository bikeTestExecutionRepository,
-                           TestCriteriaRepository testCriteriaRepository,
-                           BikeRepository bikeRepository) {
+    public TestServiceImpl(TestExecutionService testExecutionService, TestResultRepository testResultRepository, BikeTestExecutionRepository bikeTestExecutionRepository, TestCriteriaRepository testCriteriaRepository, BikeRepository bikeRepository, TestMapper testMapper) {
         this.testExecutionService = testExecutionService;
         this.testResultRepository = testResultRepository;
         this.bikeTestExecutionRepository = bikeTestExecutionRepository;
         this.testCriteriaRepository = testCriteriaRepository;
         this.bikeRepository = bikeRepository;
-    }
-
-    public TestRequestDTO getFullDTO(MinimalTestRequestDTO dto){
-        TestRequestDTO dt = new TestRequestDTO();
-        dt.setBenchId(dto.benchId());
-        dt.setBikeId(dto.bikeId());
-        dt.setTestType(dto.testType());
-
-        Bike bike = bikeRepository.findById(dto.bikeId()).orElseThrow(NoSuchElementException::new);
-        dt.setBatteryCapacity(bike.getBatteryCapacity());
-        dt.setEngineTorque(bike.getEngineTorque());
-        dt.setMaxSupport(bike.getMaxSupport());
-        dt.setEnginePowerMax(bike.getEnginePowerMax());
-        dt.setEnginePowerNominal(bike.getEnginePowerNominal());
-        return dt;
+        this.testMapper = testMapper;
     }
 
     @Override
     public ResponseEntity<String> sendDoneRequest(MinimalTestRequestDTO testR) {
-        TestRequestDTO testRequest = getFullDTO(testR);
+        TestRequestDTO testRequest = testMapper.toDTO(testR);
         testData.set(testRequest);
         bikeIdsave.set(testRequest.getBikeId().longValue());
 
@@ -239,7 +225,7 @@ public class TestApiServiceImpl implements TestApiService {
                 try {
                     rowTimestamp = Timestamp.valueOf(values[timestampIndex].replace("T", " "));
                 } catch (IllegalArgumentException e) {
-                    System.out.println("Invalid timestamp:: " + values[timestampIndex]);
+                    log.error("Invalid timestamp:: " + values[timestampIndex]);
                 }
             }
 
@@ -347,6 +333,4 @@ public class TestApiServiceImpl implements TestApiService {
 
         return result;
     }
-
-
 }
