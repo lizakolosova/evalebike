@@ -9,7 +9,8 @@ document.getElementById('register-technician-form').addEventListener('submit', a
         surname: document.getElementById("surname").value,
         email: document.getElementById("email").value,
         phoneNumber: document.getElementById("phone").value,
-        password: document.getElementById("password").value
+        password: document.getElementById("password").value,
+        locationId: document.getElementById("location").value
     };
 
     console.log("Sending data:", technicianData);

@@ -4,9 +4,13 @@ import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.BikeTestResult;
+import kdg.be.evalebike.domain.Location;
 import kdg.be.evalebike.domain.Technician;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
+import kdg.be.evalebike.service.LocationService;
 import kdg.be.evalebike.service.TechnicianService;
 import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.service.implementation.util.PdfUtil;
@@ -29,24 +33,27 @@ public class TechnicianServiceImpl implements TechnicianService {
     private final MailService mailService;
 
     private final Logger logger = LoggerFactory.getLogger(TechnicianServiceImpl.class);
+    private final LocationRepository locationRepository;
 
-    public TechnicianServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, ThymeleafService thymeleafService, TestExecutionService testExecutionService, MailService mailService) {
+    public TechnicianServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, ThymeleafService thymeleafService, TestExecutionService testExecutionService, MailService mailService, LocationRepository locationRepository) {
         this.technicianRepository = technicianRepository;
         this.testExecutionRepository = testExecutionRepository;
         this.thymeleafService = thymeleafService;
         this.testExecutionService = testExecutionService;
         this.mailService = mailService;
+        this.locationRepository = locationRepository;
     }
 
     @Override
-    public Technician addTechnician(Technician technician) {
+    public Technician addTechnician(Technician technician, Integer locationId) {
         logger.info("add Technician");
         try {
             if (technician.getEmail() == null || technician.getEmail().isEmpty()) {
                 logger.info("technician email is empty");
                 throw new RuntimeException("Email is empty");
             }
-
+            Location location = locationRepository.findById(locationId).orElseThrow(() -> new NotFoundException("location not found"));
+            technician.setLocation(location);
             return technicianRepository.save(technician);
 
         } catch (RuntimeException e) {

@@ -1,13 +1,12 @@
 package kdg.be.evalebike.controller;
 
+import kdg.be.evalebike.exception.InvalidTokenException;
 import kdg.be.evalebike.service.UserAccountService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
-
-import java.util.Optional;
 
 @Controller
 @RequestMapping("/users")
@@ -23,15 +22,33 @@ public class UserController {
     public ModelAndView showSetPasswordPage(
             @RequestParam String token,
             @RequestParam Integer userId) {
-        Optional<String> error = userAccountService.validatePasswordSetupToken(token, userId);
-        if (error.isPresent()) {
-            ModelAndView modelAndView = new ModelAndView( "user/password-error");
-            modelAndView.addObject("error", error.get());
+        try {
+            userAccountService.validatePasswordSetupToken(token, userId);
+            ModelAndView modelAndView = new ModelAndView("user/password-set-form");
+            modelAndView.addObject("token", token);
+            modelAndView.addObject("userId", userId);
+            return modelAndView;
+        } catch (InvalidTokenException ex) {
+            ModelAndView modelAndView = new ModelAndView("user/password-error");
+            modelAndView.addObject("error", ex.getMessage());
             return modelAndView;
         }
-        ModelAndView modelAndView = new ModelAndView( "user/password-set-form");
-        modelAndView.addObject("token", token);
-        modelAndView.addObject("userId", userId);
-        return modelAndView;
+    }
+
+    @GetMapping("/reset-password")
+    public ModelAndView showUpdatePasswordPage(
+            @RequestParam String token,
+            @RequestParam Integer userId) {
+        try {
+            userAccountService.validatePasswordSetupToken(token, userId);
+            ModelAndView modelAndView = new ModelAndView("user/password-update-form");
+            modelAndView.addObject("token", token);
+            modelAndView.addObject("userId", userId);
+            return modelAndView;
+        } catch (InvalidTokenException ex) {
+            ModelAndView modelAndView = new ModelAndView("user/password-error");
+            modelAndView.addObject("error", ex.getMessage());
+            return modelAndView;
+        }
     }
 }

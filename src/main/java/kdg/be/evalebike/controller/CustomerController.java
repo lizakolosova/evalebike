@@ -41,7 +41,6 @@ public class CustomerController {
     @GetMapping("/register")
     public ModelAndView showRegisterPage() {
         ModelAndView modelAndView = new ModelAndView("technician/register-customer");
-        modelAndView.addObject("technicians", technicianService.getAllTechnicians());
         return modelAndView;
     }
 
