@@ -128,13 +128,20 @@ window.submitForm = function (event) {
         }
     };
 
-    const components = Object.keys(componentLabels);
+    const components = [
+        "REAR_LIGHT", "REAR_BRAKE", "DERAILLEUR_GEAR", "DISPLAY",
+        "PHONE_HOLDER", "HUB_GEAR", "FRONT_LIGHT", "FRONT_BRAKE", "SADDLE_SUSPENSION"
+    ];
+
     let componentStatuses = [];
     components.forEach(comp => {
         const radios = document.getElementsByName(comp);
         radios.forEach(radio => {
             if (radio.checked) {
-                componentStatuses[comp] = radio.value;
+                componentStatuses.push({
+                    componentName: comp,
+                    status: radio.value
+                });
             }
         });
     });

@@ -218,6 +218,11 @@ body.dark-mode {
         height: 40px;
     }
 }
+.selected .customer-card-side {
+    border: 3px solid #0d6efd;
+    box-shadow: 0 0 10px rgba(13, 110, 253, 0.5);
+    transition: all 0.3s ease;
+}
 
 
 

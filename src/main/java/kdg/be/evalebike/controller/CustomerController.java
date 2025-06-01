@@ -131,4 +131,28 @@ public class CustomerController {
         modelAndView.addObject("customerId", userDetails.getId());
         return modelAndView;
     }
+    @GetMapping("/compare-tests")
+    public ModelAndView compareExecutions(@RequestParam Integer first, @RequestParam Integer second,
+                                          @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+        ModelAndView modelAndView = new ModelAndView("customer/test-comparison");
+        BikeTestExecution test1 = testExecutionService.findByIdWithDetails(first);
+        BikeTestExecution test2 = testExecutionService.findByIdWithDetails(second);
+
+        String email = userDetails.getUsername();
+
+        // Verify both tests belong to the logged-in customer
+        if (!test1.getBike().getCustomer().getEmail().equals(email) ||
+                !test2.getBike().getCustomer().getEmail().equals(email)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied to test(s)");
+        }
+
+        Map<String, Object> details1 = testExecutionService.getCustomerTestDetails(test1);
+        Map<String, Object> details2 = testExecutionService.getCustomerTestDetails(test2);
+
+        modelAndView.addObject("test1", details1);
+        modelAndView.addObject("test2", details2);
+
+        return modelAndView;
+    }
 }
