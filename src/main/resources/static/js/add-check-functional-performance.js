@@ -1,4 +1,5 @@
 import { csrfToken, csrfHeaderName } from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 const updateBtn = document.getElementById('showUpdateModalBtn');
 
@@ -20,12 +21,12 @@ document.addEventListener("DOMContentLoaded", function () {
                         const funcModal = bootstrap.Modal.getInstance(funcModalEl);
                         if (funcModal) funcModal.hide();
                     }
-                    alert("Functional check updated!");
+                    Toast.showSuccess("Functional check updated!");
                     window.location.href = `/technicians/checklist/${selectedBikeId}`;
                 })
                 .catch(error => {
                     console.error("Update error:", error);
-                    alert("Failed to update the check. Try again.");
+                    Toast.showError("Failed to update the check. Try again.");
                 });
         });
     }

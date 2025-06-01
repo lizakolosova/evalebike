@@ -1,3 +1,5 @@
+import { Toast } from './toast.js';
+
 function openEditModal(id, name, surname, email, phoneNumber, role) {
     document.getElementById("editUserId").value = id;
     document.getElementById("editName").value = name;
@@ -40,15 +42,15 @@ function openEditModal(id, name, surname, email, phoneNumber, role) {
 });
 
     if (response.ok) {
-    alert("User updated successfully");
+    Toast.showSuccess("User updated successfully");
     location.reload();
 } else {
     const error = await response.text();
     console.error(error);
-    alert("Failed to update user");
+    Toast.showError("Failed to update user");
 }
 } catch (error) {
     console.error(error);
-    alert("Error occurred while updating user");
+    Toast.showError("Error occurred while updating user");
 }
 }

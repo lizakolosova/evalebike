@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 const form = document.querySelector('#add-location-form');
 form.addEventListener('submit', async e => {
@@ -26,11 +27,11 @@ form.addEventListener('submit', async e => {
     if (response.status === 201) {
         const data = await response.json();
         console.log('Location created successfully:', data);
-        alert('Location created successfully!');
+        Toast.showSuccess('Location created successfully!');
         form.reset();
     } else {
         const errorData = await response.json();
         console.error('Failed to create location:', errorData);
-        alert(`Failed to create location: ${errorData.message || 'Unknown error'}`);
+        Toast.showError(`Failed to create location: ${errorData.message || 'Unknown error'}`);
     }
 });

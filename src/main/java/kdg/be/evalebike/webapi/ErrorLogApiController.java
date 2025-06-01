@@ -1,6 +1,7 @@
 package kdg.be.evalebike.webapi;
 
 import kdg.be.evalebike.domain.ErrorLog;
+import kdg.be.evalebike.service.ErrorLogService;
 import kdg.be.evalebike.service.implementation.ErrorLogServiceImpl;
 import kdg.be.evalebike.webapi.dto.error.ErrorDTO;
 import org.springframework.data.domain.Page;
@@ -18,9 +19,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/admins/errors")
 public class ErrorLogApiController {
-    private final ErrorLogServiceImpl errorLogServiceImpl;
+    private final ErrorLogService errorLogServiceImpl;
 
-    public ErrorLogApiController(ErrorLogServiceImpl errorLogServiceImpl) {
+    public ErrorLogApiController(ErrorLogService errorLogServiceImpl) {
         this.errorLogServiceImpl = errorLogServiceImpl;
     }
 
@@ -45,7 +46,6 @@ public class ErrorLogApiController {
             ErrorLog resolvedError = errorLogServiceImpl.resolveError(id, resolutionNotes);
             return ResponseEntity.ok(ErrorDTO.from(resolvedError));
         } catch (Exception e) {
-            System.err.println("OOAAAAAAAAAAAAAAAAAAAA : " + e.getMessage() + " / / / ");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("message", e.getMessage()));
         }

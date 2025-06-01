@@ -1,6 +1,7 @@
 let csrfToken = document.querySelector("meta[name='_csrf']")?.getAttribute("content");
 let csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
 import { saveCheck } from './add-check-functional-performance.js';
+import { Toast } from './toast.js';
 
 const componentLabels = {
     REAR_LIGHT: "Rear Light",
@@ -100,7 +101,7 @@ window.submitForm = function (event) {
         csrfHeaderName = document.querySelector("meta[name='_csrf_header']")?.getAttribute("content");
         if (!csrfToken || !csrfHeaderName) {
             console.error("CSRF token or header name missing");
-            alert("CSRF token missing");
+            Toast.showError("CSRF token missing");
             return;
         }
     }
@@ -158,13 +159,13 @@ window.submitForm = function (event) {
             console.log("Bike created:", bike);
             return saveCheck(bike.id, componentStatuses, csrfHeaderName, csrfToken)
                 .then(() => {
-                    alert("Bike and functional check saved!");
+                    Toast.showSuccess("Bike and functional check saved!");
                     window.location.href = `/technicians/checklist/${bike.id}`;
                 });
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("An error occurred while saving the details. Please try again.");
+            Toast.showError("An error occurred while saving the details. Please try again.");
         });
 };
 

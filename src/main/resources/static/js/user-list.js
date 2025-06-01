@@ -1,4 +1,6 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
+
 
 document.addEventListener('DOMContentLoaded', () => {
     const actionButtons = document.querySelectorAll('.user-action-btn');
@@ -76,16 +78,16 @@ async function submitEditForm() {
         });
 
         if (response.ok) {
-            alert("User updated successfully");
+            Toast.showSuccess("User updated successfully");
             location.reload();
         } else {
             const error = await response.text();
             console.error(error);
-            alert("Failed to update user");
+            Toast.showError("Failed to update user");
         }
     } catch (error) {
         console.error(error);
-        alert("Error occurred while updating user");
+        Toast.showError("Error occurred while updating user");
     }
 }
 
@@ -150,14 +152,14 @@ window.approveButton = async function() {
         });
 
         if (response.ok) {
-            alert('User approved successfully');
+            Toast.showSuccess('User approved successfully');
             window.location.reload();
         } else {
-            alert('Failed to approve user.');
+            Toast.showError('Failed to approve user.');
         }
     } catch (error) {
         console.error('Error:', error);
-        alert('An error occurred while approving the user.');
+        Toast.showError('An error occurred while approving the user.');
     }
 };
 
@@ -175,14 +177,14 @@ window.rejectButton = async function() {
         });
 
         if (response.ok) {
-            alert('User rejected successfully');
+            Toast.showSuccess('User rejected successfully');
             window.location.reload();
         } else {
-            alert('Failed to reject user.');
+            Toast.showError('Failed to reject user.');
         }
     } catch (error) {
         console.error('Error:', error);
-        alert('An error occurred while rejecting the user.');
+        Toast.showError('An error occurred while rejecting the user.');
     }
 };
 

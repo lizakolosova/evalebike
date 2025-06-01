@@ -1,3 +1,5 @@
+import { Toast } from './toast.js';
+
 function fetchTestReport() {
     const spinner = document.getElementById('loadingSpinner');
     const reportSection = document.getElementById('reportSection');
@@ -9,7 +11,7 @@ function fetchTestReport() {
         .then(response => response.json())
         .then(data => {
             if (data.error) {
-                alert(data.error);
+                Toast.showError(data.error);
                 spinner.style.display = 'none';
                 return;
             }
@@ -26,7 +28,7 @@ function fetchTestReport() {
         })
         .catch(error => {
             console.error('Error fetching test report:', error);
-            alert("Error loading test report data");
+            Toast.showError("Error loading test report data");
             spinner.style.display = 'none';
         });
 }

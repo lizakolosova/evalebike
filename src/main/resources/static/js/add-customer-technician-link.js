@@ -1,4 +1,5 @@
 import {csrfHeaderName, csrfToken} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 document.querySelectorAll('.btn-outline-primary').forEach(btn => {
     btn.addEventListener('click', function() {
@@ -16,7 +17,7 @@ document.querySelectorAll('.btn-outline-primary').forEach(btn => {
                 if (response.ok) {
                     window.location.href = `/technicians/${customerId}/bike`;
                 } else {
-                    alert('Failed to create link!');
+                    Toast.showError('Failed to create link!');
                 }
             });
     });

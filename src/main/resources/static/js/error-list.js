@@ -3,6 +3,8 @@
  * Handles the "Mark as Resolved" functionality for error logs
  */
 
+import { Toast } from './toast.js';
+
 document.addEventListener('DOMContentLoaded', function() {
     // Use event delegation for dynamically created modals
     document.addEventListener('click', handleMarkAsResolvedClick);
@@ -33,12 +35,12 @@ function handleMarkAsResolvedClick(event) {
             // On success
             removeErrorCard(modalElement);
             if (modal) modal.hide();
-            showSuccessToast('Error successfully marked as resolved!');
+            Toast.showSuccess('Error successfully marked as resolved!');
         })
         .catch(error => {
             // On error
             console.error('Error resolution failed:', error);
-            showErrorToast(`Failed to resolve error: ${error.message}`);
+            Toast.showError(`Failed to resolve error: ${error.message}`);
         })
         .finally(() => {
             // Reset button state
@@ -114,52 +116,6 @@ function removeErrorCard(modalElement) {
         card.style.transform = 'scale(0.95)';
         setTimeout(() => card.remove(), 300);
     }
-}
-
-/**
- * Shows a success toast notification
- */
-function showSuccessToast(message) {
-    // You can replace this with a proper toast library or your own implementation
-    const toast = document.createElement('div');
-    toast.className = 'position-fixed bottom-0 end-0 p-3';
-    toast.innerHTML = `
-        <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="toast-header bg-success text-white">
-                <strong class="me-auto">Success</strong>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-            <div class="toast-body">
-                ${message}
-            </div>
-        </div>
-    `;
-
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 5000);
-}
-
-/**
- * Shows an error toast notification
- */
-function showErrorToast(message) {
-    // You can replace this with a proper toast library or your own implementation
-    const toast = document.createElement('div');
-    toast.className = 'position-fixed bottom-0 end-0 p-3';
-    toast.innerHTML = `
-        <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-            <div class="toast-header bg-danger text-white">
-                <strong class="me-auto">Error</strong>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-            </div>
-            <div class="toast-body">
-                ${message}
-            </div>
-        </div>
-    `;
-
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 5000);
 }
 
 /**
