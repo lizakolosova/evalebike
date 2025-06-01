@@ -82,7 +82,7 @@ public class CustomerServiceImpl implements CustomerService {
                 link.setTechnician(technician);
                 customerTechnicianRepository.save(link);
             }
-            userAccountService.sendPasswordSetupEmail(savedCustomer);
+            userAccountService.sendPasswordEmail(savedCustomer);
             return savedCustomer;
 
         } catch (RuntimeException e) {

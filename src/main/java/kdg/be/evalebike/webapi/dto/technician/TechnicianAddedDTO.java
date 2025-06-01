@@ -1,9 +1,6 @@
 package kdg.be.evalebike.webapi.dto.technician;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public record TechnicianAddedDTO(
         @NotBlank(message = "Name is required")
@@ -24,6 +21,9 @@ public record TechnicianAddedDTO(
 
         @NotBlank(message = "Phone number is required")
         @Pattern(regexp = "^\\+?[0-9]{7,15}$", message = "Invalid phone number format")
-        String phoneNumber
+        String phoneNumber,
+
+        @NotNull(message = "location is required")
+        int locationId
 ) {
 }

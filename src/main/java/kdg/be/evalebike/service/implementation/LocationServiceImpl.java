@@ -8,6 +8,8 @@ import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.service.LocationService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 
 @Service
 @Transactional
@@ -31,5 +33,9 @@ public class LocationServiceImpl implements LocationService {
         Admin admin = adminRepository.findById(adminId).orElseThrow();
         location.setAdmin(admin);
         return locationRepository.save(location);
+    }
+    @Override
+    public List<Location> findAll(){
+        return locationRepository.findAll();
     }
 }

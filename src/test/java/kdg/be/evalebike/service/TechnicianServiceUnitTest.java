@@ -2,6 +2,7 @@ package kdg.be.evalebike.service;
 
 import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.implementation.MailService;
 import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
@@ -27,10 +28,11 @@ public class TechnicianServiceUnitTest {
     private ThymeleafService thymeleafService;
     private  TestExecutionService testExecutionService;
     private MailService mailService;
+    LocationRepository locationRepository;
     @BeforeEach
     void setUp() {
         technicianRepository = mock(TechnicianRepository.class);
-        sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService,testExecutionService, mailService);
+        sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService,testExecutionService, mailService, locationRepository);
     }
 
     @Test
