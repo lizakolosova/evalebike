@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Bike Details</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+</head>
+<body class="container py-4">
+
+<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Bike Information</h5>
+    </div>
+    <div class="card-body" th:if="${bike != null}">
+        <p><strong>Brand:</strong> <span th:text="${bike.brand}">Brand</span></p>
+        <p><strong>Motor Type:</strong> <span th:text="${bike.motorType}">Motor Type</span></p>
+    </div>
+    <div class="card-body text-muted" th:if="${bike == null}">
+        <p>Bike information not available.</p>
+    </div>
+</div>
+
+<div class="mt-3" th:if="${isPublicView}">
+    <span class="badge bg-success">Public View</span>
+</div>
+<div class="mt-3" th:if="${!isPublicView}">
+    <span class="badge bg-secondary">Private View</span>
+</div>
+
+</body>
+</html>

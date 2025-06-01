@@ -33,3 +33,16 @@
     color: white;
     border-radius: 8px 8px 0 0;
 }
+
+ .qr-item {
+     cursor: pointer;
+     transition: all 0.2s ease;
+ }
+.qr-item:hover {
+    background-color: var(--bs-light);
+    border-color: var(--bs-primary);
+}
+.section-divider {
+    border-top: 1px solid #dee2e6;
+    margin: 1.5rem 0;
+}

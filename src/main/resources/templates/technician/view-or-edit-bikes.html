@@ -8,6 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.0/qrcode.min.js"></script>
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
     <meta name="_csrf" th:content="${_csrf.token}"/>
@@ -17,6 +18,7 @@
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
     <link rel="stylesheet" th:href="@{/css/edit-bikes.css}">
+
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -179,13 +181,20 @@
                         </div>
 
                         <!-- Action Buttons -->
-                        <div class="d-flex justify-content-end">
-                            <button type="button" class="btn btn-secondary me-2" onclick="resetForm()">
-                                <i class="fas fa-undo me-2"></i>Reset
-                            </button>
-                            <button type="submit" class="btn btn-success">
-                                <i class="fas fa-save me-2"></i>Save Changes
-                            </button>
+                        <div class="d-flex justify-content-between">
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-info" onclick="showQRModal()">
+                                    <i class="fas fa-qrcode me-2"></i>Manage QR Codes
+                                </button>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-secondary me-2" onclick="resetForm()">
+                                    <i class="fas fa-undo me-2"></i>Reset
+                                </button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save me-2"></i>Save Changes
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -194,8 +203,117 @@
     </div>
 </div>
 
+<!-- QR Code Management Modal -->
+<div class="modal fade" id="qrGenerationModal" tabindex="-1" aria-labelledby="qrGenerationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="qrGenerationModalLabel">QR Code Management</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+                <!-- QR Management View (Main View) -->
+                <div id="qrManagementView">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="mb-0">Existing QR Codes</h6>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="showCreateNewQR()">
+                                    <i class="fas fa-plus me-2"></i>Create New QR
+                                </button>
+                            </div>
+                            <div id="existingQRCodes">
+                                <!-- Existing QR codes will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Creation View -->
+                <div id="qrCreationView" style="display: none;">
+                    <div class="d-flex align-items-center mb-3">
+                        <button type="button" class="btn btn-link p-0 me-3" onclick="backToManagement()">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <h6 class="mb-0">Create New QR Code</h6>
+                    </div>
+
+                    <!-- Expiration Selection -->
+                    <div class="mb-4">
+                        <label for="qrExpiration" class="form-label">QR Code Expiration</label>
+                        <select class="form-select" id="qrExpiration">
+                            <option value="0">Never expires</option>
+                            <option value="1">1 hour</option>
+                            <option value="6">6 hours</option>
+                            <option value="24">24 hours</option>
+                            <option value="168">1 week</option>
+                            <option value="720">1 month</option>
+                        </select>
+                    </div>
+
+                    <!-- QR Type Selection -->
+                    <div class="mb-3">
+                        <h6 class="mb-3">Select QR Code Type:</h6>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-outline-primary btn-lg" onclick="generateQR('private')">
+                                <i class="fas fa-lock me-2"></i>Private QR Code
+                                <small class="d-block text-muted">Requires authentication to access</small>
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-lg" onclick="generateQR('public')">
+                                <i class="fas fa-globe me-2"></i>Public QR Code
+                                <small class="d-block text-muted">Publicly accessible without login</small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Loading State -->
+                <div id="qrLoadingState" style="display: none;">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Generating QR Code...</p>
+                    </div>
+                </div>
+
+                <!-- QR Result State -->
+                <div id="qrResultState" style="display: none;">
+                    <div class="d-flex align-items-center mb-3">
+                        <button type="button" class="btn btn-link p-0 me-3" id="backToManagementBtn" onclick="backToManagement()">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Management
+                        </button>
+                        <h6 class="mb-0">QR Code Generated Successfully!</h6>
+                    </div>
+
+                    <div class="text-center">
+                        <div id="qrCodeContainer" class="mb-3"></div>
+                        <div class="alert alert-info">
+                            <strong>Link:</strong> <span id="generatedLink"></span>
+                        </div>
+                        <div class="d-flex justify-content-center gap-2">
+                            <button type="button" class="btn btn-primary" onclick="downloadQR()">
+                                <i class="fas fa-download me-2"></i>Download QR
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="copyLink()">
+                                <i class="fas fa-copy me-2"></i>Copy Link
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script th:src="@{/js/edit-bikes.js}"></script>
+<script src="/js/edit-bikes.js"></script>
+<script src="/js/qr-generator.js"></script>
 
 </body>
 </html>
