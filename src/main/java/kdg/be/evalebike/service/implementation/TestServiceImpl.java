@@ -33,17 +33,19 @@ public class TestServiceImpl implements TestService {
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
     private final TestCriteriaRepository testCriteriaRepository;
     private final BikeRepository bikeRepository;
+    private final BikeFunctionalCheckRepository functionalCheckRepository;
     private final TestMapper testMapper;
 
     public TestServiceImpl(TestExecutionService testExecutionService, TestResultRepository testResultRepository,
                            BikeTestExecutionRepository bikeTestExecutionRepository, TestCriteriaRepository testCriteriaRepository,
-                           BikeRepository bikeRepository, TestMapper testMapper) {
+                           BikeRepository bikeRepository, TestMapper testMapper, BikeFunctionalCheckRepository functioanlrepo) {
         this.testExecutionService = testExecutionService;
         this.testResultRepository = testResultRepository;
         this.bikeTestExecutionRepository = bikeTestExecutionRepository;
         this.testCriteriaRepository = testCriteriaRepository;
         this.bikeRepository = bikeRepository;
         this.testMapper = testMapper;
+        this.functionalCheckRepository=functioanlrepo;
     }
 
     @Override
@@ -142,9 +144,31 @@ public class TestServiceImpl implements TestService {
                     "motorType", bike.getMotorType(),
                     "description", bike.getDescription()
             ));
+            Map<String, String> formattedInspectionResults = new HashMap<>();
+            if (bike.getInspectionResults() != null) {
+                bike.getInspectionResults().forEach((key, value) ->
+                        formattedInspectionResults.put(key, mapInspectionResultToString((Integer) value))
+                );
+            }
+            response.put("inspectionResults", formattedInspectionResults);
+            List<BikeComponentStatus> componentStatuses = functionalCheckRepository.findLatestCheckWithComponentStatuses(bike.getId()).getComponentStatuses();
+            response.put("functionalChecks", componentStatuses);
         }
 
         return response;
+    }
+    private String mapInspectionResultToString(Integer value) {
+        if (value == null) return "N/A";
+        switch (value) {
+            case 0: return "- (Very Bad)";
+            case 1: return "- (Very Bad)"; // Assuming 0 and 1 map to the same
+            case 2: return "- (Bad)";
+            case 3: return "**** (Neutral)";
+            case 4: return "+ (Good)";
+            case 5: return "++ (Very Good)";
+            case 6: return "n.v.t (Not Applicable)";
+            default: return "Unknown";
+        }
     }
 
     public double calculateDeviation(BikeTestExecution testExecution){

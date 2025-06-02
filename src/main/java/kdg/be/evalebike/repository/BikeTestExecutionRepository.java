@@ -59,4 +59,5 @@ public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecu
     List<BikeTestExecution> findByBikeWithTestTypeOrderByExecutedAtDesc(@Param("bike") Bike bike);
 
 
+
 }
