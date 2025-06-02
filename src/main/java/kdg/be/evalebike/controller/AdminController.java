@@ -54,11 +54,9 @@ public class AdminController {
     }
 
     @GetMapping("/history")
-    public ModelAndView getTestHistoryPage(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                           @RequestParam(required = false) String brand,
-                                           @RequestParam(required = false) String type) {
+    public ModelAndView getTestHistoryPage(@AuthenticationPrincipal CustomUserDetails userDetails) {
         ModelAndView modelAndView = new ModelAndView("test/test-history");
-        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForAdmin(userDetails.getId(), brand, type);
+        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForAdmin(userDetails.getId());
 
         modelAndView.addObject("testExecutions", executions);
 

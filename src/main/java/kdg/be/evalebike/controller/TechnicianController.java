@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.List;
-import java.util.Map;
 
 @Controller
 @Slf4j
@@ -116,7 +115,7 @@ public class TechnicianController {
                                      @RequestParam(required = false) String brand,
                                      @RequestParam(required = false) String type) {
         ModelAndView modelAndView = new ModelAndView("test/test-history");
-        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForLocation(userDetails.getId(), brand, type);
+        List<BikeTestExecution> executions = testExecutionService.getAllExecutionsForTechnician(userDetails.getId(), brand, type);
 
         modelAndView.addObject("testExecutions", executions);
 
@@ -160,10 +159,9 @@ public class TechnicianController {
     }
 
     @GetMapping("/bikes")
-    public ModelAndView allbikes() {
+    public ModelAndView allBikes() {
         final ModelAndView modelAndView = new ModelAndView("technician/view-or-edit-bikes");
         modelAndView.addObject("bikes", bikeService.getAllBikes());
         return modelAndView;
     }
-
 }
