@@ -84,7 +84,7 @@
                          id="rating-text"
                          th:attr="data-rating=${rating}, data-battery-score=${batteryScore}, data-deviation-score=${deviationScore}"
                          th:text="${rating}">A</div>
-                    <div class="rating-description text-center text-muted" id="rating-description"></div>
+                    <div class="rating-description text-center" id="rating-description"></div>
 
                     <!-- More Info Button -->
                     <div class="text-center mt-3">
@@ -95,8 +95,7 @@
 
 
                     <!-- Slide-Down Section -->
-                    <div id="rating-details" class="rating-details-collapsible">
-                        <div class="p-3 border rounded bg-light shadow-sm d-flex flex-column gap-3">
+                        <div class="p-3 border rounded bg-light shadow-sm d-flex flex-column gap-3" style="color: black">
 
                             <!-- Battery Health -->
                             <div class="d-flex align-items-center gap-3">
@@ -117,7 +116,6 @@
                             </div>
 
                         </div>
-                    </div>
 
                 </div>
             </div>
@@ -142,16 +140,11 @@
         </div>
     </div>
     </div>
+
     <div th:if="${noTests}" class="alert alert-info text-center mb-4">
         <h4>Sorry, you have no test results yet.</h4>
     </div>
-    <div th:unless="${noTests}">
-    <div class="text-center mt-4">
-        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#qrCodeModal">
-            <i class="fas fa-qrcode me-2"></i> Show QR Code
-        </button>
-    </div>
-    </div>
+
 </div>
 
 <!-- QR Modal -->

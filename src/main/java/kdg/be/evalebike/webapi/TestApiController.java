@@ -71,7 +71,7 @@ public class TestApiController {
         return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
     }
 
-    @GetMapping("/tests/{id}/technician/pdf")
+    @GetMapping("/tests/{id}/test/pdf")
     public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id) {
 
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);

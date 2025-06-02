@@ -1,3 +1,27 @@
+/* MAIN VARIABLES */
+/*Light Colors */
+:root {
+    --background-color: #f8f9fa;
+    --text: white;
+    --text-two: black;
+    --text-three: #1e293b;
+    --text-four: #1e293b;
+    --card-header-color: #6CA4D4;
+    --account-card-color: #ECECEC
+}
+
+/* Dark Colors */
+body.dark-mode {
+    --background-color: #010101;
+    --text: #d3d3d3;
+    --text-two: #d3d3d3;
+    --text-three: #ffffff;
+    --text-four: #d3d3d3;
+    --card-header-color: #1e1e1e;
+    --account-card-color: #1e1e1e;
+}
+
+
 
 .card {
     border: none;
@@ -21,6 +45,7 @@
 .card-body {
     padding: 2rem;
     text-align: center;
+    background-color: var(--text);
 }
 .card-text {
     font-size: 2rem;
@@ -47,7 +72,7 @@
 .activity-item {
     background-color: #f9f9f9;
     margin: 5px 0;
-    padding: 0.5rem 0;
+    padding: 0.5rem 1rem 0.5rem 1rem;
     border-bottom: 1px solid #f1f1f1;
     border-left: 5px solid #ff4444;
     transition: transform 0.2s, box-shadow 0.2s;

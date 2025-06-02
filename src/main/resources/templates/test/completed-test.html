@@ -37,20 +37,20 @@
 
                 <div th:unless="${noTests}">
                     <div class="d-flex align-items-center gap-2 mt-4">
-                        <a class="btn btn-primary btn-lg" th:href="@{/technicians/history}">
+                        <a class="btn btn-primary" th:href="@{/technicians/history}">
                             <i class="fas fa-arrow-left"></i> Back
                         </a>
-                        <a class="btn btn-success btn-lg"
-                           th:href="@{'/api/tests/' + ${testId} + '/technician/pdf'}"
+                        <a class="btn btn-success"
+                           th:href="@{'/api/tests/' + ${testId} + '/test/pdf'}"
                            style="margin-left: 10px;">
                             <i class="fas fa-file-pdf"></i> Export PDF
                         </a>
-                        <a class="btn btn-success btn-lg"
+                        <a class="btn btn-success"
                            id="sendPdfByMailBtn"
                            style="margin-left: 10px;">
                             <i class="fas fa-envelope"></i> Send PDF to Customer
                         </a>
-                        <button id="showDeviationBtn" class="btn btn-outline-secondary btn-lg">
+                        <button id="showDeviationBtn" class="btn btn-success">
                             <i class="fas fa-ruler-combined me-1"></i> Show Deviation
                         </button>
                     </div>

@@ -155,7 +155,7 @@ public class TechnicianServiceImpl implements TechnicianService {
 
         model.put("resultsByCriteria", resultsByCriteria);
 
-        String html = thymeleafService.process("technician/pdf-completed-test", model);
+        String html = thymeleafService.process("test/pdf-completed-test", model);
 
         return PdfUtil.getBytes(html);
     }

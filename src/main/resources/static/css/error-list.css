@@ -38,7 +38,7 @@
 }
 
 /* Remove blue hover and set text to black for solution list */
-.list-group-item {
+.list-group-item2 {
     color: #000000; /* Black text */
     padding: 0.75rem 1.25rem;
     border-left: none;
@@ -48,17 +48,17 @@
 }
 
 /* Remove hover effect */
-.list-group-item:hover {
+.list-group-item2:hover {
     color: #000000; /* Keep black on hover */
     background-color: transparent; /* No background change on hover */
 }
 
 /* Remove default Bootstrap list group hover effects */
-.list-group-flush .list-group-item:hover {
+.list-group-flush .list-group-item2:hover {
     background-color: transparent;
 }
 
-.list-group-item:first-child {
+.list-group-item2:first-child {
     border-top: none;
 }
 

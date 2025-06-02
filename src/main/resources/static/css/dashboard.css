@@ -60,6 +60,7 @@ main {
 
 .card-header {
     font-weight: bold;
+    background-color: var(--card-header-color); !important;
 }
 
 .card-text {
@@ -201,7 +202,11 @@ main {
     color: var(--text-four);
 }
 
-
+.search-container input {
+    height: 38px; /* Match Bootstrap button height */
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+}
 
 /* Any modal stuff */
 
