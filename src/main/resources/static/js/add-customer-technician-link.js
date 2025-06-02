@@ -9,7 +9,7 @@ document.querySelectorAll('.btn-outline-primary').forEach(btn => {
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                    [csrfHeaderName]: csrfToken
+                [csrfHeaderName]: csrfToken
             },
             body: JSON.stringify({ customerId })
         })

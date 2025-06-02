@@ -16,6 +16,7 @@ document.getElementById('changePasswordForm').addEventListener('submit', async f
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
+                "Accept": "application/json",
                 [csrfHeaderName]: csrfToken
             },
             body: JSON.stringify({ oldPassword, newPassword })

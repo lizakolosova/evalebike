@@ -52,12 +52,6 @@ public class CustomerServiceImpl implements CustomerService {
                 .orElseThrow(() -> NotFoundException.forCustomer(customerId));
 
         customer.setCustomerTechnicians(null);
-        customerRepository.save(customer);
-
-        List<Bike> bikes = customer.getBikes();
-        if (bikes != null) {
-            bikeRepository.deleteByCustomerId(customerId);
-        }
         customerRepository.delete(customer);
     }
 

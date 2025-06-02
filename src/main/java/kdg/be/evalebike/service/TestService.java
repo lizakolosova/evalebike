@@ -6,15 +6,11 @@ import org.springframework.http.ResponseEntity;
 import java.util.Map;
 
 public interface TestService {
-    ResponseEntity<String> sendDoneRequest(MinimalTestRequestDTO testRequest);
 
+    ResponseEntity<Integer> sendDoneRequest(MinimalTestRequestDTO testRequest);
     Map<String, Object> getTechnicianTestResult(Integer id);
 
-    ResponseEntity<Map<String, Object>> getTestReport();
+    ResponseEntity<Map<String, Object>> getTestReport(Integer testExecutionId);
 
-    ResponseEntity<String> getTestId();
-
-    ResponseEntity<Map<String, Object>> checkTestStatus();
-
-    Map<String, Object> getTestCsv();
+    ResponseEntity<Map<String, Object>> checkTestStatus(Integer testExecutionId);
 }

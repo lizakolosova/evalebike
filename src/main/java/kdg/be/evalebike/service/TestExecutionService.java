@@ -2,6 +2,7 @@ package kdg.be.evalebike.service;
 
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestExecution;
+import kdg.be.evalebike.domain.BikeTestType;
 import kdg.be.evalebike.domain.Customer;
 import kdg.be.evalebike.webapi.dto.test.TestRequestDTO;
 
@@ -21,4 +22,6 @@ public interface TestExecutionService {
     BikeTestExecution getLatestTestForTechnician(int technicianId);
     Map<String, Map<String, Double>> findResultsAndCalculateStats(Integer id);
     List<BikeTestExecution> getAllExecutionsForAdmin(int adminId, String brand, String type);
+
+    BikeTestType getTestTypeByName(String testTypeName);
 }

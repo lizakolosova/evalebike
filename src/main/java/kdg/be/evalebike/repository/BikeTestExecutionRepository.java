@@ -1,5 +1,6 @@
 package kdg.be.evalebike.repository;
 
+import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -48,5 +49,15 @@ public interface BikeTestExecutionRepository extends JpaRepository<BikeTestExecu
     BikeTestExecution findByIdWithTestResults(@Param("id") Integer id);
 
     BikeTestExecution findFirstByBike_Customer_CustomerTechnicians_Technician_IdOrderByExecutedAtDesc(int technicianId);
+
+    List<BikeTestExecution> findByBikeOrderByExecutedAtDesc(Bike bike);
+    @Query("SELECT bte FROM BikeTestExecution bte " +
+            "JOIN FETCH bte.testType tt " +
+            "JOIN FETCH bte.bike b " +
+            "WHERE b = :bike " +
+            "ORDER BY bte.executedAt DESC")
+    List<BikeTestExecution> findByBikeWithTestTypeOrderByExecutedAtDesc(@Param("bike") Bike bike);
+
+
 
 }

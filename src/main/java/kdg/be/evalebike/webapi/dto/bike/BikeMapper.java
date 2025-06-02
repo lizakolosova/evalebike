@@ -31,6 +31,12 @@ public interface BikeMapper {
     @Mapping(target = "inspectionResults", source = "inspectionResults")
     BikeResponseDTO toDto(Bike bike);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "customer", ignore = true)
+    @Mapping(target = "inspectionResults", ignore = true)
+    @Mapping(target = "checks", ignore = true)
+    Bike toEntityForUpdate(BikeUpdateDTO bikeUpdateDTO);
+
     @Named("mapCustomerId")
     default Customer mapCustomerId(Integer customerId) {
         if (customerId == null) {

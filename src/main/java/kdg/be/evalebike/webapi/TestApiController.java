@@ -34,8 +34,13 @@ public class TestApiController {
     }
 
     @PostMapping("/send-done")
-    public ResponseEntity<String> sendDoneRequest(@RequestBody MinimalTestRequestDTO testRequest) {
-        return testService.sendDoneRequest(testRequest);
+    public ResponseEntity<Integer> sendDoneRequest(@RequestBody MinimalTestRequestDTO testR) {
+        return testService.sendDoneRequest(testR);
+    }
+
+    @GetMapping("/test-report/{testExecutionId}")
+    public ResponseEntity<Map<String, Object>> getTestReport(@PathVariable Integer testExecutionId) {
+        return testService.getTestReport(testExecutionId);
     }
 
     @GetMapping("/techniciantestresult/{id}")
@@ -43,20 +48,11 @@ public class TestApiController {
         return testService.getTechnicianTestResult(id);
     }
 
-    @GetMapping("/test-report")
-    public ResponseEntity<Map<String, Object>> getTestReport() {
-        return testService.getTestReport();
+    @GetMapping("/test-status/{testExecutionId}") // Updated to accept testExecutionId
+    public ResponseEntity<Map<String, Object>> checkTestStatus(@PathVariable Integer testExecutionId) {
+        return testService.checkTestStatus(testExecutionId);
     }
 
-    @GetMapping("/get-test-id")
-    public ResponseEntity<String> getTestId() {
-        return testService.getTestId();
-    }
-
-    @GetMapping("/test-status")
-    public ResponseEntity<Map<String, Object>> checkStatus() {
-        return testService.checkTestStatus();
-    }
 
     @GetMapping("/tests/{id}/customer/pdf")
     public ResponseEntity<byte[]> exportTestToPdf(@PathVariable Integer id) {

@@ -11,7 +11,6 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleBtn.setAttribute('title', isExpanded ? 'Hide Info' : 'More Info');
     });
 
-
     // Get rating text element (must come before using it!)
     const ratingTextEl = document.getElementById('rating-text');
     const batteryScore = ratingTextEl.dataset.batteryScore;
@@ -20,12 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Inject actual scores into details section
     document.getElementById('battery-score').textContent = batteryScore ?? '--';
     document.getElementById('deviation-score').textContent = deviationScore ?? '--';
-
-    // QR Code generation
-    const qrImage = document.getElementById('qrCodeImage');
-    const currentURL = window.location.href;
-    const qrAPI = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(currentURL)}&size=250x250`;
-    qrImage.src = qrAPI;
 
     // Rating animation
     const rating = ratingTextEl.dataset.rating;

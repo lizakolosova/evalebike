@@ -5,6 +5,7 @@ import kdg.be.evalebike.domain.Admin;
 import kdg.be.evalebike.domain.UserStatus;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.AdminRepository;
+import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.service.AdminService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,10 +22,12 @@ public class AdminServiceImpl implements AdminService {
 
     private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LocationRepository locationRepository;
 
-    public AdminServiceImpl(AdminRepository adminRepository, PasswordEncoder passwordEncoder) {
+    public AdminServiceImpl(AdminRepository adminRepository, PasswordEncoder passwordEncoder, LocationRepository locationRepository) {
         this.adminRepository = adminRepository;
         this.passwordEncoder = passwordEncoder;
+        this.locationRepository = locationRepository;
     }
 
     @Override
@@ -65,6 +68,7 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     public void remove(int id) {
+        locationRepository.deleteByAdminId(id);
         adminRepository.deleteById(id);
     }
 

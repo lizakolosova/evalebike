@@ -8,7 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script defer src="/js/completedtest.js"></script>
+    <script src="/js/completedtest.js"></script>
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
     <meta name="_csrf" th:content="${_csrf.token}"/>
@@ -52,6 +52,10 @@
                         </a>
                         <button id="showDeviationBtn" class="btn btn-success">
                             <i class="fas fa-ruler-combined me-1"></i> Show Deviation
+                        </button>
+                        <!-- NEW: Button to open the Inspection & Functional Checks modal -->
+                        <button type="button" class="btn btn-info btn-lg" id="showChecksButton" style="margin-left: 10px;">
+                            <i class="fas fa-clipboard-check me-2"></i> Show Checks
                         </button>
                     </div>
                 </div>
@@ -175,6 +179,31 @@
         </div>
     </div>
 </div>
+
+<!-- NEW: Functional Checks and Inspection Results Modal -->
+<div class="modal fade" id="functionalChecksModal" tabindex="-1" aria-labelledby="functionalChecksModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="functionalChecksModalLabel"><i class="fas fa-clipboard-check me-2"></i>Inspection & Functional Checks</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h4 class="mb-3"><i class="fas fa-search me-2"></i>Inspection Results</h4>
+                <div id="inspectionResultsContent" class="mb-4">
+                    <!-- Inspection results will be loaded here by JavaScript -->
+                </div>
+
+                <h4 class="mb-3"><i class="fas fa-tasks me-2"></i>Functional Checks</h4>
+                <div id="functionalChecksContent">
+                    <!-- Functional checks will be loaded here by JavaScript -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 </body>

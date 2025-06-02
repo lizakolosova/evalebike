@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    // Function to set theme
     function setTheme(theme) {
         if (theme === 'dark') {
             body.classList.add('dark-mode');
@@ -23,11 +22,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Set theme from localStorage (default to dark)
     let currentTheme = localStorage.getItem('theme') || 'dark';
     setTheme(currentTheme);
 
-    // Light mode button click
     lightModeBtn.addEventListener('click', function() {
         console.log('Light mode button clicked');
         currentTheme = 'light';
@@ -35,7 +32,6 @@ document.addEventListener('DOMContentLoaded', function() {
         setTheme(currentTheme);
     });
 
-    // Dark mode button click
     darkModeBtn.addEventListener('click', function() {
         console.log('Dark mode button clicked');
         currentTheme = 'dark';

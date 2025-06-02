@@ -2,9 +2,11 @@ package kdg.be.evalebike.service.implementation;
 
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.Bench;
+import kdg.be.evalebike.domain.Location;
 import kdg.be.evalebike.exception.BenchAlreadyOccupiedException;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.BenchRepository;
+import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.service.BenchService;
 import org.springframework.stereotype.Service;
 
@@ -16,8 +18,11 @@ public class BenchServiceImpl implements BenchService {
 
     private final BenchRepository benchRepository;
 
-    public BenchServiceImpl(BenchRepository benchRepository) {
+    private final LocationRepository locationRepository;
+
+    public BenchServiceImpl(BenchRepository benchRepository, LocationRepository locationRepository) {
         this.benchRepository = benchRepository;
+        this.locationRepository = locationRepository;
     }
 
     @Override
@@ -94,5 +99,14 @@ public class BenchServiceImpl implements BenchService {
         } else {
             return benchRepository.findByAdminIdAndIsActive(adminId, status);
         }
+    }
+
+    @Override
+    public Bench add(int locationId) {
+        Bench bench = new Bench();
+        bench.setActive(false);
+        Location location = locationRepository.findById(locationId).orElseThrow(NullPointerException::new);
+        bench.setLocation(location);
+        return benchRepository.save(bench);
     }
 }

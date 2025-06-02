@@ -83,26 +83,31 @@
                     </a>
                 </th:block>
 
-                <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
-                    <a th:href="@{/technicians/main-page}" class="list-group-item list-group-item-action">
-                        <i class="fas fa-wrench me-2"></i> Technician Dashboard
-                    </a>
-                </th:block>
-                <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
-                    <a th:href="@{/technicians/history}" class="list-group-item list-group-item-action">
-                        <i class="fas fa-clock-rotate-left me-2"></i> Test History
-                    </a>
-                </th:block>
-                <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
-                    <a th:href="@{/technicians/customer}" class="list-group-item list-group-item-action">
-                        <i class="fas fa-flask me-2"></i> Run Tests
-                    </a>
-                </th:block>
-                <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
-                    <a th:href="@{/technicians/account}" class="list-group-item list-group-item-action">
-                        <i class="fas fa-user-tie me-2"></i> Account Overview
-                    </a>
-                </th:block>
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
+                        <a th:href="@{/technicians/main-page}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-wrench me-2"></i> Technician Dashboard
+                        </a>
+                    </th:block>
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
+                        <a th:href="@{/technicians/history}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-clock-rotate-left me-2"></i> Test History
+                        </a>
+                    </th:block>
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
+                        <a th:href="@{/technicians/customer}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-flask me-2"></i> Run Tests
+                        </a>
+                    </th:block>
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
+                        <a th:href="@{/technicians/account}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-tie me-2"></i> Account Overview
+                        </a>
+                    </th:block>
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
+                        <a th:href="@{/technicians/bikes}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-flask me-2"></i> View Bikes
+                        </a>
+                    </th:block>
 
                 <th:block th:if="${#authorization.expression('hasAnyRole(''CUSTOMER'')')}">
                     <a th:href="@{/customers/main-page}" class="list-group-item list-group-item-action">

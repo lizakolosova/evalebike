@@ -17,6 +17,7 @@ document.getElementById('register-customer-form').addEventListener('submit', asy
         method: "POST",
         headers: {
             "Content-Type": "application/json",
+            "Accept": "application/json",
             [csrfHeaderName]: csrfToken
         },
         body: JSON.stringify(customerData)
