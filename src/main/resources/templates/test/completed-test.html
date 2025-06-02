@@ -37,24 +37,23 @@
 
                 <div th:unless="${noTests}">
                     <div class="d-flex align-items-center gap-2 mt-4">
-                        <a class="btn btn-primary" th:href="@{/technicians/history}">
+                        <a class="btn btn-primary btn-sm" th:href="@{/technicians/history}">
                             <i class="fas fa-arrow-left"></i> Back
                         </a>
-                        <a class="btn btn-success"
+                        <a class="btn btn-success btn-sm"
                            th:href="@{'/api/tests/' + ${testId} + '/test/pdf'}"
                            style="margin-left: 10px;">
                             <i class="fas fa-file-pdf"></i> Export PDF
                         </a>
-                        <a class="btn btn-success"
-                           id="sendPdfByMailBtn"
-                           style="margin-left: 10px;">
+                        <a class="btn btn-success btn-sm"
+                           id="sendPdfByMailBtn">
                             <i class="fas fa-envelope"></i> Send PDF to Customer
                         </a>
-                        <button id="showDeviationBtn" class="btn btn-success">
+                        <button id="showDeviationBtn" class="btn btn-success btn-sm">
                             <i class="fas fa-ruler-combined me-1"></i> Show Deviation
                         </button>
-                        <!-- NEW: Button to open the Inspection & Functional Checks modal -->
-                        <button type="button" class="btn btn-info btn-lg" id="showChecksButton" style="margin-left: 10px;">
+
+                        <button type="button" class="btn btn-success btn-sm" id="showChecksButton">
                             <i class="fas fa-clipboard-check me-2"></i> Show Checks
                         </button>
                     </div>

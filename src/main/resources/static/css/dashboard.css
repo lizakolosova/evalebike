@@ -99,6 +99,14 @@ main {
     margin-bottom: 0;
 }
 
+.no-selection-text {
+    color: var(--text-three) !important;
+}
+
+.basic-info {
+    color: black;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
     .dashboard-header .d-flex {
