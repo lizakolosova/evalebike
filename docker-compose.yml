@@ -10,6 +10,5 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://dbteam3.postgres.database.azure.com:5432/postgres
       - SPRING_DATASOURCE_USERNAME=team3admin
       - SPRING_DATASOURCE_PASSWORD=int42025.
-
 volumes:
   db-data:
