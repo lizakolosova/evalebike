@@ -3,10 +3,9 @@ let showNormalized = false;
 let rawData = [];
 let normalizedData = [];
 let allCriteria = [];
+let currentTestData = null;
 
-const colorPalette = [
-    'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'brown', 'pink', 'gray', 'teal'
-];
+const colorPalette = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'brown', 'pink', 'gray', 'teal'];
 
 document.addEventListener('DOMContentLoaded', function () {
     const testId = window.location.pathname.split('/').pop();
@@ -14,21 +13,38 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.getElementById('toggleViewButton').addEventListener('click', toggleView);
 
-    document.getElementById('toggleNormalizationButton').addEventListener('click', function() {
+    document.getElementById('toggleNormalizationButton').addEventListener('click', function () {
         showNormalized = !showNormalized;
         this.innerHTML = showNormalized
             ? '<i class="fas fa-sliders-h me-2"></i> Show Raw Values'
             : '<i class="fas fa-sliders-h me-2"></i> Show Normalized Values';
 
-        const dropdown = document.getElementById('criteriaDropdown');
-        const selectedCriteria = Array.from(dropdown.selectedOptions).map(option => option.value);
+        const selectedCriteria = Array.from(document.getElementById('criteriaDropdown').selectedOptions).map(option => option.value);
         const ctx = document.getElementById('resultChart').getContext('2d');
-        updateChartAndTable(
-            showNormalized ? normalizedData : rawData,
-            selectedCriteria,
-            ctx
-        );
+        updateChartAndTable(showNormalized ? normalizedData : rawData, selectedCriteria, ctx);
     });
+
+    document.getElementById('showDeviationBtn').addEventListener('click', function () {
+        const vibrationValue = document.getElementById('deviationVibration').textContent || 'N/A';
+        document.getElementById('modalDeviationVibration').textContent = vibrationValue;
+
+        const modal = new bootstrap.Modal(document.getElementById('deviationModal'));
+        modal.show();
+    });
+
+    const showChecksButton = document.getElementById('showChecksButton');
+    if (showChecksButton) {
+        showChecksButton.addEventListener('click', function() {
+            if (currentTestData) {
+                populateChecksModal(currentTestData.inspectionResults, currentTestData.functionalChecks);
+                const modal = new bootstrap.Modal(document.getElementById('functionalChecksModal'));
+                modal.show();
+            } else {
+                console.warn("Test data not available yet for modal.");
+            }
+        });
+    }
+
 });
 
 const timeOptions = {
@@ -44,8 +60,7 @@ const timeOptions = {
 function getSelectedInterval() {
     const slider = document.getElementById('timeFilterRange');
     const value = parseInt(slider.value);
-    const seconds = timeOptions[value] || 'All';
-    return seconds;
+    return timeOptions[value] || 'All';
 }
 
 function fetchTestResult(testId) {
@@ -54,7 +69,15 @@ function fetchTestResult(testId) {
     document.getElementById('errorMessage').style.display = 'none';
 
     fetch(`/api/techniciantestresult/${testId}`)
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) {
+                // If response is not OK, try to read error message from body
+                return response.json().then(errorData => {
+                    throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                });
+            }
+            return response.json();
+        })
         .then(data => {
             if (data.error) {
                 document.getElementById('loadingSpinner').style.display = 'none';
@@ -64,25 +87,31 @@ function fetchTestResult(testId) {
                 document.getElementById('loadingSpinner').style.display = 'none';
                 document.getElementById('resultSection').style.display = 'block';
 
-                // Store data for toggling
                 rawData = data.resultData;
                 allCriteria = [...new Set(rawData.map(result => result.column))];
                 normalizedData = normalizeData(rawData, allCriteria);
 
                 populateResultGraphAndTable(rawData);
 
+                // Store the fetched data globally for modal use
+                currentTestData = data; // Store data in the global variable
+
+                // Fill Customer & Bike Details
                 document.getElementById('customerName').textContent = data.customer.name;
                 document.getElementById('customerPhone').textContent = data.customer.phoneNumber;
                 document.getElementById('bikeBrand').textContent = data.bike.brand;
                 document.getElementById('bikeMotorType').textContent = data.bike.motorType;
                 document.getElementById('bikeDescription').textContent = data.bike.description;
+
+                // Fill Deviation Details
+                document.getElementById('deviationVibration').textContent = data.deviationVibration ?? 'N/A';
             }
         })
         .catch(error => {
             console.error('Error fetching test result:', error);
             document.getElementById('loadingSpinner').style.display = 'none';
             document.getElementById('errorMessage').style.display = 'block';
-            document.getElementById('errorText').textContent = 'Error loading test result data.';
+            document.getElementById('errorText').textContent = 'Error loading test result data: ' + error.message;
         });
 }
 
@@ -98,32 +127,23 @@ function populateResultGraphAndTable(resultData) {
     });
 
     const ctx = document.getElementById('resultChart').getContext('2d');
-
     if (allCriteria.length > 0) {
         dropdown.options[0].selected = true;
         updateChartAndTable(resultData, [allCriteria[0]], ctx);
     }
 
     dropdown.addEventListener('change', function () {
-        const selectedCriteria = Array.from(dropdown.selectedOptions).map(option => option.value);
-        updateChartAndTable(
-            showNormalized ? normalizedData : rawData,
-            selectedCriteria,
-            ctx
-        );
+        const selectedCriteria = Array.from(this.selectedOptions).map(option => option.value);
+        updateChartAndTable(showNormalized ? normalizedData : rawData, selectedCriteria, ctx);
     });
 
     document.getElementById('timeFilterRange').addEventListener('input', () => {
-        const seconds = getSelectedInterval();
-        const label = document.getElementById('rangeValueLabel');
-        label.textContent = seconds === 'All' ? 'All' : `${seconds} seconds`;
+        document.getElementById('rangeValueLabel').textContent = getSelectedInterval() === 'All'
+            ? 'All'
+            : `${getSelectedInterval()} seconds`;
 
-        const selectedCriteria = Array.from(document.getElementById('criteriaDropdown').selectedOptions).map(opt => opt.value);
-        updateChartAndTable(
-            showNormalized ? normalizedData : rawData,
-            selectedCriteria,
-            ctx
-        );
+        const selectedCriteria = Array.from(dropdown.selectedOptions).map(opt => opt.value);
+        updateChartAndTable(showNormalized ? normalizedData : rawData, selectedCriteria, ctx);
     });
 }
 
@@ -131,19 +151,20 @@ function updateChartAndTable(data, criteria, ctx) {
     const intervalSec = getSelectedInterval();
     const labels = new Set();
     const datasets = [];
-    const allBuckets = {};
+    const allBuckets = {}; // To store bucketed data for table
 
     criteria.forEach((criterion, index) => {
         const filteredData = data.filter(result => result.column === criterion);
-        let chartData = [];
-        let buckets = {};
-
         if (filteredData.length === 0) return;
 
+        let chartData = [];
+        let buckets = {};
         if (intervalSec === 'All') {
             chartData = filteredData.map(item => convertToAppropriateType(item.value));
+            // Generate labels for each data point
             filteredData.forEach((_, i) => labels.add(`Point ${i + 1}`));
         } else {
+            // Bucket data by time interval
             const start = new Date(filteredData[0].timestamp).getTime();
             filteredData.forEach(item => {
                 const time = new Date(item.timestamp).getTime();
@@ -152,17 +173,18 @@ function updateChartAndTable(data, criteria, ctx) {
                 buckets[bucketIndex].push(convertToAppropriateType(item.value));
             });
 
+            // Calculate average for each bucket for chart data
             chartData = Object.keys(buckets).map(bucket => {
                 const values = buckets[bucket];
-                const avg = values.reduce((a, b) => a + b, 0) / values.length;
-                return avg;
+                return values.reduce((a, b) => a + b, 0) / values.length;
             });
 
+            // Generate labels for each interval
             for (let i = 0; i < chartData.length; i++) {
                 labels.add(`Interval ${i + 1}`);
             }
 
-            allBuckets[criterion] = buckets;
+            allBuckets[criterion] = buckets; // Store buckets for table
         }
 
         datasets.push({
@@ -176,20 +198,11 @@ function updateChartAndTable(data, criteria, ctx) {
     });
 
     const finalLabels = Array.from(labels);
-
     if (!currentChart) {
         currentChart = new Chart(ctx, {
             type: 'line',
-            data: {
-                labels: finalLabels,
-                datasets: datasets
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            }
+            data: { labels: finalLabels, datasets: datasets },
+            options: { responsive: true, scales: { y: { beginAtZero: true } } }
         });
     } else {
         currentChart.data.labels = finalLabels;
@@ -205,40 +218,18 @@ function updateTable(allData, allBuckets, intervalSec, selectedCriteria) {
     tableBody.innerHTML = '';
 
     if (intervalSec === 'All') {
-        allData
-            .filter(result => selectedCriteria.includes(result.column))
-            .forEach(result => {
-                const row = document.createElement('tr');
-                const columnCell = document.createElement('td');
-                columnCell.textContent = result.column;
-                const valueCell = document.createElement('td');
-                let value = result.value;
-                if (value === 'true' || value === 'false') {
-                    value = value === 'true' ? 'True' : 'False';
-                }
-                valueCell.textContent = showNormalized && typeof value === 'number'
-                    ? Number(value).toFixed(3)
-                    : value;
-                row.appendChild(columnCell);
-                row.appendChild(valueCell);
-                tableBody.appendChild(row);
-            });
+        allData.filter(r => selectedCriteria.includes(r.column)).forEach(result => {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>${result.column}</td><td>${formatValue(result.value)}</td>`;
+            tableBody.appendChild(row);
+        });
     } else {
         selectedCriteria.forEach(criterion => {
             const buckets = allBuckets[criterion] || {};
-            Object.keys(buckets).forEach(bucketIndex => {
-                const values = buckets[bucketIndex];
+            Object.entries(buckets).forEach(([bucketIndex, values]) => {
                 const avg = values.reduce((a, b) => a + b, 0) / values.length;
-
                 const row = document.createElement('tr');
-                const columnCell = document.createElement('td');
-                columnCell.textContent = `${criterion} - Interval ${parseInt(bucketIndex) + 1} (${intervalSec}s)`;
-                const valueCell = document.createElement('td');
-                valueCell.textContent = showNormalized
-                    ? avg.toFixed(3)
-                    : avg.toFixed(2);
-                row.appendChild(columnCell);
-                row.appendChild(valueCell);
+                row.innerHTML = `<td>${criterion} - Interval ${+bucketIndex + 1} (${intervalSec}s)</td><td>${avg.toFixed(2)}</td>`;
                 tableBody.appendChild(row);
             });
         });
@@ -248,13 +239,11 @@ function updateTable(allData, allBuckets, intervalSec, selectedCriteria) {
 function normalizeData(data, criteria) {
     const normalized = [];
     criteria.forEach(criterion => {
-        const values = data
-            .filter(r => r.column === criterion)
-            .map(r => parseFloat(r.value));
+        const values = data.filter(r => r.column === criterion).map(r => parseFloat(r.value)).filter(v => !isNaN(v));
         const min = Math.min(...values);
         const max = Math.max(...values);
         data.filter(r => r.column === criterion).forEach(r => {
-            let normValue = (parseFloat(r.value) - min) / (max - min || 1);
+            let normValue = (parseFloat(r.value) - min) / (max - min || 1); // Avoid division by zero
             normalized.push({ ...r, value: normValue });
         });
     });
@@ -265,8 +254,7 @@ function convertToAppropriateType(value) {
     if (value === 'true') return 1;
     if (value === 'false') return 0;
     const numValue = parseFloat(value);
-    if (!isNaN(numValue)) return numValue;
-    return value;
+    return isNaN(numValue) ? value : numValue;
 }
 
 function getColorByIndex(index) {
@@ -276,15 +264,73 @@ function getColorByIndex(index) {
 function toggleView() {
     const graphSection = document.getElementById('graphSection');
     const tableSection = document.getElementById('tableSection');
+    const toggleButton = document.getElementById('toggleViewButton');
     const isTableVisible = tableSection.style.display !== 'none';
 
     if (isTableVisible) {
         graphSection.style.display = 'block';
         tableSection.style.display = 'none';
-        document.getElementById('toggleViewButton').textContent = 'Show Table';
+        toggleButton.innerHTML = '<i class="fas fa-eye me-2"></i> Show Table';
     } else {
         graphSection.style.display = 'none';
         tableSection.style.display = 'block';
-        document.getElementById('toggleViewButton').textContent = 'Show Graph';
+        toggleButton.innerHTML = '<i class="fas fa-chart-line me-2"></i> Show Graph';
+    }
+}
+
+function formatValue(value) {
+    if (value === 'true') return 'True';
+    if (value === 'false') return 'False';
+    return showNormalized && typeof value === 'number' ? Number(value).toFixed(3) : value;
+}
+
+function populateChecksModal(inspectionResults, componentStatusesList) {
+    const inspectionContentDiv = document.getElementById('inspectionResultsContent');
+    const functionalChecksContentDiv = document.getElementById('functionalChecksContent');
+
+    inspectionContentDiv.innerHTML = '';
+    functionalChecksContentDiv.innerHTML = '';
+
+    if (inspectionResults && Object.keys(inspectionResults).length > 0) {
+        let inspectionHtml = '<ul class="list-group list-group-flush">';
+        for (const key in inspectionResults) {
+            if (inspectionResults.hasOwnProperty(key)) {
+                inspectionHtml += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <strong>${key}:</strong>
+                                    <span>${inspectionResults[key]}</span>
+                                  </li>`;
+            }
+        }
+        inspectionHtml += '</ul>';
+        inspectionContentDiv.innerHTML = inspectionHtml;
+    } else {
+        inspectionContentDiv.innerHTML = '<p class="text-muted">No inspection results available.</p>';
+    }
+
+    if (componentStatusesList && componentStatusesList.length > 0) {
+        let functionalChecksHtml = `<div class="card mb-3">
+                                        <div class="card-header bg-light">
+                                            <strong>Latest Functional Check Components:</strong>
+                                        </div>
+                                        <ul class="list-group list-group-flush">`;
+        componentStatusesList.forEach(status => { // Iterate directly over the list of statuses
+            functionalChecksHtml += `<li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>${status.component}:</span>
+                                        <span class="badge ${getStatusBadgeClass(status.status)}">${status.status}</span>
+                                    </li>`;
+        });
+        functionalChecksHtml += `</ul></div>`;
+        functionalChecksContentDiv.innerHTML = functionalChecksHtml;
+    } else {
+        functionalChecksContentDiv.innerHTML = '<p class="text-muted">No functional check component statuses available.</p>';
+    }
+}
+
+function getStatusBadgeClass(status) {
+    switch (status) {
+        case 'WORKING': return 'bg-success';
+        case 'BROKEN': return 'bg-danger';
+        case 'NOT APPLICABLE': return 'bg-secondary';
+        default: return 'bg-info'; // Fallback for unknown status
     }
 }

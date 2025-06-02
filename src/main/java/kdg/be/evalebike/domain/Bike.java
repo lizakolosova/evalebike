@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
 import java.util.Map;
 
 @Setter
@@ -49,14 +50,26 @@ public class Bike {
     @Column(name = "engine_torque")
     private Double engineTorque;
 
+    @Column(name="vibration_min")
+    private Double vibrMin;
+
+    @Column(name="vibration_max")
+    private Double vibrMax;
+
     @ElementCollection
     @CollectionTable(name = "bike_inspection_results", joinColumns = @JoinColumn(name = "bike_id"))
     @MapKeyColumn(name = "inspection_type")
     @Column(name = "inspection_result")
-    private Map<String, Integer> inspectionResults; //visual inspection
+    private Map<String, Integer> inspectionResults;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "bike", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<BikeFunctionalCheck> checks;
 
     @Override
     public String toString() {
         return "BIKE: " + this.id + " , " + this.motorType + " , " + this.brand + " , " + this.description;
     }
+
+    @OneToMany(mappedBy = "bike", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<BikeTestExecution> testExecutions;
 }

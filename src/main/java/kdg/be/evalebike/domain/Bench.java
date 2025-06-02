@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
-import java.util.Set;
 
 @Getter
 @Setter
@@ -28,4 +27,11 @@ public class Bench {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "location_id", referencedColumnName = "id")
     private Location location;
+
+    @OneToMany(mappedBy ="bench", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<ErrorLog> errorLogs;
+
+    @OneToMany(mappedBy ="bench", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true )
+    private List<ActivityLog> activityLogs;
+
 }

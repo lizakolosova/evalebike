@@ -20,10 +20,17 @@ public class TestController {
         this.testExecutionService = testExecutionService;
     }
 
-    @GetMapping("/completedtest/{id}")
+    @GetMapping("/{id}")
     public ModelAndView showCompletedTest(@PathVariable Integer id) {
-        ModelAndView modelAndView = new ModelAndView("test/completedtest");
+        ModelAndView modelAndView = new ModelAndView("test/completed-test");
         modelAndView.addObject("testId", id);
+        return modelAndView;
+    }
+
+    @GetMapping("/no-tests")
+    public ModelAndView showNoTestsPage() {
+        ModelAndView modelAndView = new ModelAndView("test/completed-test");
+        modelAndView.addObject("noTests", true);
         return modelAndView;
     }
 

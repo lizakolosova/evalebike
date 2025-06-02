@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 const form = document.querySelector('#add-admin-form');
 form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -22,13 +23,13 @@ form.addEventListener('submit', async e => {
     if (response.status === 201) {
         const data = await response.json();
         console.log('Admin created successfully:', data);
-        alert('Admin created successfully!');
+        Toast.showSuccess('Admin created successfully!');
         sessionStorage.setItem('shouldReload', 'true');
         window.history.back();
     } else {
         const errorData = await response.json();
         console.error('Failed to create admin:', errorData);
-        alert(`Failed to create admin: ${errorData.message || 'Unknown error'}`);
+        Toast.showError(`Failed to create admin: ${errorData.message || 'Unknown error'}`);
     }
 });
 

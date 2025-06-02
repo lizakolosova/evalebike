@@ -1,57 +1,52 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 const approveButton = document.querySelectorAll(".approve-btn")
 const rejectButton = document.querySelectorAll(".reject-btn")
 
-
-// Function to handle approve action
 approveButton.forEach(button => {
     button.addEventListener('click', async (evt) => {
-        evt.preventDefault();  // Prevent default action (if any)
+        evt.preventDefault();
 
-        // Get the user ID from the data-id attribute
         const userId = button.getAttribute('data-id');
 
         try {
-            const response = await fetch(`/api/superAdmin/approve/${userId}`, {
+            const response = await fetch(`/api/superadmins/approve/${userId}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    "Accept": "application/json",
                     [csrfHeaderName]: csrfToken
                 }
 
             });
 
             if (response.ok) {
-                alert('User approved successfully');
-                // Update status in the UI without reload
+                Toast.showSuccess('User approved successfully');
                 const row = button.closest('tr');
                 row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
 
-                // Hide approve and reject buttons after approval
                 row.querySelectorAll(".approve-btn, .reject-btn").forEach(btn => {
-                    btn.style.display = 'none';  // Hide the buttons
+                    btn.style.display = 'none';
                 });
             } else {
-                alert('Error: User could not be approved.');
+                Toast.showError('Error: User could not be approved.');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Error: Could not approve the user.');
+            Toast.showError('Error: Could not approve the user.');
         }
     });
 });
 
-// Function to handle reject action
 rejectButton.forEach(button => {
     button.addEventListener('click', async (evt) => {
-        evt.preventDefault();  // Prevent default action (if any)
+        evt.preventDefault();
 
-        // Get the user ID from the data-id attribute
         const userId = button.getAttribute('data-id');
 
         try {
-            const response = await fetch(`/api/superAdmin/reject/${userId}`, {
+            const response = await fetch(`/api/superadmins/reject/${userId}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -62,22 +57,20 @@ rejectButton.forEach(button => {
 
             if (response.ok) {
 
-                alert('User approved successfully');
-                // Update status in the UI without reload
+                Toast.showSuccess('User approved successfully');
                 const row = button.closest('tr');
                 row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
 
-                // Hide approve and reject buttons after approval
                 row.querySelectorAll(".approve-btn, .reject-btn").forEach(btn => {
-                    btn.style.display = 'none';  // Hide the buttons
+                    btn.style.display = 'none';
                 });
 
             } else {
-                alert('Error: User could not be rejected.');
+                Toast.showError('Error: User could not be rejected.');
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('Error: Could not reject the user.');
+            Toast.showError('Error: Could not reject the user.');
         }
     });
 });

@@ -105,7 +105,7 @@ Accept: application/json
 Content-Type: application/json
 
 {
-"bikeId": 1,
+"bikeId": 2,
 "componentStatuses": {
   "REAR_LIGHT": "WORKING",
   "REAR_BRAKE": "WORKING",

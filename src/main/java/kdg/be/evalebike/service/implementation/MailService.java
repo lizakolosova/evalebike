@@ -21,7 +21,7 @@ public class MailService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
         message.setSubject("Set your password");
-        message.setText("Hello,\n\nClick the link below to set your password:\n" + link + "\n\nThis link expires in 24 hours.");
+        message.setText("Hello,\n\nClick the link below to set your password:\n" + link + "\n\nThis link expires in 2 hours.");
         mailSender.send(message);
     }
 

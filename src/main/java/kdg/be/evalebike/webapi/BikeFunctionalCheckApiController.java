@@ -33,7 +33,7 @@ public class BikeFunctionalCheckApiController {
 
         BikeFunctionalCheck check = FunctionalCheckMapper.fromDto(request, bike);
 
-        BikeFunctionalCheck saved = checkService.createCheck(check);
+        BikeFunctionalCheck saved = checkService.createCheck(check, request.componentStatuses());
 
         return ResponseEntity.ok("Check saved with ID: " + saved.getId());
     }

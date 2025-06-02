@@ -5,7 +5,6 @@ import kdg.be.evalebike.domain.Customer;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
-
 @Mapper(componentModel = "spring")
 public interface BikeMapper {
 
@@ -16,6 +15,8 @@ public interface BikeMapper {
     @Mapping(target = "enginePowerMax", source = "enginePowerMax")
     @Mapping(target = "enginePowerNominal", source = "enginePowerNominal")
     @Mapping(target = "engineTorque", source = "engineTorque")
+    @Mapping(target = "vibrMin", source = "vibrMin")
+    @Mapping(target = "vibrMax", source = "vibrMax")
     @Mapping(target = "inspectionResults", source = "inspectionResults")
     Bike toEntity(BikeAddedDTO dto);
 
@@ -25,8 +26,16 @@ public interface BikeMapper {
     @Mapping(target = "enginePowerMax", source = "enginePowerMax")
     @Mapping(target = "enginePowerNominal", source = "enginePowerNominal")
     @Mapping(target = "engineTorque", source = "engineTorque")
+    @Mapping(target = "vibrMin", source = "vibrMin")
+    @Mapping(target = "vibrMax", source = "vibrMax")
     @Mapping(target = "inspectionResults", source = "inspectionResults")
     BikeResponseDTO toDto(Bike bike);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "customer", ignore = true)
+    @Mapping(target = "inspectionResults", ignore = true)
+    @Mapping(target = "checks", ignore = true)
+    Bike toEntityForUpdate(BikeUpdateDTO bikeUpdateDTO);
 
     @Named("mapCustomerId")
     default Customer mapCustomerId(Integer customerId) {

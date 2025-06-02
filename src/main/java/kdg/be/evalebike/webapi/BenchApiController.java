@@ -1,7 +1,9 @@
 package kdg.be.evalebike.webapi;
 
+import jakarta.validation.Valid;
 import kdg.be.evalebike.domain.Bench;
 import kdg.be.evalebike.service.BenchService;
+import kdg.be.evalebike.webapi.dto.bench.AddBenchDTO;
 import kdg.be.evalebike.webapi.dto.bench.BenchDTO;
 import kdg.be.evalebike.webapi.dto.bench.BenchMapper;
 import org.springframework.http.HttpStatus;
@@ -36,7 +38,7 @@ public class BenchApiController {
     }
 
 
-    @GetMapping("/get-bench") //how do you get id??
+    @GetMapping("/get-bench")
     public ResponseEntity<BenchDTO> getAvailableBench() {
         Bench availableBench = benchService.getAvailableBench();
         if (availableBench == null) {
@@ -45,7 +47,7 @@ public class BenchApiController {
         return ResponseEntity.ok(benchMapper.toBenchDto(availableBench));
     }
 
-    @PostMapping("/occupy-bench")
+    @PatchMapping("/occupy-bench")
     public ResponseEntity<BenchDTO> occupyBench(@RequestBody BenchDTO benchDTO) {
         Bench occupiedBench = benchService.occupyBench(benchDTO.id());
         if (occupiedBench == null) {
@@ -54,7 +56,7 @@ public class BenchApiController {
         return ResponseEntity.ok(benchMapper.toBenchDto(occupiedBench));
     }
 
-    @PostMapping("/{id}")
+    @PatchMapping("/{id}")
     public ResponseEntity<String> releaseBench(@PathVariable Integer id) {
         boolean resp = benchService.releaseBench(id);
         if (!resp) {
@@ -62,4 +64,17 @@ public class BenchApiController {
         }
         return ResponseEntity.ok("Bench removed!");
     }
+
+    @PostMapping()
+    public ResponseEntity<BenchDTO> add(@RequestBody @Valid final AddBenchDTO addBenchDTO) {
+
+        Bench bench = benchService.add(
+                addBenchDTO.locationId()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(benchMapper.toBenchDto(bench));
+    }
+
 }
+

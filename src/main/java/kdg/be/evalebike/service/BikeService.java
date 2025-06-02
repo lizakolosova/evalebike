@@ -16,4 +16,7 @@ public interface BikeService {
     List<Bike> getBikesByTechnicianId(Integer customerId);
     Set<String> getMotorTypesByTechnicianId(Integer technicianId);
     Set<String> getBrandsForTechnician(Integer customerId);
+
+    Bike updateBike(Bike update);
+    Bike findByID(Integer id);
 }

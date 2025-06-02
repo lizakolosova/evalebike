@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import kdg.be.evalebike.domain.*;
 import kdg.be.evalebike.exception.NotFoundException;
@@ -26,15 +27,14 @@ public class UserAccountServiceImpl implements UserAccountService {
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final MailService mailService;
+    private final HttpServletRequest request;
 
-    public UserAccountServiceImpl(UserAccountRepository userAccountRepository,
-                                  PasswordResetTokenRepository tokenRepository,
-                                  PasswordEncoder passwordEncoder,
-                                  MailService mailService) {
+    public UserAccountServiceImpl(UserAccountRepository userAccountRepository, PasswordResetTokenRepository tokenRepository, PasswordEncoder passwordEncoder, MailService mailService, HttpServletRequest request) {
         this.userAccountRepository = userAccountRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.mailService = mailService;
+        this.request = request;
     }
 
     @Override
@@ -65,7 +65,7 @@ public class UserAccountServiceImpl implements UserAccountService {
     }
 
     @Override
-    public void sendPasswordSetupEmail(UserAccount user) {
+    public void sendPasswordEmail(UserAccount user) {
         String token = TokenUtil.generateToken();
         LocalDateTime expiry = LocalDateTime.now().plusHours(2);
         PasswordResetToken resetToken = new PasswordResetToken();
@@ -74,24 +74,27 @@ public class UserAccountServiceImpl implements UserAccountService {
         resetToken.setUser(user);
         tokenRepository.save(resetToken);
 
-        String link = "http://localhost:8080/users/set-password?token=" + token + "&userId=" + user.getId();
-        mailService.sendPasswordSetupEmail(user.getEmail(), link);
-        logger.info("Password setup email sent to user {}", user.getId());
+        String appUrl = request.getScheme() + "://" + request.getServerName()
+                + (request.getServerPort() == 80 || request.getServerPort() == 443 ? "" : ":" + request.getServerPort());
+
+        String link;
+        if (user.getPassword() == null) {
+            link = appUrl + "/users/set-password?token=" + token + "&userId=" + user.getId();
+            mailService.sendPasswordSetupEmail(user.getEmail(), link);
+            logger.info("Password setup email sent to user {}", user.getId());
+        } else {
+            link = appUrl + "/users/reset-password?token=" + token + "&userId=" + user.getId();
+            mailService.sendPasswordSetupEmail(user.getEmail(), link);
+            logger.info("Password reset email sent to user {}", user.getId());
+        }
     }
 
-    @Override
-    public void setInitialPassword(Long userId, String token, String newPassword) {
-        PasswordResetToken resetToken = tokenRepository.findByToken(token)
-                .orElseThrow(() -> new InvalidTokenException("Invalid token"));
 
-        if (resetToken.isUsed() || resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new InvalidTokenException("Token expired or used");
-        }
+    @Override
+    public void setInitialPassword(int userId, String token, String newPassword) {
+        PasswordResetToken resetToken = validatePasswordSetupToken(token, userId);
 
         UserAccount user = resetToken.getUser();
-        if (!user.getId().equals(userId.intValue())) {
-            throw new InvalidTokenException("Token does not belong to the specified user");
-        }
         user.setPassword(passwordEncoder.encode(newPassword));
         userAccountRepository.save(user);
 
@@ -102,35 +105,52 @@ public class UserAccountServiceImpl implements UserAccountService {
     }
 
     @Override
-    public void changePassword(UserAccount currentUser, String oldPassword, String newPassword) {
-        currentUser.setPassword(passwordEncoder.encode(newPassword));
-        userAccountRepository.save(currentUser);
-        logger.info("Password changed for user {}", currentUser.getId());
+    public void changePassword(int userId, String oldPassword, String newPassword, String token) {
+        PasswordResetToken resetToken = validatePasswordSetupToken(token, userId);
+
+        UserAccount user = resetToken.getUser();
+
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new InvalidTokenException("Current password is incorrect.");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userAccountRepository.save(user);
+
+        resetToken.setUsed(true);
+        tokenRepository.save(resetToken);
+
+        logger.info("Password changed for user {} using token", userId);
     }
 
     @Override
-    public Optional<String> validatePasswordSetupToken(String token, Integer userId) {
+    public PasswordResetToken validatePasswordSetupToken(String token, Integer userId) {
         Optional<PasswordResetToken> optionalToken = tokenRepository.findByToken(token);
 
         if (optionalToken.isEmpty()) {
-            return Optional.of("This password setup link is invalid.");
+            throw new InvalidTokenException("This password setup link is invalid.");
         }
 
         PasswordResetToken resetToken = optionalToken.get();
 
         if (!resetToken.getUser().getId().equals(userId)) {
-            return Optional.of("This link does not belong to the intended user.");
+            throw new InvalidTokenException("This link does not belong to the intended user.");
         }
 
         if (resetToken.isUsed()) {
-            return Optional.of("This link has already been used.");
+            throw new InvalidTokenException("This link has already been used.");
         }
 
         if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
-            return Optional.of("This password setup link has expired.");
+            throw new InvalidTokenException("This password setup link has expired.");
         }
 
-        return Optional.empty();
+        return resetToken;
+    }
+
+    @Override
+    public UserAccount findById(int id) {
+        return userAccountRepository.findById(id).orElseThrow(() -> new NotFoundException("User not found"));
     }
 }
 

@@ -5,12 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customer - eVALeBike</title>
 
-    <!-- Bootstrap & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
-
-    <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">>
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
@@ -20,39 +17,39 @@
 
 <div class="dashboard-container">
     <div class="container py-4">
-        <!-- Header -->
         <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center">
-            <h1 class="fw-bold">Test History</h1>
-            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
-                <i class="fas fa-filter me-2"></i> Filter
-            </button>
-        </div>
-
-        <!-- Test Cards -->
-        <div class="row g-4 center">
-            <div class="col-md-6 col-lg-4"
-                 th:each="test : ${testHistory}"
-                 th:attr="data-bike-id=${test['bikeId']}, data-bike-brand=${test['bikeBrand']}">
-                <div class="customer-card-side">
-                    <div class="customer-card-header-side"></div>
-                    <div class="customer-content-side">
-                        <h3 class="mb-0" th:text="${test['bikeBrand']}">Bike Brand</h3>
-                        <p th:text="${#temporals.format(test['date'], 'dd MMM yyyy')}">Date</p>
-
-                        <a th:href="@{'/customers/test-detail/' + ${test['testExecutionId']}}" class="btn btn-primary">
-                            Select <i class="fas fa-arrow-right ms-2"></i>
-                        </a>
-                    </div>
-                </div>
+            <h1 class="fw-bold mb-0">Test History</h1>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#filterModal">
+                    <i class="fas fa-filter me-2"></i> Filter
+                </button>
+                <button id="compareButton" class="btn btn-primary" onclick="compareExecutions()" disabled>
+                    <i class="fas fa-balance-scale-right me-2"></i>Compare Tests
+                </button>
             </div>
         </div>
 
+        <div class="row">
+            <div class="col-md-6 col-lg-4"
+             th:each="test : ${testHistory}"
+             th:attr="data-id=${test['testExecutionId']}"
+             onclick="toggleSelection(this)">
+            <div class="customer-card-side">
+                <div class="customer-card-header-side"></div>
+                <div class="customer-content-side">
+                    <h3 class="mb-0" th:text="${test['bikeBrand']}">Bike Brand</h3>
+                    <p th:text="${#temporals.format(test['date'], 'dd MMM yyyy')}">Date</p>
 
-
+                    <a th:href="@{'/customers/test-detail/' + ${test['testExecutionId']}}" class="btn btn-primary">
+                        Select <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- Filter Modal -->
 <div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content shadow-lg">
@@ -162,8 +159,8 @@
     </div>
 </div>
 
-<!-- Scripts -->
 <script th:src="@{/js/customer-history.js}"></script>
+<script th:src="@{/js/select-tests-for-customer.js}" type="module"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

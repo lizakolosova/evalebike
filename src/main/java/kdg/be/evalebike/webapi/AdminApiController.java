@@ -17,7 +17,6 @@ import kdg.be.evalebike.webapi.dto.customer.CustomerMapper;
 import kdg.be.evalebike.webapi.dto.location.AddLocationDTO;
 import kdg.be.evalebike.webapi.dto.location.LocationDTO;
 import kdg.be.evalebike.webapi.dto.location.LocationMapper;
-import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,7 +28,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/admins")
-@AllArgsConstructor
 public class AdminApiController {
     private final AdminService adminService;
     private final AdminMapper adminMapper;
@@ -37,6 +35,15 @@ public class AdminApiController {
     private final CustomerMapper customerMapper;
     private final LocationService locationService;
     private final LocationMapper locationMapper;
+
+    public AdminApiController(AdminService adminService, AdminMapper adminMapper, CustomerService customerService, CustomerMapper customerMapper, LocationService locationService, LocationMapper locationMapper) {
+        this.adminService = adminService;
+        this.adminMapper = adminMapper;
+        this.customerService = customerService;
+        this.customerMapper = customerMapper;
+        this.locationService = locationService;
+        this.locationMapper = locationMapper;
+    }
 
     @PostMapping()
     public ResponseEntity<AdminDTO> add(@RequestBody @Valid final AddAdminDTO addAdminDto,
@@ -68,7 +75,7 @@ public class AdminApiController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
         }
         return status;
-    } //I think I can move it to user service
+    }
 
     @PostMapping("/{id}/locations")
     public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id) {

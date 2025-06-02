@@ -40,7 +40,7 @@ public class CustomerApiController {
         Customer customer = customerMapper.toEntity(customerDTO);
         Customer savedCustomer = customerService.save(customer, userDetails);
         CustomerResponseDTO responseDTO = customerMapper.toDto(savedCustomer);
-        userAccountService.sendPasswordSetupEmail(savedCustomer);
+        userAccountService.sendPasswordEmail(savedCustomer);
         logger.info("Customer added with id {}", savedCustomer.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }

@@ -1,3 +1,5 @@
+import { Toast } from './toast.js';
+
 function openEditModal(id, name, surname, email, phoneNumber, role) {
     document.getElementById("editUserId").value = id;
     document.getElementById("editName").value = name;
@@ -23,32 +25,33 @@ function openEditModal(id, name, surname, email, phoneNumber, role) {
 
     let url;
     if (role === "ADMIN") {
-    url = `/api/admins/${id}`;
-} else if (role === "CUSTOMER") {
-    url = `/api/customers/${id}`;
-} else if (role === "TECHNICIAN") {
-    url = `/api/technicians/${id}`;
+        url = `/api/admins/${id}`;
+    } else if (role === "CUSTOMER") {
+        url = `/api/customers/${id}`;
+    } else if (role === "TECHNICIAN") {
+        url = `/api/technicians/${id}`;
 }
 
     try {
-    const response = await fetch(url, {
-    method: "PATCH",
-    headers: {
-    "Content-Type": "application/json"
-},
-    body: JSON.stringify(data)
-});
+        const response = await fetch(url, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
 
-    if (response.ok) {
-    alert("User updated successfully");
-    location.reload();
-} else {
-    const error = await response.text();
-    console.error(error);
-    alert("Failed to update user");
-}
-} catch (error) {
-    console.error(error);
-    alert("Error occurred while updating user");
-}
+        if (response.ok) {
+            Toast.showSuccess("User updated successfully");
+            location.reload();
+        } else {
+            const error = await response.text();
+            console.error(error);
+            Toast.showError("Failed to update user");
+        }
+    } catch (error) {
+        console.error(error);
+        Toast.showError("Error occurred while updating user");
+    }
 }

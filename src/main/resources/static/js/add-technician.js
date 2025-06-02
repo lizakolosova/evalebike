@@ -1,21 +1,20 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 document.getElementById('register-technician-form').addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Collect form data into an object
     const technicianData = {
         name: document.getElementById("name").value,
         surname: document.getElementById("surname").value,
         email: document.getElementById("email").value,
         phoneNumber: document.getElementById("phone").value,
         password: document.getElementById("password").value,
-        adminId: document.getElementById("adminID").value // Pass adminID
+        locationId: document.getElementById("location").value
     };
 
     console.log("Sending data:", technicianData);
 
-    // Send data to REST API using Fetch API
     fetch("/api/technicians", {
         method: "POST",
         headers: {
@@ -39,6 +38,6 @@ document.getElementById('register-technician-form').addEventListener('submit', a
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("An error occurred while saving customer details. Please try again.");
+            Toast.showError("An error occurred while saving details. Please try again.");
         });
 });

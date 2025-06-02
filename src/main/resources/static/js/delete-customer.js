@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 async function deleteCustomer(id){
 
@@ -10,7 +11,7 @@ async function deleteCustomer(id){
     })
 
     if (response.ok) {
-        console.log("Successfully deleted customer");
+        Toast.showSuccess("Successfully deleted customer");
         window.location.href = '/admins'
     } else {
         throw new Error("Error: " + response.statusText);

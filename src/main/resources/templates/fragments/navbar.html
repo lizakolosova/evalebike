@@ -1,81 +1,87 @@
-    <!DOCTYPE html>
-    <html xmlns:th="http://www.thymeleaf.org" lang="en"
-          xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-    <head>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-        <link rel="stylesheet" th:href="@{/css/navbar1.css}">
-        <meta name="_csrf" th:content="${_csrf.token}"/>
-        <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-        <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
-        <title>eVALeBike</title>
-    </head>
-    <body>
-    <div th:fragment="navbar">
-        <nav class="navbar navbar-expand-lg">
-            <div class="container">
+    <title>eVALeBike</title>
+</head>
+<body>
+<div th:fragment="navbar">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
 
-                <a class="navbar-brand"
-                   sec:authorize="isAnonymous()"
-                   th:href="@{/homepage}">
+            <a class="navbar-brand"
+               sec:authorize="isAnonymous()"
+               th:href="@{/homepage}">
+                <i class="fas fa-bicycle"></i> eVALeBike
+            </a>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/homepage}"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="mailto:jonathan.put@kdg.be">
+                            <i class="fas fa-envelope"></i> Contact
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${not #authorization.expression('isAuthenticated()')}">
+                        <a class="nav-link" th:href="@{/login}">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Only show sidebar if authenticated AND showSidebar is not explicitly set to false -->
+    <div th:if="${#authorization.expression('isAuthenticated()') and (showSidebar == null or showSidebar == true)}">
+        <div class="offcanvas-body">
+            <div class="list-group list-group-flush">
+                <a class="navbar-brand" th:href="@{/homepage}">
                     <i class="fas fa-bicycle"></i> eVALeBike
                 </a>
-
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a class="nav-link" th:href="@{/homepage}"><i class="fas fa-home"></i> Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="mailto:jonathan.put@kdg.be">
-                                <i class="fas fa-envelope"></i> Contact
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-
-        <div>
-            <div class="offcanvas-body" sec:authorize="isAuthenticated()">
-                <div class="list-group list-group-flush">
-                    <a class="navbar-brand" th:href="@{/homepage}">
-                        <i class="fas fa-bicycle"></i> eVALeBike
+                <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SUPERADMIN'')')}">
+                    <a th:href="@{/admins/dashboard}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-tachometer-alt me-2"></i> Admin Dashboard
                     </a>
-                    <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'', ''SUPERADMIN'')')}">
-                        <a th:href="@{/admins/dashboard}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-tachometer-alt me-2"></i> Admin Dashboard
-                        </a>
-                    </th:block>
-                    <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'')')}">
-                        <a th:href="@{/admins/searchBench}" class="list-group-item list-group-item-action">
-                            <i class="bi bi-cpu-fill me-2"></i> Benches
-                        </a>
-                        <a th:href="@{/admins/add-location}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-store-alt me-2"></i> Add Bench Location
-                        </a>
-                        <a th:href="@{/technician-register}" class="list-group-item list-group-item-action login-item">
-                            <i class="fas fa-tools me-2"></i> Add technician
-                        </a>
-                        <a th:href="@{/admins/history}" class="list-group-item list-group-item-action">
-                            <i class="bi bi-clock-history me-2"></i> Tests history
-                        </a>
-                        <a th:href="@{/admins/account}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-user-tie me-2"></i> Account Overview
-                        </a>
-                    </th:block>
+                </th:block>
+                <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'')')}">
+                    <a th:href="@{/admins/searchBench}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-cpu-fill me-2"></i> Benches
+                    </a>
+                    <a th:href="@{/admins/add-location}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-store-alt me-2"></i> Add Bench Location
+                    </a>
+                    <a th:href="@{/technician-register}" class="list-group-item list-group-item-action login-item">
+                        <i class="fas fa-tools me-2"></i> Add technician
+                    </a>
+                    <a th:href="@{/admins/history}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-clock-history me-2"></i> Tests history
+                    </a>
+                    <a th:href="@{/admins/account}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-user-tie me-2"></i> Account Overview
+                    </a>
+                </th:block>
 
-                    <th:block th:if="${#authorization.expression('hasRole(''SUPERADMIN'')')}">
-                        <a th:href="@{/admins/searchBench}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-cogs me-2"></i> Benches
-                        </a>
-                        <a th:href="@{/admins/user-list}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-users-cog me-2"></i> View Users
-                        </a>
-                    </th:block>
+                <th:block th:if="${#authorization.expression('hasRole(''SUPERADMIN'')')}">
+                    <a th:href="@{/admins/searchBench}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-cogs me-2"></i> Benches
+                    </a>
+                    <a th:href="@{/admins/user-list}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-users-cog me-2"></i> View Users
+                    </a>
+                </th:block>
 
                     <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
                         <a th:href="@{/technicians/main-page}" class="list-group-item list-group-item-action">
@@ -97,59 +103,64 @@
                             <i class="fas fa-user-tie me-2"></i> Account Overview
                         </a>
                     </th:block>
-
-                    <th:block th:if="${#authorization.expression('hasAnyRole(''CUSTOMER'')')}">
-                        <a th:href="@{/customers/main-page}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-house-user me-2"></i> Home
-                        </a>
-                        <a th:href="@{/customers/test-detail}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-list-check me-2"></i> Latest Test
-                        </a>
-                        <a th:href="@{/customers/history-test}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-clock-rotate-left me-2"></i> Test History
-                        </a>
-                        <a th:href="@{/customers/account}" class="list-group-item list-group-item-action">
-                            <i class="fas fa-user-tie me-2"></i> Account Overview
+                    <th:block th:if="${#authorization.expression('hasAnyRole(''TECHNICIAN'')')}">
+                        <a th:href="@{/technicians/bikes}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-flask me-2"></i> View Bikes
                         </a>
                     </th:block>
 
-                    <a th:href="@{/login}" class="list-group-item list-group-item-action login-item"
-                       th:if="${not #authorization.expression('isAuthenticated()')}">
-                        <i class="fas fa-sign-in-alt me-2"></i> Login
+                <th:block th:if="${#authorization.expression('hasAnyRole(''CUSTOMER'')')}">
+                    <a th:href="@{/customers/main-page}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-house-user me-2"></i> Home
                     </a>
+                    <a th:href="@{/customers/test-detail}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-list-check me-2"></i> Latest Test
+                    </a>
+                    <a th:href="@{/customers/history-test}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-clock-rotate-left me-2"></i> Test History
+                    </a>
+                    <a th:href="@{/customers/account}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-user-tie me-2"></i> Account Overview
+                    </a>
+                </th:block>
 
-                    <a th:href="@{/technician-register}" class="list-group-item list-group-item-action login-item"
-                       th:if="${not #authorization.expression('isAuthenticated()')}">
-                        <i class="fas fa-tools me-2"></i> Technician Sign up
-                    </a>
+                <a th:href="@{/login}" class="list-group-item list-group-item-action login-item"
+                   th:if="${not #authorization.expression('isAuthenticated()')}">
+                    <i class="fas fa-sign-in-alt me-2"></i> Login
+                </a>
 
-                    <a th:href="@{/admin-register}" class="list-group-item list-group-item-action login-item"
-                       th:if="${not #authorization.expression('isAuthenticated()')}">
-                        <i class="fas fa-user-shield me-2"></i> Admin Sign up
-                    </a>
-                    <form th:action="@{/logout}" method="post" th:if="${#authorization.expression('isAuthenticated()')}">
-                        <button type="submit"
-                                class="list-group-item list-group-item-action login-item"
-                                style="border: none; background: none; width: 100%; text-align: left;">
-                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                <a th:href="@{/technician-register}" class="list-group-item list-group-item-action login-item"
+                   th:if="${not #authorization.expression('isAuthenticated()')}">
+                    <i class="fas fa-tools me-2"></i> Technician Sign up
+                </a>
+
+                <a th:href="@{/admin-register}" class="list-group-item list-group-item-action login-item"
+                   th:if="${not #authorization.expression('isAuthenticated()')}">
+                    <i class="fas fa-user-shield me-2"></i> Admin Sign up
+                </a>
+                <form th:action="@{/logout}" method="post" th:if="${#authorization.expression('isAuthenticated()')}">
+                    <button type="submit"
+                            class="list-group-item list-group-item-action login-item"
+                            style="border: none; background: none; width: 100%; text-align: left;">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </button>
+                </form>
+
+                <div class="mt-auto pt-4 theme-toggle-container">
+                    <div class="theme-toggle-wrapper">
+                        <button id="light-mode" class="theme-btn light-btn">
+                            <i class="fas fa-sun"></i> Light
                         </button>
-                    </form>
-
-                    <div class="mt-auto pt-4 theme-toggle-container">
-                        <div class="theme-toggle-wrapper">
-                            <button id="light-mode" class="theme-btn light-btn">
-                                <i class="fas fa-sun"></i> Light
-                            </button>
-                            <button id="dark-mode" class="theme-btn dark-btn active">
-                                <i class="fas fa-moon"></i> Dark
-                            </button>
-                        </div>
+                        <button id="dark-mode" class="theme-btn dark-btn active">
+                            <i class="fas fa-moon"></i> Dark
+                        </button>
                     </div>
-
                 </div>
+
             </div>
         </div>
     </div>
+</div>
 
-    </body>
-    </html>
+</body>
+</html>

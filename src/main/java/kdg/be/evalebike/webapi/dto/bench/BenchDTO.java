@@ -8,6 +8,6 @@ public record BenchDTO(
         @NotBlank
         boolean isActive,
 
-        @NotBlank(message = "City cannot be empty")
-        String locationCity
-){ }
+        @NotBlank
+        Integer locationId
+){}

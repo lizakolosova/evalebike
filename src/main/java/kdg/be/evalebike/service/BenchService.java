@@ -14,4 +14,9 @@ public interface BenchService {
     Bench save(Bench bench);
     List<Bench> findByAdmin(int adminId);
     List<Bench> findByAdminAndStatus(int adminId, boolean isActive);
+    int getActiveBenches();
+    int getTotalBenches();
+    List<Bench> searchBenches(Boolean status);
+    List<Bench> searchBenchesByAdmin(int adminId, Boolean status);
+    Bench add(int locationId);
 }

@@ -1,4 +1,5 @@
 import {csrfToken, csrfHeaderName} from "./util/csrf.js";
+import { Toast } from './toast.js';
 
 document.getElementById('doneBtn').addEventListener('click', sendDoneRequest);
 
@@ -12,61 +13,60 @@ function fetchAvailableBenches() {
         })
         .then(benches => {
             const benchSelect = document.getElementById('benchSelect');
-            benchSelect.innerHTML = ''; // Clear existing options
+            benchSelect.innerHTML = '';
 
-            // Add a default "Please select" option
             const defaultOption = document.createElement('option');
             defaultOption.value = '';
             defaultOption.textContent = 'Please select an inactive bench';
             benchSelect.appendChild(defaultOption);
 
-            // Add each available bench to the dropdown
             benches.forEach(bench => {
                 const option = document.createElement('option');
                 option.value = bench.id;
-                option.textContent = bench.name || `Bench ${bench.id}`; // Display bench name or ID
+                option.textContent = bench.name || `Bench ${bench.id}`;
                 benchSelect.appendChild(option);
             });
         })
         .catch(error => {
             console.error('Error fetching benches:', error);
-            alert('Failed to load available benches.');
+            Toast.showError('Failed to load available benches.');
         });
 }
 
-// Call this function when the page loads to populate the bench selection
 window.onload = fetchAvailableBenches;
 
-// Send request when "Done" is clicked
 function sendDoneRequest() {
     const testType = document.getElementById('testType').value;
     const benchSelect = document.getElementById('benchSelect');
-    const benchId = benchSelect.value; // Get the selected bench ID
+    const benchId = benchSelect.value;
 
     if (!benchId) {
-        alert('Please select an available bench.');
+        Toast.showError('Please select an available bench.');
         return;
     }
 
     const bikeId = window.location.pathname.split('/').pop();
 
     const data = {
-        testType,
-        benchId,
-        bikeId
+        testType: testType,
+        benchId: parseInt(benchId),
+        bikeId: parseInt(bikeId)
     };
 
     fetch('/api/benches/occupy-bench', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json',
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
             'Accept': 'application/json',
             [csrfHeaderName]: csrfToken
         },
-        body: JSON.stringify({ id: benchId })
+        body: JSON.stringify({ id: parseInt(benchId) })
     })
         .then(response => {
             if (!response.ok) {
-                throw new Error('Failed to occupy the bench.');
+                return response.text().then(text => {
+                    throw new Error(`Failed to occupy the bench: ${text || response.statusText}`);
+                });
             }
             console.log("Bench occupied successfully.");
 
@@ -78,18 +78,25 @@ function sendDoneRequest() {
                     [csrfHeaderName]: csrfToken
                 },
                 body: JSON.stringify(data)
-            }).then(response => {
-                if (response.ok) {
-                    console.log("Test request sent successfully.");
-                    window.location.href = '/technicians/loading';
-                } else {
-                    alert('Failed to send test request.');
-                }
-            });
+            })
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        return response.text().then(text => {
+                            throw new Error(`Failed to send test request (Status: ${response.status}): ${text || response.statusText}`);
+                        });
+                    }
+                })
+                .then(testExecutionId => {
+                    console.log("Test request sent successfully. Redirecting to loading page with ID:", testExecutionId);
+                    window.location.href = `/technicians/loading/${testExecutionId}`;
+                });
         })
         .catch(error => {
-            alert(error.message);
-            console.error('Error:', error);
+            Toast.showError(`Error: ${error.message}`);
+            console.error('Detailed Error:', error);
         });
 }
+
 window.sendDoneRequest = sendDoneRequest;

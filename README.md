@@ -22,27 +22,13 @@
 
 ## Deploy project
 
-1. create jar file
-   2. Đặt đúng đường dẫn JAVA_HOME đến java 21 ( kiểm tra JAVA_HOME trong file gradlew.bat )
-
-```shell
- ./gradlew build
-```
-
-2. build docker images
-```shell
-docker build -t eva_le_bike:dev -f Dockerfile .
-```
-
-3. run docker images
-```shell
-docker run --restart=always eva_le_bike:dev
-```
-
-4. push images to docker hub
-
-5. run images on cloud environment
-
-note: Mỗi lần chạy lại docker-compose sẽ tạo ra các container mới, như vậy sẽ làm tốn tài nguyên máy (máy chạy chậm hơn)
-chỉ cần chạy docker compose để tạo database một lần 
-
+1. ssh -i path/to/id_ed25519_new your_user@your_host
+### If you have this project on your machine:
+2. cd /your/path
+3. git pull
+4. sudo docker compose up -d --force-recreate app
+### or it you don't
+2. git clone https://gitlab.com/kdg-ti/integration-4/2024-2025/team-3/team-3-evalebike.git
+3. cd team-3-evalebike
+4. sudo docker compose build
+4. sudo docker compose up -d --force-recreate app

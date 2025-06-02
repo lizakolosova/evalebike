@@ -1,9 +1,11 @@
 package kdg.be.evalebike.webapi;
 
 import kdg.be.evalebike.domain.BikeTestExecution;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
-import kdg.be.evalebike.service.TestApiService;
+import kdg.be.evalebike.service.TechnicianService;
+import kdg.be.evalebike.service.TestService;
 import kdg.be.evalebike.service.TestExecutionService;
 import kdg.be.evalebike.webapi.dto.test.MinimalTestRequestDTO;
 import org.springframework.http.HttpHeaders;
@@ -20,19 +22,16 @@ import java.util.Map;
 @RequestMapping("/api")
 public class TestApiController {
 
-    private final TestApiService testService;
+    private final TestService testService;
     private final TestExecutionService testExecutionService;
     private final CustomerService customerService;
+    private final TechnicianService technicianService;
 
-    public TestApiController(TestApiService testService, TestExecutionService testExecutionService, CustomerService customerService) {
+    public TestApiController(TestService testService, TestExecutionService testExecutionService, CustomerService customerService, TechnicianService technicianService) {
         this.testService = testService;
         this.testExecutionService = testExecutionService;
         this.customerService = customerService;
-    }
-
-    @PostMapping("/send-done")
-    public ResponseEntity<String> sendDoneRequest(@RequestBody MinimalTestRequestDTO testRequest) {
-        return testService.sendDoneRequest(testRequest);
+        this.technicianService = technicianService;
     }
 
     @GetMapping("/techniciantestresult/{id}")
@@ -40,30 +39,47 @@ public class TestApiController {
         return testService.getTechnicianTestResult(id);
     }
 
-    @GetMapping("/test-report")
-    public ResponseEntity<Map<String, Object>> getTestReport() {
-        return testService.getTestReport();
+    @PostMapping("/send-done")
+    public ResponseEntity<Integer> sendDoneRequest(@RequestBody MinimalTestRequestDTO testR) {
+        try {
+            Integer savedId = testService.sendDoneRequest(testR);
+            return ResponseEntity.ok(savedId);
+        } catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
     }
 
-    @GetMapping("/get-test-id")
-    public ResponseEntity<String> getTestId() {
-        return testService.getTestId();
+    @GetMapping("/test-report/{testExecutionId}")
+    public ResponseEntity<Map<String, Object>> getTestReport(@PathVariable Integer testExecutionId) {
+        try {
+            Map<String, Object> report = testService.getTestReport(testExecutionId);
+            return ResponseEntity.ok(report);
+        } catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
+        }
     }
 
-    @GetMapping("/test-status")
-    public ResponseEntity<Map<String, Object>> checkStatus() {
-        return testService.checkTestStatus();
+    @GetMapping("/test-status/{testExecutionId}")
+    public ResponseEntity<Map<String, Object>> checkTestStatus(@PathVariable Integer testExecutionId) {
+        try {
+            Map<String, Object> status = testService.checkTestStatus(testExecutionId);
+            return ResponseEntity.ok(status);
+        } catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
+        }
     }
 
-    @GetMapping("/tests/{id}/pdf")
-    public ResponseEntity<byte[]> exportTestToPdf(@PathVariable Integer id,
-                                                  @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+    @GetMapping("/tests/{id}/customer/pdf")
+    public ResponseEntity<byte[]> exportTestToPdf(@PathVariable Integer id) {
 
         BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
-
-        if (execution == null || !execution.getBike().getCustomer().getEmail().equals(userDetails.getUsername())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        }
 
         byte[] pdfBytes = customerService.exportTestToPdf(id);
 
@@ -73,11 +89,29 @@ public class TestApiController {
         return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
     }
 
+    @GetMapping("/tests/{id}/test/pdf")
+    public ResponseEntity<byte[]> exportTechnicianTestToPdf(@PathVariable Integer id) {
+
+        BikeTestExecution execution = testExecutionService.findByIdWithDetails(id);
+
+        if (execution == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Test not found");
+        }
+
+        byte[] pdfBytes = technicianService.exportTestToPdf(id);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDispositionFormData("attachment",
+                "technician-test-results-" + id + ".pdf");
+
+        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
+    }
+
     @PostMapping("/tests/{id}/email")
-    public ResponseEntity<String> sendTestPdfByEmail(@PathVariable Integer id,
-                                                     @AuthenticationPrincipal CustomUserDetails userDetails) {
+    public ResponseEntity<String> sendTestPdfByEmail(@PathVariable Integer id) {
         try {
-            customerService.sendTestPdfByEmail(id, userDetails.getUsername());
+            technicianService.sendTestPdfByEmail(id);
             return ResponseEntity.ok("Email sent successfully!");
         } catch (ResponseStatusException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Failed to send email: " + e.getMessage());

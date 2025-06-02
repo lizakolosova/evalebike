@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CustomerTechnicianRepository extends JpaRepository<CustomerTechnician, Integer> {
@@ -14,5 +15,8 @@ public interface CustomerTechnicianRepository extends JpaRepository<CustomerTech
     List<Integer> findCustomerIdsByTechnicianId(@Param("technicianId") Integer technicianId);
     @Query("SELECT ct.customer.id  FROM CustomerTechnician ct WHERE ct.technician.id IN :technicianIds")
     List<Integer> findCustomerIdsByTechnicianIds(@Param("technicianIds") List<Integer> technicianIds);
+    Optional<CustomerTechnician> findByCustomerIdAndTechnicianId(int customerId, int technicianId);
+    void deleteByCustomerId(int customerId);
+    void deleteByTechnicianId(int technicianId);
 }
 

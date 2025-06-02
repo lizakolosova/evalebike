@@ -10,11 +10,13 @@ import kdg.be.evalebike.webapi.dto.technician.TechnicianAddedDTO;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianMapper;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianPatchDTO;
 import kdg.be.evalebike.webapi.dto.technician.TechnicianResponseDTO;
-import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/technicians")
@@ -28,28 +30,27 @@ public class TechnicianApiController {
     }
 
     @PostMapping()
-    public ResponseEntity<TechnicianResponseDTO> technicianRegister(@Valid @RequestBody TechnicianAddedDTO technicianDTO,
-                                                                    Authentication authentication) {
-
-        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
-        Object currentUser = customUserDetails.getUser();
+    public ResponseEntity<TechnicianResponseDTO> technicianRegister(
+            @Valid @RequestBody TechnicianAddedDTO technicianDTO,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         UserStatus status;
-
+        UserAccount currentUser = (userDetails != null) ? userDetails.getUser() : null;
         Technician technician = technicianMapper.toEntity(technicianDTO);
+
         if (currentUser instanceof SuperAdmin) {
             status = UserStatus.APPROVED;
-        } else if (currentUser instanceof Technician) {
-            status = UserStatus.PENDING;
         } else {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
+            status = UserStatus.PENDING;
         }
 
         technician.setStatus(status);
-        Technician savedTechnician = technicianService.addTechnician(technician);
+
+        Technician savedTechnician = technicianService.addTechnician(technician, technicianDTO.locationId());
         TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
+
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(

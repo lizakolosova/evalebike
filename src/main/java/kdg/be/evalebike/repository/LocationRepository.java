@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface LocationRepository extends JpaRepository<Location, Integer> {
     List<Location> findByAdminId(int adminId);
+    void deleteByAdminId(int adminId);
 }

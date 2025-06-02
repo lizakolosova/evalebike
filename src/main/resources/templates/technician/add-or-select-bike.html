@@ -8,6 +8,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
 
     <meta name="_csrf" th:content="${_csrf.token}"/>
@@ -16,12 +17,12 @@
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
-    <script th:src="@{/js/add-bike.js}"></script>
+    <script th:src="@{/js/bike/add-bike.js}" type="module"></script>
+    <script th:src="@{/js/add-check-functional-performance.js}" type="module"></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<!-- Main Content -->
 <div class="dashboard-container">
     <div class="container py-4">
 
@@ -32,22 +33,19 @@
                     <p>Select or Add a Bike</p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <div class="search-container me-2">
-                        <label for="bikeSearch"></label><input type="text" class="form-control search-input" id="bikeSearch" placeholder="Search">
+                    <div class="search-container">
+                        <input type="text" class="form-control search-input" id="bikeSearch" placeholder="Search" style="height: 38px;">
                     </div>
-                    <a class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBikeModal"
+                    <a class="btn btn-primary d-flex align-items-center gap-2"
+                       data-bs-toggle="modal" data-bs-target="#addBikeModal"
                        data-bs-backdrop="static" data-bs-keyboard="false">
-                        <i class="fas fa-user-tie"></i> New Bike
+                        <i class="fas fa-bicycle"></i> New Bike
                     </a>
                 </div>
             </div>
         </div>
-
-
-        <!--This is customer bikes ONLY -->
         <div class="customer-list-container">
 
-            <!-- Search Bike -->
             <div class="customer-list mb-4">
                 <div th:if="${#lists.isEmpty(bikes)}">
                     <p class="text-center text-muted">This customer has no bikes yet.</p>
@@ -55,20 +53,18 @@
 
                 <div class="search-info-card " th:if="${not #lists.isEmpty(bikes)}">
                     <h2>Customer Bikes</h2>
-                    <!-- Table Header -->
                     <div class="d-flex border-bottom py-3 fw-bold fs-5">
                         <div class="col-4">Bike</div>
                         <div class="col-4">Motor</div>
                         <div class="col-4">Description</div>
                     </div>
 
-                    <!-- Table Rows -->
                     <div th:each="bike : ${bikes.bikes()}" class="d-flex border-bottom py-3 align-items-center fs-5">
 
                         <div class="col-4 text-muted" th:text="${bike.brand}"></div>
                         <div class="col-4 text-muted" th:text="${bike.description}"></div>
                         <div class="col-3 text-muted" th:text="'Motor type: ' + ${bike.motorType}"></div>
-                        <a th:href="@{/technicians/checklist/{id}(id=${bike.id})}" class="btn btn-outline-primary">
+                        <a th:href="@{/technicians/check/{id}(id=${bike.id})}" class="btn btn-outline-primary">
                             Select
                         </a>
                     </div>
@@ -79,7 +75,6 @@
         <!--This is all bikes in the DB not working as intended!!!!!!!!!-->
         <div class="customer-list-container">
 
-            <!-- Search Bike -->
             <div class="customer-list mb-4">
                 <div th:if="${#lists.isEmpty(bikes)}">
                     <p class="text-center text-muted">No Bikes in the database yet.</p>
@@ -107,7 +102,6 @@
                 </div>
             </div>
         </div>
-
     </div>
 </div>
 
@@ -176,7 +170,15 @@
                                 <label for="engineTorque">Engine Torque (Nm)</label>
                                 <input type="number" class="form-control" id="engineTorque" name="engineTorque" required>
                             </div>
+                            <div class="form-group">
+                                <label for="vibrMin">Minimum Vibration (Hz)</label>
+                                <input type="number" class="form-control" id="vibrMin" name="vibrMin" step="0.01" required>
+                            </div>
 
+                            <div class="form-group">
+                                <label for="vibrMax">Maximum Vibration (Hz)</label>
+                                <input type="number" class="form-control" id="vibrMax" name="vibrMax" step="0.01" required>
+                            </div>
                             <button type="button" class="btn btn-success" onclick="showFunctionalCheckDetails()">
                                 <i class="fas fa-check-circle me-2"></i>Continue
                             </button>
