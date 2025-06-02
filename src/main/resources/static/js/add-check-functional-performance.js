@@ -1,9 +1,6 @@
 import { csrfToken, csrfHeaderName } from "./util/csrf.js";
 import { Toast } from './toast.js';
 
-const updateBtn = document.getElementById('showUpdateModalBtn');
-
-
 document.addEventListener("DOMContentLoaded", function () {
     const updateBtn = document.getElementById("showUpdateModalBtn");
     let selectedBikeId = updateBtn?.getAttribute("data-bike-id");

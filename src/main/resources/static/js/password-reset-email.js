@@ -17,6 +17,8 @@ document.getElementById('confirmSendEmail').addEventListener('click', async func
         const response = await fetch(`/api/users/${selectedUserId}/send-email`, {
             method: 'POST',
             headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
                 [csrfHeaderName]: csrfToken
             }
         });

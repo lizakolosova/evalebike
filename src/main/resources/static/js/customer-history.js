@@ -1,7 +1,6 @@
 let selectedBikeId = "";
 let selectedBrand = "";
 
-// Handle the bike selection
 function handleBikeSelection(button) {
     const bikeId = button.getAttribute("data-bike-id");
     const bikeBrand = button.getAttribute("data-bike-brand");
@@ -18,7 +17,6 @@ function selectBike(bikeId, bikeBrand) {
     bootstrap.Modal.getInstance(document.getElementById("filterModal"))?.show();
 }
 
-// Handle the brand selection
 function handleBrandSelection(button) {
     const brand = button.getAttribute("data-brand");
     selectBrand(brand);
@@ -33,7 +31,6 @@ function selectBrand(brand) {
     bootstrap.Modal.getInstance(document.getElementById("filterModal"))?.show();
 }
 
-// Reset the filters
 function resetFilters() {
     selectedBikeId = "";
     selectedBrand = "";
@@ -48,7 +45,6 @@ function resetFilters() {
     bootstrap.Modal.getInstance(document.getElementById("filterModal"))?.hide();
 }
 
-// Apply the filters
 function applyFilters() {
     document.querySelectorAll(".test-card").forEach(card => {
         const bikeId = card.getAttribute("data-bike-id");

@@ -60,13 +60,16 @@ public class Bike {
     @CollectionTable(name = "bike_inspection_results", joinColumns = @JoinColumn(name = "bike_id"))
     @MapKeyColumn(name = "inspection_type")
     @Column(name = "inspection_result")
-    private Map<String, Integer> inspectionResults; //visual inspection
+    private Map<String, Integer> inspectionResults;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "bike")
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "bike", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<BikeFunctionalCheck> checks;
 
     @Override
     public String toString() {
         return "BIKE: " + this.id + " , " + this.motorType + " , " + this.brand + " , " + this.description;
     }
+
+    @OneToMany(mappedBy = "bike", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<BikeTestExecution> testExecutions;
 }

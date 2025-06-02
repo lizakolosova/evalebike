@@ -28,7 +28,7 @@ public class Location {
     @Column(name = "city")
     private String city;
 
-    @OneToMany(mappedBy ="location", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy ="location", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Bench> benches;
 
     @OneToOne(fetch = FetchType.LAZY, mappedBy = "location")

@@ -8,6 +8,7 @@ import kdg.be.evalebike.domain.Location;
 import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.repository.CustomerTechnicianRepository;
 import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
 import kdg.be.evalebike.service.LocationService;
@@ -31,16 +32,18 @@ public class TechnicianServiceImpl implements TechnicianService {
     private final ThymeleafService thymeleafService;
     private final TestExecutionService testExecutionService;
     private final MailService mailService;
+    private final CustomerTechnicianRepository customerTechnicianRepository;
 
     private final Logger logger = LoggerFactory.getLogger(TechnicianServiceImpl.class);
     private final LocationRepository locationRepository;
 
-    public TechnicianServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, ThymeleafService thymeleafService, TestExecutionService testExecutionService, MailService mailService, LocationRepository locationRepository) {
+    public TechnicianServiceImpl(TechnicianRepository technicianRepository, BikeTestExecutionRepository testExecutionRepository, ThymeleafService thymeleafService, TestExecutionService testExecutionService, MailService mailService, CustomerTechnicianRepository customerTechnicianRepository, LocationRepository locationRepository) {
         this.technicianRepository = technicianRepository;
         this.testExecutionRepository = testExecutionRepository;
         this.thymeleafService = thymeleafService;
         this.testExecutionService = testExecutionService;
         this.mailService = mailService;
+        this.customerTechnicianRepository = customerTechnicianRepository;
         this.locationRepository = locationRepository;
     }
 
@@ -88,6 +91,7 @@ public class TechnicianServiceImpl implements TechnicianService {
 
     @Override
     public void remove(int id) {
+        customerTechnicianRepository.deleteByTechnicianId(id);
         technicianRepository.deleteById(id);
     }
 

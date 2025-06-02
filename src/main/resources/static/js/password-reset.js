@@ -17,7 +17,8 @@ document.getElementById('passwordForm').addEventListener('submit', async functio
         const response = await fetch(`/api/users/${userId}/password?token=${encodeURIComponent(token)}`, {
             method: 'PATCH',
             headers: {
-                'Content-Type': 'application/json',
+                "Content-Type": "application/json",
+                "Accept": "application/json",
                 [csrfHeaderName]: csrfToken
             },
             body: JSON.stringify({ newPassword })
