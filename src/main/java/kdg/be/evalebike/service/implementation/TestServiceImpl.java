@@ -151,8 +151,8 @@ public class TestServiceImpl implements TestService {
                 );
             }
             response.put("inspectionResults", formattedInspectionResults);
-            List<BikeComponentStatus> componentStatuses = functionalCheckRepository.findLatestCheckWithComponentStatuses(bike.getId()).getComponentStatuses();
-            response.put("functionalChecks", componentStatuses);
+            //List<BikeComponentStatus> componentStatuses = functionalCheckRepository.findLatestCheckWithComponentStatuses(bike.getId()).getComponentStatuses();
+            //response.put("functionalChecks", componentStatuses);
         }
 
         return response;

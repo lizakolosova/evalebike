@@ -30,7 +30,7 @@ function checkStatus() {
                 const benchId = data.benchId;
 
                 fetch(`/api/benches/${benchId}`, {
-                    method: 'POST',
+                    method: 'PATCH',
                     headers: {
                         'Accept': 'application/json',
                         [csrfHeaderName]: csrfToken
