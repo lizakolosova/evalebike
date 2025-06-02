@@ -1,15 +1,20 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns="">
 <head>
     <title>Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script th:src="@{/js/theme-toggle.js}" type="module"></script>
+    <script th:src="@{/js/add-bench.js}" type="module"></script>
     <link rel="stylesheet" th:href="@{/css/admin-dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/navbar1.css}">
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
+
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 
 </head>
 <body class="bg-light">
@@ -24,9 +29,9 @@
                     <h1 style="text-align: center">Hello Admin</h1>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-<!--                    <a class="btn btn-primary btn-lg" th:href="@{/admins/add-location}" style="margin-left: 20px;">-->
-<!--                        <i class="fas fa-flask"></i> New Bench-->
-<!--                    </a>-->
+                    <a class="btn btn-primary btn-lg" style="margin-left: 20px;" data-bs-toggle="modal" data-bs-target="#benchModal">
+                        <i class="fas fa-flask"></i> New Bench
+                    </a>
                     <a class="btn btn-primary btn-lg" th:href="@{/technician-register}" style="margin-left: 20px;">
                         <i class="fas fa-flask"></i> New Technician
                     </a>
@@ -92,9 +97,32 @@
                                     <small class="text-muted" th:text="${activity.timestamp}">2025-03-13 19:40:17</small>
                                 </li>
                             </ul>
-                        </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="benchModal" tabindex="-1" role="dialog" aria-labelledby="benchModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="benchModalLabel">Select Location</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <label for="locationDropdown">Select location</label>
+                <select class="form-control" id="locationDropdown">
+                    <th:block th:each="loc : ${locations}">
+                        <option th:value="${loc.id}" th:text="${loc.shopName}"></option>
+                    </th:block>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="saveLocationBtn">Save</button>
             </div>
         </div>
     </div>

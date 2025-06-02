@@ -6,14 +6,12 @@ import kdg.be.evalebike.service.BikeService;
 import kdg.be.evalebike.webapi.dto.bike.BikeAddedDTO;
 import kdg.be.evalebike.webapi.dto.bike.BikeResponseDTO;
 import kdg.be.evalebike.webapi.dto.bike.BikeMapper;
+import kdg.be.evalebike.webapi.dto.bike.BikeUpdateDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/bikes")
@@ -38,4 +36,34 @@ public class BikeApiController {
         BikeResponseDTO responseDTO = bikeMapper.toDto(savedBike);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<BikeResponseDTO> updateBike(
+            @PathVariable Integer id,
+            @Valid @RequestBody BikeUpdateDTO bikeUpdateDTO) {
+
+        logger.info("Updating bike with id: {} with data: {}", id, bikeUpdateDTO);
+
+        try {
+            Bike existingBike = bikeService.findByID(id);
+            if (existingBike == null) {
+                logger.warn("Bike with id {} not found", id);
+                return ResponseEntity.notFound().build();
+            }
+
+            Bike bikeToUpdate = bikeMapper.toEntityForUpdate(bikeUpdateDTO);
+            bikeToUpdate.setId(id);
+
+            Bike updatedBike = bikeService.updateBike(bikeToUpdate);
+            logger.info("Successfully updated bike: {}", updatedBike);
+
+            BikeResponseDTO responseDTO = bikeMapper.toDto(updatedBike);
+            return ResponseEntity.ok(responseDTO);
+
+        } catch (Exception e) {
+            logger.error("Error updating bike with id {}: {}", id, e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
 }

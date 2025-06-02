@@ -34,4 +34,11 @@ public class BikeTestExecution {
     @Column(name = "executed_at")
     private LocalDateTime executedAt;
 
+    @Column(name = "external_test_id")
+    private String externalTestId;
+
+    @Column(name = "bench_id")
+    private Integer benchId;
+
+
 }

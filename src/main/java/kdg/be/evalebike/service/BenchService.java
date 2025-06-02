@@ -18,4 +18,5 @@ public interface BenchService {
     int getTotalBenches();
     List<Bench> searchBenches(Boolean status);
     List<Bench> searchBenchesByAdmin(int adminId, Boolean status);
+    Bench add(int locationId);
 }

@@ -1,5 +1,6 @@
 package kdg.be.evalebike.service.implementation;
 
+import jakarta.persistence.EntityNotFoundException;
 import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeFunctionalCheck;
 import kdg.be.evalebike.repository.BikeFunctionalCheckRepository;
@@ -66,5 +67,30 @@ public class BikeServiceImpl implements BikeService {
     @Override
     public Set<String> getBrandsForTechnician(Integer technicianId){
         return getBikesByTechnicianId(technicianId).stream().map(Bike::getBrand).collect(Collectors.toSet());
+    }
+
+    @Override
+    public Bike updateBike(Bike bikeToUpdate) {
+        // Get the existing bike to preserve customer relationship and other fields
+        Bike existingBike = findByID(bikeToUpdate.getId());
+        if (existingBike == null) {
+            throw new EntityNotFoundException("Bike not found with id: " + bikeToUpdate.getId());
+        }
+        existingBike.setBrand(bikeToUpdate.getBrand());
+        existingBike.setMotorType(bikeToUpdate.getMotorType());
+        existingBike.setDescription(bikeToUpdate.getDescription());
+        existingBike.setBatteryCapacity(bikeToUpdate.getBatteryCapacity());
+        existingBike.setMaxSupport(bikeToUpdate.getMaxSupport());
+        existingBike.setEnginePowerMax(bikeToUpdate.getEnginePowerMax());
+        existingBike.setEnginePowerNominal(bikeToUpdate.getEnginePowerNominal());
+        existingBike.setEngineTorque(bikeToUpdate.getEngineTorque());
+        existingBike.setVibrMin(bikeToUpdate.getVibrMin());
+        existingBike.setVibrMax(bikeToUpdate.getVibrMax());
+
+        return bikeRepository.save(existingBike);
+    }
+
+    public Bike findByID(Integer id) {
+        return bikeRepository.findByIdWithCollections(id).orElse(null);
     }
 }
