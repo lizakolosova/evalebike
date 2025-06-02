@@ -1,5 +1,6 @@
 package kdg.be.evalebike.webapi;
 
+import kdg.be.evalebike.domain.UserAccount;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.UserAccountService;
 import kdg.be.evalebike.webapi.dto.password.ChangePasswordDTO;
@@ -21,7 +22,7 @@ public class UserApiController {
 
     @PatchMapping("/{userId}/password")
     public ResponseEntity<Void> setInitialPassword(
-            @PathVariable Long userId,
+            @PathVariable int userId,
             @RequestParam String token,
             @RequestBody PasswordDTO request) {
 
@@ -29,12 +30,19 @@ public class UserApiController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/current/password")
+    @PatchMapping("/{userId}/new-password")
     public ResponseEntity<Void> changePassword(
-            @AuthenticationPrincipal CustomUserDetails currentUser,
+            @PathVariable int userId,
+            @RequestParam String token,
             @RequestBody ChangePasswordDTO request) {
 
-        userService.changePassword(currentUser.getUser(), request.oldPassword(), request.newPassword());
+        userService.changePassword(userId, request.oldPassword(), request.newPassword(), token);
         return ResponseEntity.noContent().build();
+    }
+    @PostMapping("/{id}/send-email")
+    public ResponseEntity<Void> sendPasswordEmail(@PathVariable int id) {
+        UserAccount user = userService.findById(id);
+        userService.sendPasswordEmail(user);
+        return ResponseEntity.ok().build();
     }
 }

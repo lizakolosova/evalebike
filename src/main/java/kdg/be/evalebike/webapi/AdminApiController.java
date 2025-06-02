@@ -75,7 +75,7 @@ public class AdminApiController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
         }
         return status;
-    } //I think I can move it to user service
+    }
 
     @PostMapping("/{id}/locations")
     public ResponseEntity<LocationDTO> add(@RequestBody @Valid final AddLocationDTO addLocationDto, @PathVariable final int id) {

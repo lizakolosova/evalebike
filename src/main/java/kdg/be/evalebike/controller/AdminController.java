@@ -26,8 +26,9 @@ public class AdminController {
     private final ErrorLogService errorLogService;
     private final ActivityLogService activityLogService;
     private final BenchService benchService;
+    private final LocationService locationService;
 
-    public AdminController(AdminService adminService, CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService, BikeService bikeService, ErrorLogService errorLogService, ActivityLogService activityLogService, BenchService benchService) {
+    public AdminController(AdminService adminService, CustomerService customerService, TechnicianService technicianService, TestExecutionService testExecutionService, BikeService bikeService, ErrorLogService errorLogService, ActivityLogService activityLogService, BenchService benchService, LocationService locationService) {
         this.adminService = adminService;
         this.customerService = customerService;
         this.technicianService = technicianService;
@@ -36,6 +37,7 @@ public class AdminController {
         this.errorLogService = errorLogService;
         this.activityLogService = activityLogService;
         this.benchService = benchService;
+        this.locationService = locationService;
     }
 
     @GetMapping("/user-list")
@@ -81,6 +83,7 @@ public class AdminController {
     @GetMapping("/dashboard")
     public ModelAndView adminDashboard() {
         ModelAndView modelAndView = new ModelAndView("admin/admin-dashboard");
+        modelAndView.addObject("locations", locationService.findAll());
         modelAndView.addObject("activeBenches", benchService.getActiveBenches());
         modelAndView.addObject("totalBenches", benchService.getTotalBenches());
         modelAndView.addObject("recentErrors", errorLogService.getRecentErrorsCount());

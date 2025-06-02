@@ -16,6 +16,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/technicians")
 public class TechnicianApiController {
@@ -28,25 +30,27 @@ public class TechnicianApiController {
     }
 
     @PostMapping()
-    public ResponseEntity<TechnicianResponseDTO> technicianRegister(@Valid @RequestBody TechnicianAddedDTO technicianDTO,
-                                                                    @AuthenticationPrincipal CustomUserDetails userDetails) {
-        Object currentUser = userDetails.getUser();
-        UserStatus status;
+    public ResponseEntity<TechnicianResponseDTO> technicianRegister(
+            @Valid @RequestBody TechnicianAddedDTO technicianDTO,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
+        UserStatus status;
+        UserAccount currentUser = (userDetails != null) ? userDetails.getUser() : null;
         Technician technician = technicianMapper.toEntity(technicianDTO);
+
         if (currentUser instanceof SuperAdmin) {
             status = UserStatus.APPROVED;
-        } else if (currentUser instanceof Admin) {
-            status = UserStatus.PENDING;
         } else {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Unauthorized user type");
+            status = UserStatus.PENDING;
         }
 
         technician.setStatus(status);
-        Technician savedTechnician = technicianService.addTechnician(technician);
+
+        Technician savedTechnician = technicianService.addTechnician(technician, technicianDTO.locationId());
         TechnicianResponseDTO responseDTO = technicianMapper.toDto(savedTechnician);
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
+
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(
