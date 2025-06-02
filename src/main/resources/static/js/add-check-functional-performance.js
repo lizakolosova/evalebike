@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         if (funcModal) funcModal.hide();
                     }
                     Toast.showSuccess("Functional check updated!");
-                    window.location.href = `/technicians/checklist/${selectedBikeId}`;
+                    window.location.href = `/technicians/visuals/${selectedBikeId}`;
                 })
                 .catch(error => {
                     console.error("Update error:", error);

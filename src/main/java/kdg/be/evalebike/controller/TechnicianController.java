@@ -1,6 +1,7 @@
 package kdg.be.evalebike.controller;
 
 import kdg.be.evalebike.controller.viewmodel.*;
+import kdg.be.evalebike.domain.Bike;
 import kdg.be.evalebike.domain.BikeFunctionalCheck;
 import kdg.be.evalebike.domain.BikeTestExecution;
 import kdg.be.evalebike.domain.Customer;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.view.RedirectView;
 
 import java.util.List;
 import java.util.Map;
@@ -156,6 +158,18 @@ public class TechnicianController {
         BikeFunctionalCheck check = bikeFunctionalCheckService.
         findLatestCheck(bikeId);
         mav.addObject("latestCheck", check);
+        return mav;
+    }
+
+    @GetMapping("/visuals/{id}")
+    public ModelAndView showVisualsPage(@PathVariable("id") Integer bikeId) {
+        ModelAndView mav = new ModelAndView("technician/visuals-page");
+        Bike bikeOptional = bikeService.findByID(bikeId);
+        if (bikeOptional != null) {
+            mav.addObject("bike", bikeOptional); //<--- maybe fetch instead of putting it in model?
+        } else {
+            return new ModelAndView(new RedirectView("/technicians/dashboard?error=bikeNotFound"));
+        }
         return mav;
     }
 

@@ -13,6 +13,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/bikes")
 public class BikeApiController {
@@ -63,6 +66,34 @@ public class BikeApiController {
         } catch (Exception e) {
             logger.error("Error updating bike with id {}: {}", id, e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+
+    @PatchMapping("/visuals/update/{id}")
+    public ResponseEntity<Void> updateVisualInspection(
+            @PathVariable("id") Integer bikeId,
+            @RequestBody Map<String, Integer> inspectionData) {
+        try {
+            Bike bike = bikeService.findByID(bikeId);
+            if (bike != null) {
+                // Update the inspectionResults map
+                if (bike.getInspectionResults() == null) {
+                    bike.setInspectionResults(new java.util.HashMap<>());
+                }
+                bike.getInspectionResults().put("lightning", inspectionData.get("lightning"));
+                bike.getInspectionResults().put("brake", inspectionData.get("brake"));
+                bike.getInspectionResults().put("tireQuality", inspectionData.get("tireQuality"));
+
+                bikeService.save(bike, bike.getCustomer().getId());
+
+                return new ResponseEntity<>(HttpStatus.NO_CONTENT); // Changed from HttpStatus.OK to HttpStatus.NO_CONTENT
+            } else {
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            }
+        } catch (Exception e) {
+            logger.error("Error updating visual inspection for bike {}: {}", bikeId, e.getMessage(), e);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
