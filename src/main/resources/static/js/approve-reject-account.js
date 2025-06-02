@@ -4,13 +4,10 @@ import { Toast } from './toast.js';
 const approveButton = document.querySelectorAll(".approve-btn")
 const rejectButton = document.querySelectorAll(".reject-btn")
 
-
-// Function to handle approve action
 approveButton.forEach(button => {
     button.addEventListener('click', async (evt) => {
-        evt.preventDefault();  // Prevent default action (if any)
+        evt.preventDefault();
 
-        // Get the user ID from the data-id attribute
         const userId = button.getAttribute('data-id');
 
         try {
@@ -18,6 +15,7 @@ approveButton.forEach(button => {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    "Accept": "application/json",
                     [csrfHeaderName]: csrfToken
                 }
 
@@ -25,13 +23,11 @@ approveButton.forEach(button => {
 
             if (response.ok) {
                 Toast.showSuccess('User approved successfully');
-                // Update status in the UI without reload
                 const row = button.closest('tr');
                 row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
 
-                // Hide approve and reject buttons after approval
                 row.querySelectorAll(".approve-btn, .reject-btn").forEach(btn => {
-                    btn.style.display = 'none';  // Hide the buttons
+                    btn.style.display = 'none';
                 });
             } else {
                 Toast.showError('Error: User could not be approved.');
@@ -43,12 +39,10 @@ approveButton.forEach(button => {
     });
 });
 
-// Function to handle reject action
 rejectButton.forEach(button => {
     button.addEventListener('click', async (evt) => {
-        evt.preventDefault();  // Prevent default action (if any)
+        evt.preventDefault();
 
-        // Get the user ID from the data-id attribute
         const userId = button.getAttribute('data-id');
 
         try {
@@ -64,13 +58,11 @@ rejectButton.forEach(button => {
             if (response.ok) {
 
                 Toast.showSuccess('User approved successfully');
-                // Update status in the UI without reload
                 const row = button.closest('tr');
                 row.querySelector('td:nth-child(5)').innerText = 'APPROVED';
 
-                // Hide approve and reject buttons after approval
                 row.querySelectorAll(".approve-btn, .reject-btn").forEach(btn => {
-                    btn.style.display = 'none';  // Hide the buttons
+                    btn.style.display = 'none';
                 });
 
             } else {

@@ -37,7 +37,7 @@ public class Customer extends UserAccount {
     @OneToMany(mappedBy ="customer", fetch = FetchType.LAZY)
     private List<CustomerTechnician> customerTechnicians;
 
-    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Bike> bikes;
 
     public void addBike(Bike b){

@@ -1,27 +1,7 @@
 import { Toast } from './toast.js';
-
-let csrfToken = '';
-let csrfHeaderName = '';
+import {csrfHeaderName, csrfToken} from "./util/csrf.js";
 
 document.addEventListener('DOMContentLoaded', function() {
-    const csrfMeta = document.querySelector('meta[name="_csrf"]');
-    if (csrfMeta) {
-        csrfToken = csrfMeta.getAttribute('content');
-        console.log("CSRF Token from meta:", csrfToken);
-    }
-
-    const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
-    if (csrfHeaderMeta) {
-        csrfHeaderName = csrfHeaderMeta.getAttribute('content');
-        console.log("CSRF Header from meta:", csrfHeaderName);
-    }
-
-    const csrfInput = document.querySelector('input[name="_csrf"]');
-    if (csrfInput && !csrfToken) {
-        csrfToken = csrfInput.value;
-        csrfHeaderName = 'X-CSRF-TOKEN';
-        console.log("CSRF Token from input:", csrfToken);
-    }
 
     const addCustomerModal = document.getElementById('addCustomerModal');
     if (addCustomerModal) {
@@ -71,80 +51,49 @@ function showSummary() {
     document.getElementById('summaryPhone').innerText = phone;
 }
 
-function submitForm(event) {
+async function submitForm(event) {
     event.preventDefault();
 
+    const submitBtn = event.target.closest('form').querySelector('button[type="button"].btn-success');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Loading...`;
+
     const customerData = {
-        name: document.getElementById("customerName").value,
-        surname: document.getElementById("customerSurname").value,
-        email: document.getElementById("customerEmail").value,
-        phoneNumber: document.getElementById("customerPhone").value,
-
+        name: document.getElementById('customerName').value,
+        surname: document.getElementById('customerSurname').value,
+        email: document.getElementById('customerEmail').value,
+        phoneNumber: document.getElementById('customerPhone').value
     };
 
-    const headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-    };
-
-    if (!csrfToken || !csrfHeaderName) {
-        const csrfMeta = document.querySelector('meta[name="_csrf"]');
-        if (csrfMeta) {
-            csrfToken = csrfMeta.getAttribute('content');
-        }
-
-        const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
-        if (csrfHeaderMeta) {
-            csrfHeaderName = csrfHeaderMeta.getAttribute('content');
-        }
-
-        if (!csrfToken) {
-            const csrfInput = document.querySelector('input[name="_csrf"]');
-            if (csrfInput) {
-                csrfToken = csrfInput.value;
-                csrfHeaderName = 'X-CSRF-TOKEN';
-            }
-        }
-    }
-
-    console.log("Using CSRF Header:", csrfHeaderName);
-    console.log("Using CSRF Token:", csrfToken);
-
-    if (csrfHeaderName && csrfToken) {
-        headers[csrfHeaderName] = csrfToken;
-    } else {
-        console.warn("CSRF token not found - this request might fail");
-    }
-
-    console.log("Sending headers:", headers);
-    console.log("Sending data:", customerData);
-
-    fetch("/api/customers", {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify(customerData),
-        credentials: 'same-origin'
-    })
-        .then(response => {
-            console.log("Response status:", response.status);
-            if (!response.ok) {
-                return response.text().then(text => {
-                    console.error("Error response:", text);
-                    throw new Error("Error creating customer: " + (text || response.statusText));
-                });
-            }
-            return response.json();
-        })
-        .then(customer => {
-            console.log("Success! Customer created:", customer);
-            const modal = bootstrap.Modal.getInstance(document.getElementById('addCustomerModal'));
-            if (modal) {
-                modal.hide();
-            }
-            window.location.href = `/technicians/${customer.id}/bike`;
-        })
-        .catch(error => {
-            console.error("Error:", error);
-            Toast.showError("Error creating customer: " + error.message);
+    try {
+        const response = await fetch('/api/customers', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                [csrfHeaderName]: csrfToken
+            },
+            body: JSON.stringify(customerData),
+            credentials: 'same-origin'
         });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error('Error creating customer: ' + (errorText || response.statusText));
+        }
+
+        const customer = await response.json();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('addCustomerModal'));
+        if (modal) modal.hide();
+
+        window.location.href = `/technicians/${customer.id}/bike`;
+
+    } catch (error) {
+        console.error('Error:', error);
+        Toast.showError('Error creating customer: ' + error.message);
+    }
 }
+
+window.showSummary = showSummary;
+window.showCustomerDetails = showCustomerDetails;
+window.submitForm = submitForm;

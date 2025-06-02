@@ -14,6 +14,7 @@
     <link rel="stylesheet" th:href="@{/css/dashboard.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
     <script th:src="@{/js/add-customer-technician-link.js}" type="module"></script>
+    <script th:src="@{/js/add-user.js}" type="module"></script>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -39,8 +40,6 @@
                 </div>
             </div>
         </div>
-
-
 
         <div class="customer-list-container">
 
@@ -76,8 +75,6 @@
 
     </div>
 </div>
-
-<script th:src="@{/js/add-user.js}" type="module"></script>
 
 <!--Modal part -->
 <div class="modal fade" id="addCustomerModal" tabindex="-1" aria-labelledby="addCustomerModalLabel" aria-hidden="true">

@@ -7,6 +7,8 @@ document.getElementById('sendPdfByMailBtn').addEventListener('click', function()
     fetch(`/api/tests/${testId}/email`, {
         method: 'POST',
         headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
             [csrfHeaderName]: csrfToken
         }
     })

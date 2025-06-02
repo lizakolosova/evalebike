@@ -27,7 +27,7 @@ public class BikeFunctionalCheck {
 
     private LocalDateTime checkDate = LocalDateTime.now();
 
-    @OneToMany(mappedBy = "check", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "check", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<BikeComponentStatus> componentStatuses;
 }
 
