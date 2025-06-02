@@ -95,6 +95,22 @@ public class TechnicianServiceImpl implements TechnicianService {
         technicianRepository.deleteById(id);
     }
 
+    /**
+     * Generates a PDF report for a bike test execution.
+     * <p>
+     * The report includes:
+     * <ul>
+     *     <li>Customer and bike details</li>
+     *     <li>Grouped test results by criteria</li>
+     *     <li>Average, min, max per criteria</li>
+     *     <li>Data points with timestamps</li>
+     * </ul>
+     * Uses Thymeleaf to render the HTML and converts it into a PDF.
+     *
+     * @param testExecutionId the ID of the {@link BikeTestExecution} to export
+     * @return a byte array of the generated PDF file
+     * @throws IllegalArgumentException if the test execution is not found
+     **/
     @Override
     public byte[] exportTestToPdf(Integer testExecutionId) {
         BikeTestExecution execution = testExecutionRepository.findByIdWithDetails(testExecutionId);

@@ -105,6 +105,34 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return customerMap;
     }
 
+    /**
+     * Calculates detailed test performance metrics and evaluation results for a {@link BikeTestExecution}.
+     * <p>
+     * The method gathers relevant performance data from the test results, compares them against
+     * the bike's expected specifications, and computes:
+     * <ul>
+     *     <li>Maximum recorded values for engine power, torque, and wheel power</li>
+     *     <li>Deviation percentages from expected values</li>
+     *     <li>Battery health score based on voltage and current test results</li>
+     *     <li>Overall rating based on combined deviation and battery health</li>
+     *     <li>Boolean-based pass/fail map for test outcome categories</li>
+     * </ul>
+     *
+     * @param execution the {@link BikeTestExecution} entity to evaluate
+     * @return a map containing calculated performance values, scores, rating, and other metadata:
+     * <ul>
+     *     <li><b>bikeBrand</b>: the brand of the bike</li>
+     *     <li><b>bikeType</b>: the motor type of the bike</li>
+     *     <li><b>date</b>: the formatted test execution date</li>
+     *     <li><b>rating</b>: calculated overall rating (e.g., A, B, C...)</li>
+     *     <li><b>batteryScore</b>: calculated battery health score (0–100)</li>
+     *     <li><b>deviationScore</b>: inverse average deviation from expectations (0–100)</li>
+     *     <li><b>testResults</b>: map indicating individual test condition pass/fail</li>
+     * </ul>
+     *
+     * @throws NotFoundException if any of the required test criteria (e.g., enginePowerWatt, rollTorque) is not found
+     */
+
     @Override
     public Map<String, Object> getCustomerTestDetails(BikeTestExecution execution) {
         logger.info("Calculating test details for execution id: {}", execution.getId());
@@ -196,8 +224,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
             return 0;
         }
 
-        // Now it's safe to unbox to a primitive double
-        double expectedCapacity = expectedCapacityDouble; // Auto-unboxing is safe here
+        double expectedCapacity = expectedCapacityDouble;
         double batteryHealth = (totalCapacity / expectedCapacity) * 100;
         return (int) Math.round(batteryHealth);
     }
@@ -281,8 +308,25 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         return Math.sqrt(variance);
     }
 
+    /**
+     * Retrieves all {@link BikeTestExecution} records for bikes belonging to customers assigned
+     * to a specific technician, optionally filtered by bike brand and motor type.
+     * <p>
+     * This method performs the following steps:
+     * <ol>
+     *     <li>Finds all customers assigned to the given technician ID</li>
+     *     <li>Fetches those customers along with their associated bikes</li>
+     *     <li>Filters the bikes based on the provided brand and motor type (if specified)</li>
+     *     <li>Retrieves all test executions for the filtered bike IDs</li>
+     * </ol>
+     *
+     * @param technicianId the ID of the technician
+     * @param brand optional bike brand filter (case-insensitive, ignored if null or blank)
+     * @param type optional motor type filter (case-insensitive, ignored if null or blank)
+     * @return a list of {@link BikeTestExecution} objects matching the criteria
+     */
     @Override
-    public List<BikeTestExecution> getAllExecutionsForLocation(int technicianId, String brand, String type) {
+    public List<BikeTestExecution> getAllExecutionsForTechnician(int technicianId, String brand, String type) {
         if (brand != null && brand.isBlank()) brand = null;
         if (type != null && type.isBlank()) type = null;
 
@@ -307,9 +351,7 @@ public class TestExecutionServiceImpl implements TestExecutionService {
     }
 
     @Override
-    public List<BikeTestExecution> getAllExecutionsForAdmin(int adminId, String brand, String type) {
-        if (brand != null && brand.isBlank()) brand = null;
-        if (type != null && type.isBlank()) type = null;
+    public List<BikeTestExecution> getAllExecutionsForAdmin(int adminId) {
 
         List<Location> locations = locationRepository.findByAdminId(adminId);
         logger.info("Locations: {}", locations);
@@ -326,15 +368,8 @@ public class TestExecutionServiceImpl implements TestExecutionService {
 
         List<Customer> customers = customerRepository.findByIdInWithBikes(customerIds);
         logger.info("Customers: {}", customers);
-
-        String finalBrand = brand;
-        String finalType = type;
         List<Integer> filteredBikeIds = customers.stream()
                 .flatMap(c -> c.getBikes().stream())
-                .filter(bike ->
-                        (finalBrand == null || (bike.getBrand() != null && bike.getBrand().trim().equalsIgnoreCase(finalBrand.trim()))) &&
-                                (finalType == null || (bike.getMotorType() != null && bike.getMotorType().trim().equalsIgnoreCase(finalType.trim())))
-                )
                 .map(Bike::getId)
                 .toList();
         logger.info("Filtered Bike IDs: {}", filteredBikeIds);
@@ -343,7 +378,6 @@ public class TestExecutionServiceImpl implements TestExecutionService {
                 .flatMap(bikeId -> testExecutionRepository.findByBikeIdWithTestType(bikeId).stream())
                 .toList();
         logger.info("Executions found: {}", executions.size());
-
         return executions;
     }
 
