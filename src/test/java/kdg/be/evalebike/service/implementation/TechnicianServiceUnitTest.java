@@ -2,7 +2,10 @@ package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
+import kdg.be.evalebike.repository.CustomerTechnicianRepository;
+import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
+import kdg.be.evalebike.service.TestExecutionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -18,18 +21,20 @@ import static org.mockito.Mockito.when;
 
 
 @ActiveProfiles("test")
-@AutoConfigureMockMvc
 public class TechnicianServiceUnitTest {
     private TechnicianServiceImpl sut;
     private TechnicianRepository technicianRepository;
     private BikeTestExecutionRepository bikeTestExecutionRepository;
     private ThymeleafService thymeleafService;
-
+    private LocationRepository locationRepository;
+    private CustomerTechnicianRepository customerTechnicianRepository;
+    private TestExecutionService testExecutionService;
+    private MailService mailService;
 
     @BeforeEach
     void setUp() {
         technicianRepository = mock(TechnicianRepository.class);
-        sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService);
+        sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService, testExecutionService, mailService, customerTechnicianRepository, locationRepository);
     }
 
     @Test
