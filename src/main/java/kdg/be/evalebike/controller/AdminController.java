@@ -13,6 +13,7 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/admins")
@@ -136,8 +137,12 @@ public class AdminController {
     @GetMapping("/errors")
     public ModelAndView viewAllErrors() {
         ModelAndView modelAndView = new ModelAndView("admin/error-list");
-        List<ErrorLog> errors = errorLogService.getAllErrors();
-        modelAndView.addObject("errors", errors);
+        List<ErrorLog> errors = errorLogService.getAllErrors()
+                .stream()
+                .filter(error -> !"RESOLVED".equalsIgnoreCase(error.getStatus()))
+                .collect(Collectors.toList());
+
+        modelAndView.addObject("errors",errors);
 
         Map<String, List<String>> solutionMap = new HashMap<>();
         solutionMap.put("Software crash", List.of(

@@ -67,21 +67,23 @@
                             <h3 class="mb-0">Errors</h3>
                         </div>
                         <div class="customer-content">
-                            <a th:href="@{/admins/errors}" class="error-count-link" th:text="${errorCounts}"></a>
+                            <p th:text="'Total errors: ' + ${errorCounts}"></p>
                             <ul class="activity-list">
                                 <li th:each="error : ${recentErrorLogs}" class="activity-item error">
                                     <span th:text="${error.description}">Error description</span>
                                     <small class="text-muted" th:text="${#temporals.format(error.errorDate, 'yyyy-MM-dd HH:mm')}">Timestamp</small>
                                 </li>
                             </ul>
-                            <a th:href="@{/admins/errors}" class="btn btn-sm btn-outline-primary mt-2">View All Errors</a>
+                            <a th:href="@{/admins/errors}" class="btn btn-primary">
+                                Select <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
 
                 <!-- Recent Activity -->
-                <div>
+                <div class="col-md-6">
                     <div class="customer-card h-100">
                         <div class="customer-card-header">
                             <div class="customer-icon">

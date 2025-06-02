@@ -76,12 +76,12 @@
                             <span>F</span><span>D</span><span>C</span><span>B</span><span>A</span><span>A+</span>
                         </div>
 
-                        <!-- Rating Text -->
-                        <div class="rating-text text-center fw-bold"
-                             id="rating-text"
-                             th:attr="data-rating=${rating}, data-battery-score=${batteryScore}, data-deviation-score=${deviationScore}"
-                             th:text="${rating}">A</div>
-                        <div class="rating-description text-center text-muted" id="rating-description"></div>
+                    <!-- Rating Text -->
+                    <div class="rating-text text-center fw-bold"
+                         id="rating-text"
+                         th:attr="data-rating=${rating}, data-battery-score=${batteryScore}, data-deviation-score=${deviationScore}"
+                         th:text="${rating}">A</div>
+                    <div class="rating-description text-center" id="rating-description"></div>
 
                         <!-- More Info Button -->
                         <div class="text-center mt-3">
@@ -90,9 +90,9 @@
                             </button>
                         </div>
 
-                        <!-- Slide-Down Section -->
-                        <div id="rating-details" class="rating-details-collapsible">
-                            <div class="p-3 border rounded bg-light shadow-sm d-flex flex-column gap-3">
+
+                    <!-- Slide-Down Section -->
+                        <div class="p-3 border rounded bg-light shadow-sm d-flex flex-column gap-3" style="color: black">
 
                                 <!-- Battery Health -->
                                 <div class="d-flex align-items-center gap-3">
@@ -117,32 +117,30 @@
 
                     </div>
                 </div>
-            </div>
 
-            <!-- Test Results -->
-            <div class="row mt-5">
-                <div class="col-md-12">
-                    <div class="card2 p-4">
-                        <h3 class="mb-3">Test Results</h3>
-                        <ul class="list-group">
-                            <li class="list-group-item" th:each="entry : ${testResults}">
-                                <strong th:text="${entry.key} + ':'"></strong>
-                                <i class="fas"
-                                   th:classappend="${entry.value} ? 'fa-check-circle text-success' : 'fa-times-circle text-danger'">
-                                </i>
-                                <span th:text="${entry.value} ? 'Passed' : 'Failed'"></span>
-                            </li>
-                        </ul>
+                <!-- Test Results -->
+                <div class="row mt-5">
+                    <div class="col-md-12">
+                        <div class="card2 p-4">
+                            <h3 class="mb-3">Test Results</h3>
+                            <ul class="list-group">
+                                <li class="list-group-item" th:each="entry : ${testResults}">
+                                    <strong th:text="${entry.key} + ':'"></strong>
+                                    <i class="fas"
+                                       th:classappend="${entry.value} ? 'fa-check-circle text-success' : 'fa-times-circle text-danger'">
+                                    </i>
+                                    <span th:text="${entry.value} ? 'Passed' : 'Failed'"></span>
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
-
-        </div>
     </div>
+ </div>
 
-    <div th:if="${noTests}" class="alert alert-info text-center mb-4">
-        <h4>Sorry, you have no test results yet.</h4>
-    </div>
+<div th:if="${noTests}" class="alert alert-info text-center mb-4">
+    <h4>Sorry, you have no test results yet.</h4>
 </div>
 
 <!-- Custom JS -->
