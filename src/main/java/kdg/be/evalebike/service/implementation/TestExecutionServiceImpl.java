@@ -189,7 +189,15 @@ public class TestExecutionServiceImpl implements TestExecutionService {
             double energy = getEnergy(batteryVoltageResults, batteryCurrentResults, i);
             totalCapacity += energy;
         }
-        double expectedCapacity = bike.getBatteryCapacity();
+
+        Double expectedCapacityDouble = bike.getBatteryCapacity();
+
+        if (expectedCapacityDouble == null || expectedCapacityDouble <= 0) {
+            return 0;
+        }
+
+        // Now it's safe to unbox to a primitive double
+        double expectedCapacity = expectedCapacityDouble; // Auto-unboxing is safe here
         double batteryHealth = (totalCapacity / expectedCapacity) * 100;
         return (int) Math.round(batteryHealth);
     }
@@ -337,6 +345,12 @@ public class TestExecutionServiceImpl implements TestExecutionService {
         logger.info("Executions found: {}", executions.size());
 
         return executions;
+    }
+
+    @Override
+    public BikeTestType getTestTypeByName(String testTypeName) {
+        return testTypeRepository.findByTestName(testTypeName.toUpperCase())
+                .orElseThrow(() -> new NotFoundException("BikeTestType not found with name: " + testTypeName));
     }
 
 }

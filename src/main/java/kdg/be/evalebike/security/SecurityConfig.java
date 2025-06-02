@@ -31,7 +31,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").permitAll()
                         .requestMatchers("/admin-register").permitAll()
                         .requestMatchers("/technician-register").permitAll()
-                        .requestMatchers("/homepage").permitAll()
+                        .requestMatchers("/homepage").permitAll().requestMatchers("/customerhistory/**").hasAnyRole("CUSTOMER", "TECHNICIAN", "ADMIN", "SUPERADMIN")
                         .requestMatchers(
                                 antMatcher("/js/**"),
                                 antMatcher("/css/**"),

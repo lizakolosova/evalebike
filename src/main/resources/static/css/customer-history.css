@@ -1,0 +1,323 @@
+:root {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --bg-card: #2a2a2a;
+    --text-primary: #ffffff;
+    --text-secondary: #b0b0b0;
+    --border-color: #404040;
+    --accent-blue: #007bff;
+    --accent-success: #28a745;
+    --accent-warning: #ffc107;
+    --accent-danger: #dc3545;
+}
+
+/* Light mode variables */
+body:not(.dark-mode) {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-card: #ffffff;
+    --text-primary: #212529;
+    --text-secondary: #6c757d;
+    --border-color: #dee2e6;
+    --accent-blue: #007bff;
+    --accent-success: #28a745;
+    --accent-warning: #ffc107;
+    --accent-danger: #dc3545;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh; /* Ensure full height coverage */
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Ensure html also has the background color */
+html {
+    background-color: var(--bg-primary);
+    transition: background-color 0.3s ease;
+}
+
+/* Apply background to html in dark mode */
+html:has(.dark-mode) {
+    background-color: #1a1a1a;
+}
+
+.grade-badge {
+    font-size: 1.2rem;
+    font-weight: bold;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+}
+.grade-A { background: linear-gradient(135deg, #28a745, #20c997); color: white; }
+.grade-B { background: linear-gradient(135deg, #20c997, #17a2b8); color: white; }
+.grade-C { background: linear-gradient(135deg, #ffc107, #fd7e14); color: white; }
+.grade-D { background: linear-gradient(135deg, #fd7e14, #dc3545); color: white; }
+.grade-F { background: linear-gradient(135deg, #dc3545, #6f42c1); color: white; }
+
+.card2 {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+/* Dark mode shadow */
+.dark-mode .card2 {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.card2:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+/* Dark mode hover shadow */
+.dark-mode .card2:hover {
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+.metric-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.test-timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.test-timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent-blue), #6c757d);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 2rem;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.dark-mode .timeline-item {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.5rem;
+    top: 1.5rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    border: 3px solid var(--bg-primary);
+    box-shadow: 0 0 0 3px var(--accent-blue);
+}
+
+/* Removed the purple gradient hero section and replaced with simple header */
+.header-section {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    padding: 2rem 0;
+    margin-bottom: 2rem;
+    margin-top: 80px; /* Add space for fixed navbar */
+    border-bottom: 1px solid var(--border-color);
+}
+
+.bike-info-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.dark-mode .bike-info-card {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.dashboard-header h1 {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-header p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.detail-row {
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.75rem 0;
+    color: var(--text-primary);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.status-good { color: var(--accent-success); }
+.status-warning { color: var(--accent-warning); }
+.status-danger { color: var(--accent-danger); }
+
+.expand-btn {
+    border: none;
+    background: none;
+    color: var(--accent-blue);
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.expand-btn:hover {
+    text-decoration: underline;
+}
+
+.technical-details {
+    background-color: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1rem;
+    border: 1px solid var(--border-color);
+}
+
+.text-muted {
+    color: var(--text-secondary) !important;
+}
+
+.badge {
+    background-color: var(--accent-blue) !important;
+}
+
+.alert-info {
+    background-color: rgba(0, 123, 255, 0.1);
+    border: 1px solid rgba(0, 123, 255, 0.3);
+    color: var(--text-primary);
+}
+
+.btn-primary {
+    background-color: var(--accent-blue);
+    border-color: var(--accent-blue);
+    color: white;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    border-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+.list-group-item2 {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.75rem 0;
+}
+
+.list-group-item2:last-child {
+    border-bottom: none;
+}
+
+h3 {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+h5 {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+h6 {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+small {
+    color: var(--text-secondary);
+}
+
+.container {
+    max-width: 1200px;
+    padding-bottom: 2rem; /* Add bottom padding to ensure dark background extends */
+}
+
+/* Ensure the page wrapper has full height and background */
+.page-wrapper {
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+}
+
+/* No tests message styling */
+.no-tests-message {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 15px;
+    padding: 3rem;
+    text-align: center;
+}
+
+.no-tests-message i {
+    color: var(--text-secondary);
+}
+
+.no-tests-message h4 {
+    color: var(--text-secondary);
+}
+
+/* Custom scrollbar for dark theme */
+.dark-mode ::-webkit-scrollbar {
+    width: 8px;
+}
+
+.dark-mode ::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+}
+
+.dark-mode ::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+.dark-mode ::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Light mode scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
