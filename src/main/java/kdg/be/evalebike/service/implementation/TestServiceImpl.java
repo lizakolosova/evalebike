@@ -16,9 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
-
 @Slf4j
 @Service
 @Transactional
@@ -28,10 +28,6 @@ public class TestServiceImpl implements TestService {
     private final String API_URL = "https://testbench.raoul.dev/api/test";
     private final String X_KEY = "37bf9b6d-506d-477d-822d-31f794bb297a";
 
-    private final AtomicReference<String> testId = new AtomicReference<>();
-    private final AtomicReference<TestRequestDTO> testData = new AtomicReference<>();
-    private final AtomicReference<Long> bikeIdsave = new AtomicReference<>();
-
     private final TestExecutionService testExecutionService;
     private final TestResultRepository testResultRepository;
     private final BikeTestExecutionRepository bikeTestExecutionRepository;
@@ -39,7 +35,9 @@ public class TestServiceImpl implements TestService {
     private final BikeRepository bikeRepository;
     private final TestMapper testMapper;
 
-    public TestServiceImpl(TestExecutionService testExecutionService, TestResultRepository testResultRepository, BikeTestExecutionRepository bikeTestExecutionRepository, TestCriteriaRepository testCriteriaRepository, BikeRepository bikeRepository, TestMapper testMapper) {
+    public TestServiceImpl(TestExecutionService testExecutionService, TestResultRepository testResultRepository,
+                           BikeTestExecutionRepository bikeTestExecutionRepository, TestCriteriaRepository testCriteriaRepository,
+                           BikeRepository bikeRepository, TestMapper testMapper) {
         this.testExecutionService = testExecutionService;
         this.testResultRepository = testResultRepository;
         this.bikeTestExecutionRepository = bikeTestExecutionRepository;
@@ -49,10 +47,8 @@ public class TestServiceImpl implements TestService {
     }
 
     @Override
-    public ResponseEntity<String> sendDoneRequest(MinimalTestRequestDTO testR) {
+    public ResponseEntity<Integer> sendDoneRequest(MinimalTestRequestDTO testR) {
         TestRequestDTO testRequest = testMapper.toDTO(testR);
-        testData.set(testRequest);
-        bikeIdsave.set(testRequest.getBikeId().longValue());
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -68,6 +64,7 @@ public class TestServiceImpl implements TestService {
         );
 
         try {
+            // Send the test request to the external API
             ResponseEntity<Map> response = restTemplate.exchange(
                     API_URL,
                     HttpMethod.POST,
@@ -76,22 +73,36 @@ public class TestServiceImpl implements TestService {
             );
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                String receivedId = (String) response.getBody().get("id");
-                testId.set(receivedId);
-                return ResponseEntity.ok("Request sent successfully. Test ID: " + receivedId);
+                String receivedExternalTestId = (String) response.getBody().get("id");
+
+                BikeTestExecution execution = new BikeTestExecution();
+                BikeTestType testType = testExecutionService.getTestTypeByName(testRequest.getTestType());
+                execution.setTestType(testType);
+                execution.setBike(bikeRepository.findById(testRequest.getBikeId().intValue())
+                        .orElseThrow(() -> new NotFoundException("Bike not found with ID: " + testRequest.getBikeId())));
+                execution.setExecutedAt(LocalDateTime.now());
+                execution.setExternalTestId(receivedExternalTestId);
+
+                execution.setBenchId(testRequest.getBenchId().intValue());
+
+                BikeTestExecution savedExecution = bikeTestExecutionRepository.save(execution);
+
+                return ResponseEntity.ok(savedExecution.getId());
             }
-            return ResponseEntity.status(response.getStatusCode()).body("Failed to send request.");
+            return ResponseEntity.status(response.getStatusCode()).body(null);
         } catch (Exception e) {
+            log.error("Error connecting to external API or saving test execution: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error connecting to external API: " + e.getMessage());
+                    .body(null);
         }
     }
-
     @Override
     public Map<String, Object> getTechnicianTestResult(Integer id) {
         Map<String, Object> response = new HashMap<>();
         BikeTestExecution testExecution = bikeTestExecutionRepository.findByIdWithBikeAndCustomer(id);
-        if (testExecution == null) return null;
+        if (testExecution == null) {
+            return null;
+        }
 
         List<BikeTestResult> testResults = testResultRepository.findByBikeTestExecutionFetch(testExecution);
 
@@ -113,7 +124,6 @@ public class TestServiceImpl implements TestService {
                     testExecution.getId()
             ));
             Bike bike = testExecution.getBike();
-
 
             double deviation = calculateDeviation(testExecution);
 
@@ -167,31 +177,33 @@ public class TestServiceImpl implements TestService {
                 .min().orElse(0);
 
 
-           double healthyRange = bike.getVibrMax() - bike.getVibrMin();
+        double healthyRange = bike.getVibrMax() - bike.getVibrMin();
 
-           double deviationHorizontal = (maxHorizontal - minHorizontal) / healthyRange;
-           double deviationVertical = (maxVertical - minVertical) / healthyRange;
+        double deviationHorizontal = (maxHorizontal - minHorizontal) / healthyRange;
+        double deviationVertical = (maxVertical - minVertical) / healthyRange;
 
         return (deviationHorizontal + deviationVertical) / 2.0;
     }
 
     public String getGradeBasedOff(double deviation){
-        return deviation<= 1.5 ? "Good" : "Bad";
+        return deviation <= 1.5 ? "Good" : "Bad";
     }
 
     @Override
-    public ResponseEntity<Map<String, Object>> getTestReport() {
-        TestRequestDTO testRequest = testData.get();
-        String id = testId.get();
+    public ResponseEntity<Map<String, Object>> getTestReport(Integer testExecutionId) {
+        BikeTestExecution execution = bikeTestExecutionRepository.findById(testExecutionId)
+                .orElseThrow(() -> new NotFoundException("Test Execution not found with ID: " + testExecutionId));
 
-        if (testRequest == null || id == null) {
+        String externalTestId = execution.getExternalTestId();
+
+        if (externalTestId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("error", "Test data or Test ID not found."));
+                    .body(Map.of("error", "External Test ID not found for execution " + testExecutionId));
         }
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("X-Api-Key", X_KEY);
-        String url = API_URL + "/" + id + "/report";
+        String url = API_URL + "/" + externalTestId + "/report";
 
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(headers), String.class);
 
@@ -215,8 +227,7 @@ public class TestServiceImpl implements TestService {
             }
         }
 
-        BikeTestExecution execution = testExecutionService.saveTestExecution(testRequest);
-
+        // Process and save each row of CSV data as BikeTestResult
         for (int i = 1; i < lines.length; i++) {
             String[] values = lines[i].split(",");
 
@@ -225,20 +236,21 @@ public class TestServiceImpl implements TestService {
                 try {
                     rowTimestamp = Timestamp.valueOf(values[timestampIndex].replace("T", " "));
                 } catch (IllegalArgumentException e) {
-                    log.error("Invalid timestamp:: " + values[timestampIndex]);
+                    log.error("Invalid timestamp format for value: {} in test execution {}", values[timestampIndex], testExecutionId, e);
                 }
             }
 
             for (int j = 0; j < criteriaNames.length; j++) {
                 String criteriaName = criteriaNames[j].trim();
 
-                if ("timestamp".equalsIgnoreCase(criteriaName)) continue;
+                if ("timestamp".equalsIgnoreCase(criteriaName)) continue; // Skip timestamp column
 
                 String rawValue = j < values.length ? values[j] : "";
                 if (rawValue == null || rawValue.isBlank() || rawValue.equalsIgnoreCase("null")) {
-                    continue;
+                    continue; // Skip empty or null values
                 }
 
+                // Find or create BikeTestCriteria
                 BikeTestCriteria criteria = testCriteriaRepository.findByCriteria(criteriaName)
                         .orElseGet(() -> {
                             BikeTestCriteria newCriteria = new BikeTestCriteria();
@@ -247,16 +259,16 @@ public class TestServiceImpl implements TestService {
                         });
 
                 BikeTestResult result = new BikeTestResult();
-                result.setBikeTestExecution(execution);
+                result.setBikeTestExecution(execution); // Link to the current execution
                 result.setBikeTestCriteria(criteria);
-                result.setValue(from(rawValue));
+                result.setValue(from(rawValue)); // Convert raw string value to Double
                 result.setTimestamp(rowTimestamp);
 
                 testResultRepository.save(result);
             }
         }
 
-        Bike bike = bikeRepository.findById(bikeIdsave.get().intValue()).orElseThrow();
+        Bike bike = execution.getBike(); // Get bike from the loaded execution
         Customer customer = bike.getCustomer();
 
         Map<String, Object> responseData = new HashMap<>();
@@ -268,69 +280,36 @@ public class TestServiceImpl implements TestService {
     }
 
     public Double from(String raw){
-        if(raw.equalsIgnoreCase("false"))return 0.0;
-        if(raw.equalsIgnoreCase("true"))return 1.0;
+        if(raw.equalsIgnoreCase("false")) return 0.0;
+        if(raw.equalsIgnoreCase("true")) return 1.0;
         return Double.parseDouble(raw);
     }
 
     @Override
-    public ResponseEntity<String> getTestId() {
-        String id = testId.get();
-        return id != null ? ResponseEntity.ok(id) : ResponseEntity.status(HttpStatus.NOT_FOUND).body("No test ID available.");
-    }
+    public ResponseEntity<Map<String, Object>> checkTestStatus(Integer testExecutionId) {
+        BikeTestExecution execution = bikeTestExecutionRepository.findById(testExecutionId)
+                .orElseThrow(() -> new NotFoundException("Test Execution not found with ID: " + testExecutionId));
 
-    @Override
-    public ResponseEntity<Map<String, Object>> checkTestStatus() {
-        String currentTestId = testId.get();
-        if (currentTestId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Test ID is not available."));
+        String externalTestId = execution.getExternalTestId();
+        if (externalTestId == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "External Test ID is not available for execution " + testExecutionId));
         }
 
         HttpHeaders headers = new HttpHeaders();
         headers.set("X-Api-Key", X_KEY);
-        String url = API_URL + "/" + currentTestId;
+        String url = API_URL + "/" + externalTestId;
 
         try {
             ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, new HttpEntity<>(headers), Map.class);
             Map<String, Object> body = response.getBody();
             boolean completed = body != null && "completed".equalsIgnoreCase(String.valueOf(body.get("state")));
-            return ResponseEntity.ok(Map.of("completed", completed, "benchId", testData.get().getBenchId()));
+
+            Long benchId = Long.valueOf(execution.getBenchId());
+
+            return ResponseEntity.ok(Map.of("completed", completed, "benchId", benchId));
         } catch (Exception e) {
+            log.error("Error checking test status for execution {}: {}", testExecutionId, e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
         }
-    }
-
-    @Override
-    public Map<String, Object> getTestCsv() {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("X-Api-Key", X_KEY);
-            HttpEntity<Void> request = new HttpEntity<>(headers);
-
-            String testIdUrl = "http://localhost:8080/api/get-test-id";
-            ResponseEntity<String> response = restTemplate.exchange(testIdUrl, HttpMethod.GET, request, String.class);
-            log.info("Response from API: {}", response.getBody());
-
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                String testId = response.getBody();
-
-                String url = API_URL + "/" + testId + "/report";
-                ResponseEntity<String> csvResponse = restTemplate.exchange(url, HttpMethod.GET, request, String.class);
-                log.info("Response from API part 2: {}", csvResponse.getBody());
-
-                if (csvResponse.getStatusCode() == HttpStatus.OK) {
-                    result.put("csvData", csvResponse.getBody());
-                } else {
-                    result.put("error", "Failed to fetch the CSV report.");
-                }
-            } else {
-                result.put("error", "Failed to get test ID.");
-            }
-        } catch (Exception e) {
-            result.put("error", "Error fetching the data: " + e.getMessage());
-        }
-
-        return result;
     }
 }

@@ -10,6 +10,7 @@ import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -79,27 +80,19 @@ public class TechnicianController {
         return "technician/run-test";
     }
 
-    @GetMapping("/testPage")
-    public ModelAndView showTestPage() {
-        ModelAndView modelAndView = new ModelAndView("technician/test-page");
-        try {
-            Map<String, Object> result = testService.getTestCsv();
-            if (result.containsKey("error")) {
-                modelAndView.addObject("error", result.get("error"));
-            } else {
-                modelAndView.addObject("csvData", result.get("csvData"));
-            }
-        } catch (Exception e) {
-            modelAndView.addObject("error", "Error fetching the data: " + e.getMessage());
-        }
-        return modelAndView;
-    }
 
-
-    @GetMapping("/loading")
-    public String showLoadingPage() {
+    @GetMapping("/loading/{testExecutionId}")
+    public String showLoadingPage(@PathVariable Integer testExecutionId, Model model) {
+        model.addAttribute("testExecutionId", testExecutionId);
         return "technician/loading-test";
     }
+
+    @GetMapping("/testPage/{testExecutionId}")
+    public String showTestPage(@PathVariable Integer testExecutionId, Model model) {
+        model.addAttribute("testExecutionId", testExecutionId);
+        return "technician/test-page";
+    }
+
 
     @GetMapping("/filter")
     public ModelAndView technicianSearch(@RequestParam(required = false) Integer id,

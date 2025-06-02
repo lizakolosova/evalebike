@@ -7,7 +7,16 @@ function fetchTestReport() {
     spinner.style.display = 'flex';
     reportSection.style.display = 'none';
 
-    fetch('/api/test-report')
+    const pathSegments = window.location.pathname.split('/');
+    const testExecutionId = pathSegments[pathSegments.length - 1]; // Get the ID from the URL
+
+    if (!testExecutionId || isNaN(testExecutionId)) {
+        Toast.showError("Invalid Test Execution ID in URL for report.");
+        spinner.style.display = 'none';
+        return;
+    }
+
+    fetch(`/api/test-report/${testExecutionId}`) // Use the ID in the API call
         .then(response => response.json())
         .then(data => {
             if (data.error) {
@@ -16,7 +25,10 @@ function fetchTestReport() {
                 return;
             }
 
-            const { csvData, bikeInfo, customerInfo } = data;
+            // Ensure to check if these properties exist before accessing
+            const csvData = data.csvData || '';
+            const bikeInfo = data.bikeInfo || 'N/A';
+            const customerInfo = data.customerInfo || 'N/A';
 
             document.getElementById('bikeInfo').textContent = bikeInfo;
             document.getElementById('customerInfo').textContent = customerInfo;
@@ -35,6 +47,10 @@ function fetchTestReport() {
 
 function processCSVData(csvData) {
     const rows = csvData.trim().split('\n');
+    if (rows.length === 0) {
+        console.warn("No CSV data to process.");
+        return;
+    }
     const headers = rows[0].split(',');
     const data = rows.slice(1).map(row => row.split(','));
 
