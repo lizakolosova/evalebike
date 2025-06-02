@@ -47,7 +47,7 @@ public class CustomerTestHistory {
             Optional<QRCode> historyOpt = qrCodeRepository.findByToken(token);
             if (historyOpt.isEmpty()) {
                 model.addAttribute("error", "Test record not found");
-                return "redirect:/";
+                return "homepage";
             }
 
             QRCode qr = historyOpt.get();
@@ -67,7 +67,7 @@ public class CustomerTestHistory {
                 Bike bike = qr.getBike();
                 if (bike == null || bike.getCustomer() == null) {
                     model.addAttribute("error", "Access denied");
-                    return "redirect:/";
+                    return "homepage";
                 }
 
                 String loggedInEmail = userDetails.getUsername();
@@ -75,7 +75,7 @@ public class CustomerTestHistory {
 
                 if (!loggedInEmail.equalsIgnoreCase(customerEmail)) {
                     model.addAttribute("error", "Access denied");
-                    return "redirect:/";
+                    return "homepage";
                 }
             }
 
@@ -104,7 +104,7 @@ public class CustomerTestHistory {
 
         } catch (Exception e) {
             model.addAttribute("error", "An error occurred while loading the test data");
-            return "redirect:/";
+            return "homepage";
         }
     }
 

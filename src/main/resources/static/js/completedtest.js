@@ -73,6 +73,7 @@ function fetchTestResult(testId) {
             if (!response.ok) {
                 // If response is not OK, try to read error message from body
                 return response.json().then(errorData => {
+                    console.log("GMODD: " + response);
                     throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
                 });
             }
@@ -83,6 +84,8 @@ function fetchTestResult(testId) {
                 document.getElementById('loadingSpinner').style.display = 'none';
                 document.getElementById('errorMessage').style.display = 'block';
                 document.getElementById('errorText').textContent = data.error;
+                console.log("GMODD2: " + data.error);
+                console.log("GMODD3: " + data);
             } else {
                 document.getElementById('loadingSpinner').style.display = 'none';
                 document.getElementById('resultSection').style.display = 'block';
