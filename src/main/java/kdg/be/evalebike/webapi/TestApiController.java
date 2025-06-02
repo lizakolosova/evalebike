@@ -1,6 +1,7 @@
 package kdg.be.evalebike.webapi;
 
 import kdg.be.evalebike.domain.BikeTestExecution;
+import kdg.be.evalebike.exception.NotFoundException;
 import kdg.be.evalebike.security.CustomUserDetails;
 import kdg.be.evalebike.service.CustomerService;
 import kdg.be.evalebike.service.TechnicianService;
@@ -33,24 +34,45 @@ public class TestApiController {
         this.technicianService = technicianService;
     }
 
-    @PostMapping("/send-done")
-    public ResponseEntity<Integer> sendDoneRequest(@RequestBody MinimalTestRequestDTO testR) {
-        return testService.sendDoneRequest(testR);
-    }
-
-    @GetMapping("/test-report/{testExecutionId}")
-    public ResponseEntity<Map<String, Object>> getTestReport(@PathVariable Integer testExecutionId) {
-        return testService.getTestReport(testExecutionId);
-    }
-
     @GetMapping("/techniciantestresult/{id}")
     public Map<String, Object> getTechnicianTestResult(@PathVariable Integer id) {
         return testService.getTechnicianTestResult(id);
     }
 
-    @GetMapping("/test-status/{testExecutionId}") // Updated to accept testExecutionId
+    @PostMapping("/send-done")
+    public ResponseEntity<Integer> sendDoneRequest(@RequestBody MinimalTestRequestDTO testR) {
+        try {
+            Integer savedId = testService.sendDoneRequest(testR);
+            return ResponseEntity.ok(savedId);
+        } catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+        }
+    }
+
+    @GetMapping("/test-report/{testExecutionId}")
+    public ResponseEntity<Map<String, Object>> getTestReport(@PathVariable Integer testExecutionId) {
+        try {
+            Map<String, Object> report = testService.getTestReport(testExecutionId);
+            return ResponseEntity.ok(report);
+        } catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @GetMapping("/test-status/{testExecutionId}")
     public ResponseEntity<Map<String, Object>> checkTestStatus(@PathVariable Integer testExecutionId) {
-        return testService.checkTestStatus(testExecutionId);
+        try {
+            Map<String, Object> status = testService.checkTestStatus(testExecutionId);
+            return ResponseEntity.ok(status);
+        } catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", e.getMessage()));
+        }
     }
 
 
