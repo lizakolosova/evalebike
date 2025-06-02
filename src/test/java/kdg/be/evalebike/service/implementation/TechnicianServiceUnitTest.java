@@ -1,17 +1,12 @@
-package kdg.be.evalebike.service;
+package kdg.be.evalebike.service.implementation;
 
 import kdg.be.evalebike.domain.Technician;
 import kdg.be.evalebike.repository.BikeTestExecutionRepository;
-import kdg.be.evalebike.repository.CustomerTechnicianRepository;
-import kdg.be.evalebike.repository.LocationRepository;
 import kdg.be.evalebike.repository.TechnicianRepository;
-import kdg.be.evalebike.service.implementation.MailService;
-import kdg.be.evalebike.service.implementation.TechnicianServiceImpl;
-import kdg.be.evalebike.service.implementation.ThymeleafService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,22 +15,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+
+
 @ActiveProfiles("test")
+@AutoConfigureMockMvc
 public class TechnicianServiceUnitTest {
-    @MockitoBean
     private TechnicianServiceImpl sut;
     private TechnicianRepository technicianRepository;
     private BikeTestExecutionRepository bikeTestExecutionRepository;
     private ThymeleafService thymeleafService;
-    private  TestExecutionService testExecutionService;
-    private MailService mailService;
-    private LocationRepository locationRepository;
-    private CustomerTechnicianRepository customerTechnicianRepository;
+
 
     @BeforeEach
     void setUp() {
         technicianRepository = mock(TechnicianRepository.class);
-        sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService,testExecutionService, mailService, customerTechnicianRepository, locationRepository);
+        sut = new TechnicianServiceImpl(technicianRepository, bikeTestExecutionRepository, thymeleafService);
     }
 
     @Test
