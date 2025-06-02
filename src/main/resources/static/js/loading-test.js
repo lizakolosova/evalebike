@@ -2,14 +2,14 @@ import {csrfToken, csrfHeaderName} from "./util/csrf.js";
 
 function checkStatus() {
     const pathSegments = window.location.pathname.split('/');
-    const testExecutionId = pathSegments[pathSegments.length - 1]; // Get the last segment
+    const testExecutionId = pathSegments[pathSegments.length - 1];
 
     if (!testExecutionId || isNaN(testExecutionId)) {
         console.error("Invalid Test Execution ID in URL. Cannot check status.");
-        return; // Stop execution if ID is invalid
+        return;
     }
 
-    // Make an API call to check the status of the test execution.
+
     fetch(`/api/test-status/${testExecutionId}`)
         .then(response => {
             if (!response.ok) {
@@ -17,7 +17,7 @@ function checkStatus() {
                     throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
                 });
             }
-            return response.json(); // Parse the JSON response
+            return response.json();
         })
         .then(data => {
             console.log("Raw data from test status check:", data);
@@ -29,11 +29,11 @@ function checkStatus() {
             if (isCompleted) {
                 const benchId = data.benchId;
 
-                fetch(`/api/benches/${benchId}`, { // Corrected URL to match @PathVariable
+                fetch(`/api/benches/${benchId}`, {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
-                        [csrfHeaderName]: csrfToken // Include CSRF token for security
+                        [csrfHeaderName]: csrfToken
                     }
                 })
                     .then(response => {
