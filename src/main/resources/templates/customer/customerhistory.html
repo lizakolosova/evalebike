@@ -1,32 +1,224 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Bike Details</title>
-    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bike Test History</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/navbar1.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+    <link rel="stylesheet" th:href="@{/css/customer-history.css}">
 </head>
-<body class="container py-4">
+<body class="dark-mode">
 
-<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<div class="card">
-    <div class="card-header">
-        <h5 class="mb-0">Bike Information</h5>
+<div class="page-wrapper">
+    <div class="header-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="dashboard-header">
+                        <h1 class="display-4 mb-3">
+                            <i class="fas fa-bicycle me-3"></i>
+                            Bike Test History
+                        </h1>
+                        <p class="lead" th:if="${bike != null}">
+                            Complete testing history for your <span th:text="${bike.brand}">Brand</span> e-bike
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4" th:if="${bike != null}">
+                    <div class="bike-info-card">
+                        <h5><i class="fas fa-info-circle me-2"></i>Bike Information</h5>
+                        <div class="mt-3">
+                            <div class="list-group-item2"><strong>Brand:</strong> <span th:text="${bike.brand}">Brand</span></div>
+                            <div class="list-group-item2"><strong>Motor:</strong> <span th:text="${bike.motorType}">Motor Type</span></div>
+                            <div class="list-group-item2" th:if="${bike.description}"><strong>Model:</strong> <span th:text="${bike.description}">Description</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="card-body" th:if="${bike != null}">
-        <p><strong>Brand:</strong> <span th:text="${bike.brand}">Brand</span></p>
-        <p><strong>Motor Type:</strong> <span th:text="${bike.motorType}">Motor Type</span></p>
-    </div>
-    <div class="card-body text-muted" th:if="${bike == null}">
-        <p>Bike information not available.</p>
-    </div>
-</div>
 
-<div class="mt-3" th:if="${isPublicView}">
-    <span class="badge bg-success">Public View</span>
-</div>
-<div class="mt-3" th:if="${!isPublicView}">
-    <span class="badge bg-secondary">Private View</span>
-</div>
+    <div class="container">
+        <!-- Overall Health Summary -->
+        <div class="row mb-4" th:if="${overallHealth != null}">
+            <div class="col-12">
+                <div class="card2 text-center p-4">
+                    <h3 class="mb-3">Overall Bike Health</h3>
+                    <div class="d-flex justify-content-center align-items-center flex-wrap gap-4">
+                        <div>
+                            <span class="grade-badge" th:classappend="'grade-' + ${overallHealth.grade}" th:text="${overallHealth.grade}">A</span>
+                            <div class="mt-2 text-muted">Health Grade</div>
+                        </div>
+                        <div>
+                            <div class="h4 mb-0" th:text="${overallHealth.batteryScore} + '%'">95%</div>
+                            <div class="text-muted">Battery Score</div>
+                        </div>
+                        <div>
+                            <div class="h4 mb-0" th:text="${#numbers.formatDecimal(overallHealth.deviationScore, 1, 2)}">2.1</div>
+                            <div class="text-muted">Deviation Score</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
+        <!-- Key Metrics Cards -->
+        <div class="row mb-4" th:if="${keyMetrics != null}">
+            <div class="col-md-3 mb-3">
+                <div class="card2 text-center p-3">
+                    <div class="metric-icon text-warning">
+                        <i class="fas fa-battery-three-quarters"></i>
+                    </div>
+                    <h5 th:text="${keyMetrics.batteryVoltage} + 'V'">48.2V</h5>
+                    <small class="text-muted">Battery Voltage</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card2 text-center p-3">
+                    <div class="metric-icon text-info">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h5 th:text="${keyMetrics.enginePower} + 'W'">750W</h5>
+                    <small class="text-muted">Engine Power</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card2 text-center p-3">
+                    <div class="metric-icon text-success">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h5 th:text="${keyMetrics.maxSpeed} + ' km/h'">45 km/h</h5>
+                    <small class="text-muted">Max Speed</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card2 text-center p-3">
+                    <div class="metric-icon text-primary">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <h5 th:text="${keyMetrics.batteryTemp} + '°C'">28°C</h5>
+                    <small class="text-muted">Battery Temp</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test History Timeline -->
+        <div class="row">
+            <div class="col-12">
+                <h3 class="mb-4"><i class="fas fa-history me-2"></i>Test History</h3>
+
+                <div class="test-timeline" th:if="${testHistory != null and not #lists.isEmpty(testHistory)}">
+                    <div class="timeline-item" th:each="test : ${testHistory}">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="mb-1" th:text="${test.testType}">Performance Test</h5>
+                                <small class="text-muted" th:text="${#temporals.format(test.timestamp, 'dd MMMM yyyy, HH:mm')}">15 December 2024, 14:30</small>
+                            </div>
+                            <span class="badge bg-primary">Test #<span th:text="${test.executionId}">123</span></span>
+                        </div>
+
+                        <!-- Quick Results Summary -->
+                        <div class="row mb-3">
+                            <div class="col-md-4" th:if="${test.batteryHealth != null}">
+                                <div class="detail-row">
+                                    <i class="fas fa-battery-half me-2 text-warning"></i>
+                                    <strong>Battery Health:</strong>
+                                    <span th:classappend="${test.batteryHealth >= 80} ? 'status-good' : (${test.batteryHealth >= 60} ? 'status-warning' : 'status-danger')" th:text="${test.batteryHealth} + '%'">85%</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4" th:if="${test.motorPerformance != null}">
+                                <div class="detail-row">
+                                    <i class="fas fa-cog me-2 text-info"></i>
+                                    <strong>Motor Performance:</strong>
+                                    <span th:classappend="${test.motorPerformance >= 80} ? 'status-good' : (${test.motorPerformance >= 60} ? 'status-warning' : 'status-danger')" th:text="${test.motorPerformance} + '%'">92%</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4" th:if="${test.overallScore != null}">
+                                <div class="detail-row">
+                                    <i class="fas fa-chart-line me-2 text-success"></i>
+                                    <strong>Overall Score:</strong>
+                                    <span th:classappend="${test.overallScore >= 80} ? 'status-good' : (${test.overallScore >= 60} ? 'status-warning' : 'status-danger')" th:text="${test.overallScore} + '%'">88%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Key Measurements -->
+                        <div class="row mb-3" th:if="${test.keyMeasurements != null}">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-chart-bar me-2"></i>Key Measurements</h6>
+                                <div th:each="measurement : ${test.keyMeasurements}" class="detail-row">
+                                    <span th:text="${measurement.name}">Battery Voltage</span>:
+                                    <strong th:text="${measurement.value} + ' ' + ${measurement.unit}">48.2 V</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-6" th:if="${test.deviationScore != null}">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i>Vibration Analysis</h6>
+                                <div class="detail-row">
+                                    <span>Deviation Score:</span>
+                                    <strong th:classappend="${test.deviationScore <= 2.0} ? 'status-good' : (${test.deviationScore <= 4.0} ? 'status-warning' : 'status-danger')" th:text="${#numbers.formatDecimal(test.deviationScore, 1, 2)}">2.1</strong>
+                                </div>
+                                <small class="text-muted">Lower is better (Normal: <2.0)</small>
+                            </div>
+                        </div>
+
+                        <!-- Expandable Technical Details -->
+                        <div th:if="${test.technicalDetails != null and not #lists.isEmpty(test.technicalDetails)}">
+                            <button class="expand-btn" type="button" data-bs-toggle="collapse" th:data-bs-target="'#technical-' + ${test.executionId}">
+                                <i class="fas fa-chevron-down me-1"></i>Show Technical Details
+                            </button>
+                            <div class="collapse technical-details mt-2" th:id="'technical-' + ${test.executionId}">
+                                <div class="row">
+                                    <div class="col-md-6" th:each="detail : ${test.technicalDetails}">
+                                        <div class="detail-row">
+                                            <span th:text="${detail.name}">Engine RPM</span>:
+                                            <strong th:text="${detail.value} + ' ' + ${detail.unit}">2500 rpm</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Issues/Recommendations -->
+                        <div th:if="${test.recommendations != null and not #lists.isEmpty(test.recommendations)}" class="mt-3">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-lightbulb me-2"></i>Recommendations</h6>
+                                <ul class="mb-0">
+                                    <li th:each="rec : ${test.recommendations}" th:text="${rec}">Consider battery maintenance</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${testHistory == null or #lists.isEmpty(testHistory)}" class="no-tests-message">
+                    <i class="fas fa-search fa-3x mb-3"></i>
+                    <h4>No test history available</h4>
+                    <p class="text-muted">This bike hasn't been tested yet or test data is not available.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/theme-toggle.js}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(button => {
+                const target = document.querySelector(button.getAttribute('data-bs-target'));
+                target.addEventListener('show.bs.collapse', () => {
+                    button.innerHTML = '<i class="fas fa-chevron-up me-1"></i>Hide Technical Details';
+                });
+                target.addEventListener('hide.bs.collapse', () => {
+                    button.innerHTML = '<i class="fas fa-chevron-down me-1"></i>Show Technical Details';
+                });
+            });
+        });
+    </script>
 </body>
 </html>
