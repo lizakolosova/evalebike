@@ -59,7 +59,7 @@ function sendDoneRequest() {
     };
 
     fetch('/api/benches/occupy-bench', {
-        method: 'POST',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json',
             'Accept': 'application/json',
             [csrfHeaderName]: csrfToken

@@ -14,7 +14,7 @@ function checkStatus() {
                 const benchId = data.benchId;
 
                 fetch(`/api/benches/${benchId}`, {
-                    method: 'POST',
+                    method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
